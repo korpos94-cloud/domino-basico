@@ -71,6 +71,8 @@ El juego se publica con GitHub Pages desde la rama `main` de este repositorio: a
 
 Si se cambian archivos del juego, hay que subir el número de versión de la caché en `service-worker.js` para que los teléfonos cojan la versión nueva entera.
 
+> Nota sobre los iconos: son SVG, porque la vía de subida a GitHub que se usa en este proyecto solo acepta texto y los PNG quedaban corruptos. Android y Chrome aceptan iconos SVG para instalar la app. Quedan pendientes dos cosas para cuando haya una vía de subida binaria: el icono de iPhone (`apple-touch-icon`, que debe ser PNG; mientras tanto Safari usa una captura de la página) y un PNG de 512×512, que Play Store exige para la ficha de la tienda si algún día se publica allí.
+
 ## Estructura del proyecto
 
 ```
@@ -78,7 +80,7 @@ domino-basico/
 ├── index.html              # Pantalla de inicio, menú, ajustes y pantalla de juego
 ├── manifest.json           # Datos de la app instalable (PWA)
 ├── service-worker.js       # Caché para jugar sin conexión
-├── icons/                  # Iconos de la app (192, 512, Android e iPhone)
+├── icons/                  # Iconos de la app en SVG (192, 512 y maskable para Android)
 ├── src/
 │   ├── css/
 │   │   ├── layout.css      # Diseño general y adaptación a móvil y horizontal

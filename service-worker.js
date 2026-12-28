@@ -3,15 +3,14 @@
    Cache First, Network Fallback Strategy
    ======================================== */
 
-const CACHE_NAME = 'domino-cache-v10';
+const CACHE_NAME = 'domino-cache-v11';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/maskable-512.png',
-  './icons/apple-touch-icon.png',
+  './icons/icon-192.svg',
+  './icons/icon-512.svg',
+  './icons/maskable-512.svg',
   './src/css/layout.css',
   './src/css/tiles.css',
   './src/css/tiles-states.css',
