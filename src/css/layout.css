@@ -2261,3 +2261,162 @@
   font-size: 1.05rem;
   white-space: nowrap;
 }
+
+/* ===========================================
+   MESA EN SERPIENTE (2026-12-28)
+   La cadena se dibuja con posiciones calculadas (snake-layout.js):
+   ficha de salida en el centro, giros en los bordes, dobles
+   cruzados y extremos libres con brillo. Sustituye a las filas
+   sueltas y a los paneles laterales de extremos, que robaban ancho.
+   =========================================== */
+
+.board-wrapper.snake-wrap {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.board-tiles-scroll.snake-scroll {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  padding: 0;
+  gap: 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.snake-canvas {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.snake-tile {
+  position: absolute;
+  margin: 0;
+  transition: none;
+}
+
+.snake-tile .domino-tile {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  cursor: default;
+}
+
+/* Extremos libres: brillo suave para ver de un vistazo dónde se
+   puede jugar. Verde a la izquierda y rojo a la derecha, como los
+   antiguos paneles de extremos. */
+.snake-tile.board-end-tile .domino-tile {
+  box-shadow:
+    0 0 0 2px rgba(16, 185, 129, 0.75),
+    0 0 12px 3px rgba(16, 185, 129, 0.45);
+  border-radius: 6px;
+}
+
+.snake-tile.board-end-tile[data-end="right"] .domino-tile {
+  box-shadow:
+    0 0 0 2px rgba(239, 68, 68, 0.75),
+    0 0 12px 3px rgba(239, 68, 68, 0.45);
+}
+
+/* Al elegir lado, el extremo entero también se puede tocar y el
+   brillo se hace más fuerte. */
+.snake-tile.end-choosable {
+  cursor: pointer;
+  z-index: 5;
+}
+
+.snake-tile.end-choosable .domino-tile {
+  animation: endPulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes endPulse {
+  from {
+    filter: brightness(1);
+  }
+  to {
+    filter: brightness(1.25);
+  }
+}
+
+/* Hueco fantasma donde iría la ficha: discontinuo, pulsante y con
+   zona de toque generosa alrededor para no fallar con el dedo. */
+.board-end-target {
+  position: absolute;
+  z-index: 6;
+  padding: 0;
+  background: rgba(59, 130, 246, 0.18);
+  border: 2px dashed rgba(96, 165, 250, 0.95);
+  border-radius: 6px;
+  cursor: pointer;
+  animation: endTargetPulse 1s ease-in-out infinite alternate;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.board-end-target::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+}
+
+.board-end-target[data-end="left"] {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.95);
+}
+
+.board-end-target[data-end="right"] {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.95);
+}
+
+@keyframes endTargetPulse {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snake-tile.end-choosable .domino-tile,
+  .board-end-target {
+    animation: none;
+  }
+}
+
+/* Botón de vista de la mesa en la cabecera (mesa completa /
+   fichas grandes), cambiable en mitad de la partida. */
+.board-view-btn {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  border-radius: 8px;
+  background: rgba(22, 33, 62, 0.9);
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.board-view-btn:active {
+  background: rgba(59, 130, 246, 0.35);
+}
+
+/* Las fichas de la serpiente no se mueven al pasar el dedo o el
+   ratón: su sitio es el de la cadena. */
+.board-track .snake-tile:hover,
+.board-track .snake-tile:active {
+  transform: none;
+}
+
+/* La cabecera de la mesa no debe recortar el botón de vista:
+   las estadísticas se encogen antes que él. */
+.board-area .board-stats {
+  min-width: 0;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+}

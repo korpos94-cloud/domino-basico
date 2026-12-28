@@ -10,6 +10,47 @@ import {
   getPlayableFor,
   getGameStats,
 } from "./game.js";
+import {
+  layoutSnake,
+  nextSlot,
+  openingIndexOf,
+} from "./snake-layout.js";
+
+/**
+ * Vista de la mesa: 'full' (mesa completa, encoge para ver toda la
+ * cadena) o 'large' (fichas grandes, tamaño legible y desplazamiento
+ * siguiendo el extremo jugado). Es un ajuste de vista, no de reglas:
+ * puede cambiarse en mitad de la partida. Lo guarda index.html en
+ * los ajustes y nos lo pasa con setBoardView().
+ */
+let boardView = "full";
+
+export function setBoardView(view) {
+  boardView = view === "large" ? "large" : "full";
+}
+
+export function getBoardView() {
+  return boardView;
+}
+
+/**
+ * Ficha de la mano elegida que encaja en los dos extremos y espera a
+ * que se toque el extremo deseado: {tileId, who} o null. Lo maneja
+ * index.html; aquí solo se usa para iluminar extremos y huecos.
+ */
+let pendingEndSelection = null;
+
+export function setPendingEndSelection(selection) {
+  pendingEndSelection = selection || null;
+}
+
+export function getPendingEndSelection() {
+  return pendingEndSelection;
+}
+
+// Último desplazamiento automático de la mesa, para no repetirlo en
+// cada redibujado (p. ej. al cambiar la vista o tocar una ficha).
+let lastBoardScrollKey = "";
 
 /**
  * Referencias a elementos DOM
@@ -129,6 +170,14 @@ export function initUI(refs) {
 
   console.log("🎨 UI inicializada con referencias:", Object.keys(refs));
   updateUI();
+
+  // Al girar el teléfono cambia el ancho de la mesa y con él cuántas
+  // fichas caben por fila: hay que redibujar la serpiente.
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(updateUI, 150);
+  });
 }
 
 /**
@@ -220,7 +269,11 @@ function updateButtons() {
 }
 
 /**
- * Renderiza la mesa de juego
+ * Renderiza la mesa de juego en serpiente: la ficha de salida en el
+ * centro, la cadena crece a los dos lados y gira en los bordes como
+ * en una mesa de verdad (ver snake-layout.js). Los extremos libres
+ * brillan; si hay una ficha elegida que encaja en los dos, aparecen
+ * además los huecos fantasma tocables para elegir lado.
  */
 function updateBoard() {
   if (!domRefs.board) return;
@@ -236,90 +289,169 @@ function updateBoard() {
                 <p class="hint">Coloca la primera ficha para comenzar</p>
             </div>
         `;
+    lastBoardScrollKey = "";
     return;
   }
 
-  // Crear estructura de la mesa esperada por CSS
-  let boardHTML = '<div class="board-wrapper">';
+  // Tamaño disponible de la zona de mesa. Si aún no se ve (menú),
+  // se estima desde la ventana; al entrar en la partida se redibuja.
+  const containerW = domRefs.board.clientWidth || window.innerWidth || 360;
+  const containerH = domRefs.board.clientHeight || window.innerHeight * 0.4 || 300;
+  const landscape = containerW > containerH;
+  // Unas 6 fichas por fila en vertical, unas 10 en horizontal.
+  const cols = landscape ? 20 : 12;
+  const openingIndex = openingIndexOf(board);
+  const { placements, bounds } = layoutSnake(board.tiles, openingIndex, cols);
 
-  // Mostrar extremo izquierdo
-  if (board.leftValue !== null) {
-    boardHTML += `
-            <div class="board-end-panel left-panel">
-                <div class="end-label">Izquierda</div>
-                <div class="end-value">${board.leftValue}</div>
-            </div>
-        `;
+  // Huecos fantasma en los extremos, solo mientras se elige lado.
+  const pending = pendingEndSelection;
+  const pendingTile = pending
+    ? getHandOf(gameState, pending.who).find((t) => t.id === pending.tileId)
+    : null;
+  const ghostSlots = pendingTile
+    ? ["left", "right"].map((side) => ({
+        side,
+        slot: nextSlot(
+          board.tiles,
+          openingIndex,
+          cols,
+          side,
+          pendingTile.a === pendingTile.b
+        ),
+      }))
+    : [];
+
+  // La caja que hay que dibujar incluye los huecos fantasma, para que
+  // no queden fuera de la vista al elegir lado.
+  const drawBounds = { ...bounds };
+  ghostSlots.forEach(({ slot }) => {
+    if (!slot) return;
+    drawBounds.minX = Math.min(drawBounds.minX, slot.x);
+    drawBounds.minY = Math.min(drawBounds.minY, slot.y);
+    drawBounds.maxX = Math.max(drawBounds.maxX, slot.x + slot.w);
+    drawBounds.maxY = Math.max(drawBounds.maxY, slot.y + slot.h);
+  });
+  const unitsW = drawBounds.maxX - drawBounds.minX;
+  const unitsH = drawBounds.maxY - drawBounds.minY;
+
+  // Tamaño de media ficha en píxeles según la vista elegida.
+  const pad = 8;
+  const largeUnit = landscape ? 30 : 27;
+  let unit;
+  if (boardView === "large") {
+    unit = largeUnit;
+  } else {
+    // Mesa completa: encoge para que quepa toda la cadena, sin
+    // crecer más que el tamaño de fichas grandes.
+    unit = Math.min(
+      largeUnit,
+      (containerW - pad * 2) / unitsW,
+      (containerH - pad * 2) / unitsH
+    );
+    unit = Math.max(unit, 9);
   }
+  const canvasW = Math.ceil(unitsW * unit);
+  const canvasH = Math.ceil(unitsH * unit);
+  // Centrado cuando sobra sitio; pegado a la esquina cuando hay
+  // desplazamiento, para no recortar el principio de la cadena.
+  const offsetX = Math.max(pad, Math.floor((containerW - canvasW) / 2));
+  const offsetY = Math.max(pad, Math.floor((containerH - canvasH) / 2));
 
-  // Área de scroll para las fichas
-  boardHTML += '<div class="board-tiles-scroll board-track">';
+  const lastAction = gameState.lastAction || "";
+  const isNewTile = (p) =>
+    (lastAction.endsWith("_right") && p.end === "right") ||
+    ((lastAction.endsWith("_left") || lastAction.endsWith("_first")) &&
+      p.index === 0) ||
+    (lastAction.endsWith("_first") && p.index === openingIndex);
 
-  // Renderizar fichas en la mesa: los dobles cruzados (verticales),
-  // el resto horizontales. Sin numeritos .tile-info (ocupan sitio).
-  board.tiles.forEach((tile, index) => {
-    const isFirst = index === 0;
-    const isLast = index === board.tiles.length - 1;
-    const lastAction = gameState.lastAction || "";
-    const isNew =
-      (lastAction.endsWith("_right") && isLast) ||
-      ((lastAction.endsWith("_left") || lastAction.endsWith("_first")) && isFirst);
-    const isDouble = tile.isDouble || tile.a === tile.b;
+  const pos = (p) =>
+    `left:${((p.x - drawBounds.minX) * unit).toFixed(1)}px;` +
+    `top:${((p.y - drawBounds.minY) * unit).toFixed(1)}px;` +
+    `width:${(p.w * unit).toFixed(1)}px;height:${(p.h * unit).toFixed(1)}px`;
 
-    boardHTML += `
-            <div class="tile-wrapper board-tile ${isFirst ? "first" : ""} ${
-      isLast ? "last" : ""
-    } ${isNew ? "new-tile" : ""} ${isDouble ? "double-tile" : ""}" data-id="${tile.id}">
-                ${renderTile(tile, {
-                  ...uiConfig.tileSizes.board,
-                  orientation: isDouble ? "vertical" : "horizontal",
-                })}
-            </div>
-        `;
+  let tilesHTML = "";
+  placements.forEach((p) => {
+    const isEnd = p.end !== null;
+    const endAttrs = isEnd
+      ? ` data-end="${p.end}" title="Extremo ${p.end === "left" ? "izquierdo" : "derecho"}: ${
+          p.end === "left" ? board.leftValue : board.rightValue
+        }"`
+      : "";
+    const endClick =
+      isEnd && pendingTile
+        ? ` onclick="window.handleEndClick && window.handleEndClick('${p.end}')"`
+        : "";
+    tilesHTML += `
+            <div class="tile-wrapper board-tile snake-tile ${
+              p.isDouble ? "double-tile" : ""
+            } ${p.isCorner ? "corner-tile" : ""} ${isNewTile(p) ? "new-tile" : ""} ${
+              isEnd ? "board-end-tile" : ""
+            } ${isEnd && pendingTile ? "end-choosable" : ""}" data-id="${p.tile.id}"${endAttrs}${endClick}
+                 style="${pos(p)}">
+                ${renderTile(
+                  {
+                    a: p.first,
+                    b: p.second,
+                    id: p.tile.id,
+                    isDouble: p.isDouble,
+                    orientation: p.orientation,
+                  },
+                  {
+                    width: unit,
+                    height: unit * 2,
+                    orientation: p.orientation,
+                    borderWidth: Math.max(1, unit * 0.06),
+                    borderRadius: Math.max(2, unit * 0.18),
+                  }
+                )}
+            </div>`;
   });
 
-  boardHTML += "</div>"; // Cerrar board-tiles-scroll
+  // Huecos fantasma tocables, con zona de toque generosa (CSS).
+  ghostSlots.forEach(({ side, slot }) => {
+    if (!slot) return;
+    tilesHTML += `
+            <button type="button" class="board-end-target" data-end="${side}"
+                    aria-label="Colocar en el extremo ${side === "left" ? "izquierdo" : "derecho"}"
+                    onclick="window.handleEndClick && window.handleEndClick('${side}')"
+                    style="${pos(slot)}"></button>`;
+  });
 
-  // Mostrar extremo derecho
-  if (board.rightValue !== null) {
-    boardHTML += `
-            <div class="board-end-panel right-panel">
-                <div class="end-label">Derecha</div>
-                <div class="end-value">${board.rightValue}</div>
-            </div>
-        `;
-  }
+  const boardHTML = `
+    <div class="board-wrapper snake-wrap">
+      <div class="board-tiles-scroll snake-scroll" data-view="${boardView}">
+        <div class="snake-canvas" style="width:${canvasW}px;height:${canvasH}px;margin:${offsetY}px 0 0 ${offsetX}px">
+          ${tilesHTML}
+        </div>
+      </div>
+    </div>`;
 
-  boardHTML += "</div>"; // Cerrar board-wrapper
-  // Conservar el desplazamiento que tuviera el jugador al redibujar,
-  // en horizontal y en vertical (en vertical la cadena salta de
-  // fila y puede desbordar por abajo).
-  const previousArea = domRefs.board.querySelector(".board-tiles-scroll");
+  // Conservar el desplazamiento que tuviera el jugador al redibujar.
+  const previousArea = domRefs.board.querySelector(".snake-scroll");
   const previousScrollLeft = previousArea?.scrollLeft || 0;
   const previousScrollTop = previousArea?.scrollTop || 0;
   domRefs.board.innerHTML = boardHTML;
 
-  const scrollArea = domRefs.board.querySelector(".board-tiles-scroll");
-  if (scrollArea) {
-    // lastAction es del tipo "player_played_6-4_right": se mira el final,
-    // no un valor exacto que nadie escribe. La ficha nueva queda al
-    // principio de la cadena si se juega a la izquierda y al final si
-    // se juega a la derecha, así que se desplaza hacia ese extremo.
-    const lastAction = gameState.lastAction || "";
-    if (lastAction.endsWith("_right")) {
-      setTimeout(() => {
-        scrollArea.scrollLeft = scrollArea.scrollWidth;
-        scrollArea.scrollTop = scrollArea.scrollHeight;
-      }, 100);
-    } else if (lastAction.endsWith("_left") || lastAction.endsWith("_first")) {
-      setTimeout(() => {
-        scrollArea.scrollLeft = 0;
-        scrollArea.scrollTop = 0;
-      }, 100);
-    } else {
-      scrollArea.scrollLeft = previousScrollLeft;
-      scrollArea.scrollTop = previousScrollTop;
+  const scrollArea = domRefs.board.querySelector(".snake-scroll");
+  if (!scrollArea) return;
+  scrollArea.scrollLeft = previousScrollLeft;
+  scrollArea.scrollTop = previousScrollTop;
+
+  // En fichas grandes, al jugar se sigue el extremo donde cayó la
+  // ficha nueva. Solo una vez por jugada: redibujar por otra cosa
+  // (cambiar la vista, elegir ficha) no mueve la mesa.
+  const scrollKey = `${lastAction}|${board.tiles.length}|${boardView}`;
+  if (boardView === "large" && scrollKey !== lastBoardScrollKey) {
+    lastBoardScrollKey = scrollKey;
+    const target = placements.find((p) => isNewTile(p));
+    if (target) {
+      const cx = offsetX + (target.x - drawBounds.minX + target.w / 2) * unit;
+      const cy = offsetY + (target.y - drawBounds.minY + target.h / 2) * unit;
+      scrollArea.scrollLeft = Math.max(0, cx - containerW / 2);
+      scrollArea.scrollTop = Math.max(0, cy - containerH / 2);
     }
+  } else if (boardView !== "large") {
+    lastBoardScrollKey = scrollKey;
   }
 }
 
@@ -353,9 +485,12 @@ function updatePlayerHand() {
 
   hand.forEach((tile) => {
     const isPlayable = playableIds.has(tile.id);
+    const isSelected =
+      pendingEndSelection?.tileId === tile.id &&
+      pendingEndSelection?.who === bottom;
 
     handHTML += `
-            <div class="tile-wrapper player-tile ${isPlayable ? "tile-playable" : ""}"
+            <div class="tile-wrapper player-tile ${isPlayable ? "tile-playable" : ""} ${isSelected ? "tile-selected" : ""}"
                  data-id="${tile.id}"
                  data-owner="${bottom}"
                  data-playable="${isPlayable}"

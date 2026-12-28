@@ -16,7 +16,7 @@ Es el dominó de dos jugadores con pozo, el habitual en casa y en el móvil:
 
 - 28 fichas (del 0-0 al 6-6). Se reparten 7 a cada jugador y quedan 14 en el pozo.
 - En la primera mano sale quien tenga el doble más alto, y lo coloca. Si nadie tiene dobles, sale la ficha de más puntos.
-- Solo se puede colocar una ficha que encaje con uno de los dos extremos de la mesa. Si encaja en los dos, el juego pregunta en qué lado ponerla. Los dobles se colocan cruzados, pero no abren ramas nuevas: siempre hay dos extremos.
+- Solo se puede colocar una ficha que encaje con uno de los dos extremos de la mesa. Si encaja en los dos, se iluminan los dos extremos de la mesa y se toca el extremo donde se quiere ponerla. Los dobles se colocan cruzados, pero no abren ramas nuevas: siempre hay dos extremos.
 - Si tienes una ficha jugable, tienes que jugarla: no se puede robar ni pasar.
 - Si no puedes jugar, robas del pozo hasta que te salga una ficha que encaje (esta forma de robar se puede cambiar en Ajustes). Solo se pasa cuando el pozo está vacío y sigue sin encajar ninguna.
 - Gana la mano quien se quede sin fichas, y suma los puntos de las fichas que le queden al rival.
@@ -32,8 +32,9 @@ Desde el menú, en **Ajustes**:
 - Quién sale en cada mano: se alterna la salida, o sale quien ganó la mano anterior.
 - Puntos si hay cierre: los puntos del rival, o solo la diferencia.
 - Dificultad de la máquina y sonido (efectos de sonido; de momento no hay música de fondo).
+- Vista de la mesa: «Mesa completa» encoge las fichas para ver toda la cadena en serpiente; «Fichas grandes» las mantiene legibles y desplaza la vista siguiendo el extremo jugado. También se cambia con el botón de la propia mesa.
 
-Las reglas se eligen antes de empezar y quedan bloqueadas durante la partida en curso: para cambiarlas hay que abandonar la partida y empezar otra. El sonido se puede cambiar en cualquier momento. Los ajustes se guardan en el navegador.
+Las reglas se eligen antes de empezar y quedan bloqueadas durante la partida en curso: para cambiarlas hay que abandonar la partida y empezar otra. El sonido y la vista de la mesa se pueden cambiar en cualquier momento, también en mitad de la partida. Los ajustes se guardan en el navegador.
 
 En el menú también hay una pantalla de **Cómo se juega** que explica las reglas según los ajustes elegidos.
 
@@ -92,6 +93,7 @@ domino-basico/
 │       ├── tiles.js        # Fichas
 │       ├── ai.js           # Jugador máquina y niveles de dificultad
 │       ├── ui.js           # Dibujo de la pantalla
+│       ├── snake-layout.js # Disposición de la mesa en serpiente
 │       ├── render.js       # Dibujo de fichas
 │       ├── audio.js        # Efectos de sonido
 │       └── confetti.js     # Confeti de celebración

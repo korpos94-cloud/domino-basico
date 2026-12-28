@@ -40,7 +40,10 @@ const dotPatterns = {
  * @returns {number} Radio del punto
  */
 function calculateDotRadius(size) {
-    return Math.max(4, size * 0.08);
+    // Proporcional también en las fichas pequeñas de la mesa en
+    // serpiente: con un mínimo fijo de 4px los puntos del 6 se
+    // tocaban entre sí al encoger la mesa completa.
+    return Math.max(1.5, size * 0.085);
 }
 
 /**

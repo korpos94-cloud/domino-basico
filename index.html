@@ -162,6 +162,14 @@
             <input type="checkbox" id="setSound" checked />
           </div>
 
+          <div class="setting-row">
+            <label for="setBoardView">Vista de la mesa</label>
+            <select id="setBoardView">
+              <option value="full" selected>Mesa completa</option>
+              <option value="large">Fichas grandes</option>
+            </select>
+          </div>
+
           <button class="menu-btn hidden" id="btnAbandon">
             Abandonar la partida en curso
           </button>
@@ -204,6 +212,7 @@
             <span class="stat-item" id="turnIndicator">Turno: Tú</span>
             <span class="stat-item" id="targetScoreInfo">Meta: 100</span>
           </div>
+          <button class="board-view-btn" id="btnBoardView" title="Cambiar la vista de la mesa">Mesa completa</button>
         </div>
         <div class="board-content">
           <div id="gameBoard"></div>
@@ -310,7 +319,9 @@
         highlightPlayableTiles,
         hideModal,
         showVictoryModal,
-        showBlockedModal
+        showBlockedModal,
+        setBoardView,
+        setPendingEndSelection
       } from './src/js/ui.js'
       import { initAudio } from './src/js/audio.js'
       import { initConfetti, launchConfetti } from './src/js/confetti.js'
@@ -322,7 +333,8 @@
         nextStarter: 'alternate',
         blockedScoring: 'opponentPoints',
         difficulty: 'medium',
-        sound: true
+        sound: true,
+        boardView: 'full'
       }
 
       function loadSettings() {
@@ -336,7 +348,8 @@
             drawRule: ['untilPlayable', 'oneAndPass'],
             nextStarter: ['alternate', 'winner'],
             blockedScoring: ['opponentPoints', 'difference'],
-            difficulty: ['easy', 'medium', 'hard']
+            difficulty: ['easy', 'medium', 'hard'],
+            boardView: ['full', 'large']
           }
           const clean = { ...DEFAULT_SETTINGS }
           for (const [key, allowed] of Object.entries(valid)) {
@@ -364,6 +377,9 @@
       let aiTimer = null
       // Evita repetir sonido, confeti y modal en cada revisión del temporizador
       let finishedResultShown = false
+      // Ficha elegida que encaja en los dos extremos, a la espera de
+      // que se toque el extremo deseado: {tileId, who} o null
+      let pendingEnd = null
 
       const $ = (id) => document.getElementById(id)
 
@@ -511,6 +527,12 @@
           saveSettings()
           applySound()
         })
+
+        // Vista de la mesa: es solo cómo se ve, no una regla, así
+        // que también se puede cambiar en mitad de la partida.
+        $('setBoardView').addEventListener('change', (e) => {
+          applyBoardView(e.target.value)
+        })
       }
 
       function applySettingsToUI() {
@@ -521,6 +543,13 @@
         $('setDifficulty').value = settings.difficulty
         $('menuDifficulty').value = settings.difficulty
         $('setSound').checked = settings.sound
+        $('setBoardView').value = settings.boardView
+        setBoardView(settings.boardView)
+        const viewBtn = $('btnBoardView')
+        if (viewBtn) {
+          viewBtn.textContent =
+            settings.boardView === 'large' ? 'Fichas grandes' : 'Mesa completa'
+        }
       }
 
       function refreshMenu() {
@@ -530,7 +559,7 @@
         $('btnContinue').classList.toggle('hidden', !state)
         $('btnAbandon').classList.toggle('hidden', !locked)
         $('settingsLockNote').textContent = locked
-          ? 'Hay una partida en curso: las reglas están bloqueadas. Para cambiarlas, abandona la partida y empieza otra. El sonido sí puedes cambiarlo.'
+          ? 'Hay una partida en curso: las reglas están bloqueadas. Para cambiarlas, abandona la partida y empieza otra. El sonido y la vista de la mesa sí puedes cambiarlos.'
           : 'Las reglas se aplican a la próxima partida que empieces.'
 
         document.querySelectorAll('[data-rule]').forEach((s) => (s.disabled = locked))
@@ -561,11 +590,14 @@
             <li>${drawText}</li>
             <li>Quien coloca su última ficha gana la mano y suma los puntos de las fichas que le queden al rival.</li>
             <li>Si nadie puede jugar y el pozo está vacío, hay cierre: gana quien tenga menos puntos en la mano y ${blockedText}. Si hay empate, nadie suma.</li>
+            <li>La cadena se coloca en serpiente desde el centro de la mesa, girando en los bordes como en una mesa de verdad. Los dos extremos libres brillan: si una ficha encaja en los dos, tócala y luego toca el extremo iluminado donde quieres ponerla.</li>
+            <li>En Ajustes puedes elegir la vista de la mesa: «Mesa completa» encoge las fichas para ver toda la cadena y «Fichas grandes» las mantiene legibles y desplaza la vista. Se puede cambiar en mitad de la partida, también con el botón de la mesa.</li>
             <li>Gana la partida quien llegue a ${settings.targetScore} puntos.</li>
           </ul>`
       }
 
       function showMenu() {
+        cancelPendingEnd(false)
         screen = 'menu'
         clearTimeout(aiTimer)
         aiTimer = null
@@ -578,6 +610,7 @@
 
       // ---------- Partida ----------
       function startMatch(mode) {
+        cancelPendingEnd(false)
         if (rulesLocked()) {
           if (!confirm('Hay una partida en curso. ¿La abandonas y empiezas otra?')) return
           clearGame()
@@ -626,6 +659,7 @@
       }
 
       function nextHand() {
+        cancelPendingEnd(false)
         restartGame()
         finishedResultShown = false
         hideModal()
@@ -636,6 +670,7 @@
       }
 
       function resetMatch(applyCurrentSettings = false) {
+        cancelPendingEnd(false)
         if (applyCurrentSettings) {
           // Partida terminada: la siguiente es una partida nueva, así que
           // mandan los ajustes actuales (meta, reglas), no los de la
@@ -696,8 +731,34 @@
           updateUI()
         })
         $('modalClose').addEventListener('click', hideModal)
+        $('btnBoardView').addEventListener('click', () => {
+          applyBoardView(settings.boardView === 'large' ? 'full' : 'large')
+        })
+        // Tocar fuera de la mano y de los extremos cancela la
+        // elección de lado (tocar otra ficha la cambia o la juega).
+        $('gameContainer').addEventListener('click', (e) => {
+          if (!pendingEnd) return
+          if (
+            e.target.closest(
+              '.player-tile, .board-end-target, .board-end-tile, #btnBoardView'
+            )
+          ) {
+            return
+          }
+          cancelPendingEnd(true)
+        })
         window.handleTileClick = handleTileClick
         window.handleDrawClick = handleDrawTile
+        window.handleEndClick = handleEndClick
+      }
+
+      // Cambia la vista de la mesa y la guarda. Vale en mitad de la
+      // partida: no toca reglas ni marcador, solo cómo se dibuja.
+      function applyBoardView(view) {
+        settings.boardView = view === 'large' ? 'large' : 'full'
+        saveSettings()
+        applySettingsToUI()
+        updateUI()
       }
 
       function applySound() {
@@ -727,6 +788,17 @@
         }
       }
 
+      // Cancela la elección de lado pendiente, si la hay.
+      function cancelPendingEnd(redraw) {
+        if (!pendingEnd) return
+        pendingEnd = null
+        setPendingEndSelection(null)
+        if (redraw) {
+          setMessage('')
+          updateUI()
+        }
+      }
+
       function handleTileClick(tileId) {
         const state = getGameState()
         if (!isHumanTurn(state)) {
@@ -736,21 +808,54 @@
         const who = state.currentPlayer
         const playable = getPlayableFor(who).find((p) => p.tile.id === tileId)
         if (!playable) {
+          cancelPendingEnd(false)
           setMessage(
             state.board.tiles.length === 0 && state.openingTileId
               ? 'La primera ficha tiene que ser la de salida.'
               : 'Esa ficha no encaja en ningún extremo.'
           )
           audioManager?.playSFX('invalid')
+          updateUI()
           return
         }
 
         audioManager?.playSFX('click')
         if (playable.sides.length > 1) {
-          showSideSelectionDialog(tileId, who)
+          // Encaja en los dos extremos: se iluminan los dos huecos
+          // de la mesa y se toca el deseado, como poner la ficha
+          // con la mano. Tocar otra ficha cambia la elección y
+          // tocar fuera la cancela.
+          pendingEnd = { tileId, who }
+          setPendingEndSelection(pendingEnd)
+          setMessage(
+            'Esa ficha encaja en los dos extremos: toca el extremo iluminado donde quieres ponerla.'
+          )
+          updateUI()
           return
         }
+        cancelPendingEnd(false)
         doPlay(who, tileId, playable.sides[0])
+      }
+
+      // Toque en un extremo iluminado (o en su hueco fantasma).
+      function handleEndClick(side) {
+        if (!pendingEnd) return
+        const state = getGameState()
+        if (!isHumanTurn(state) || state.currentPlayer !== pendingEnd.who) {
+          cancelPendingEnd(true)
+          return
+        }
+        const { tileId, who } = pendingEnd
+        // Se comprueba otra vez que la ficha sigue encajando ahí:
+        // la mesa no ha cambiado mientras se elegía, pero así un
+        // toque por error nunca coloca una ficha ilegal.
+        const playable = getPlayableFor(who).find((p) => p.tile.id === tileId)
+        if (!playable || !playable.sides.includes(side)) {
+          cancelPendingEnd(true)
+          return
+        }
+        cancelPendingEnd(false)
+        doPlay(who, tileId, side)
       }
 
       function doPlay(who, tileId, side) {
@@ -761,29 +866,8 @@
         }
       }
 
-      function showSideSelectionDialog(tileId, who) {
-        const overlay = document.createElement('div')
-        overlay.className = 'pass-screen'
-        overlay.innerHTML = `
-          <div class="menu-card">
-            <h2 class="menu-title">¿En qué lado?</h2>
-            <p class="menu-welcome">Esa ficha encaja en los dos extremos.</p>
-            <div class="menu-buttons">
-              <button class="menu-btn menu-btn-primary" data-side="left">⬅️ Izquierda</button>
-              <button class="menu-btn menu-btn-primary" data-side="right">Derecha ➡️</button>
-              <button class="menu-btn" data-side="">Cancelar</button>
-            </div>
-          </div>`
-        document.body.appendChild(overlay)
-        overlay.querySelectorAll('button').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            overlay.remove()
-            if (btn.dataset.side) doPlay(who, tileId, btn.dataset.side)
-          })
-        })
-      }
-
       function handleDrawTile() {
+        cancelPendingEnd(false)
         const state = getGameState()
         if (!isHumanTurn(state)) return
         const who = state.currentPlayer
@@ -818,6 +902,7 @@
       }
 
       function handlePassTurn() {
+        cancelPendingEnd(false)
         const state = getGameState()
         if (!isHumanTurn(state)) return
         const who = state.currentPlayer
@@ -837,6 +922,7 @@
       }
 
       function handleHint() {
+        cancelPendingEnd(false)
         const state = getGameState()
         if (!isHumanTurn(state)) return
         const who = state.currentPlayer

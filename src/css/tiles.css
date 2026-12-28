@@ -638,3 +638,12 @@
     height: clamp(42px, 13.6dvh, 54px);
   }
 }
+
+/* Mesa en serpiente: el tamaño lo manda la posición calculada,
+   no las alturas fijas de las filas antiguas. */
+.snake-canvas .domino-tile,
+.snake-canvas .double-tile .domino-tile {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
