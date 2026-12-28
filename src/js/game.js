@@ -26,6 +26,8 @@ import {
  * Estado global del juego
  * @typedef {Object} GameState
  * @property {string} phase - 'playing' | 'finished'
+ * @property {string} mode - 'ai' | 'local' (copia de options.mode: la
+ *   interfaz lo lee de aquí para saber si debe mover la máquina)
  * @property {string} currentPlayer - 'player' | 'opponent'
  * @property {string} starter - Quién salió en esta mano: 'player' | 'opponent'
  * @property {string|null} openingTileId - Ficha forzada de salida en la primera
@@ -187,6 +189,7 @@ function dealHand({
 
   gameState = {
     phase: "playing",
+    mode: options.mode,
     currentPlayer: starter,
     starter,
     openingTileId,

@@ -522,6 +522,7 @@
       function showMenu() {
         screen = 'menu'
         clearTimeout(aiTimer)
+        aiTimer = null
         hideModal()
         $('passScreen').classList.add('hidden')
         $('gameContainer').classList.add('hidden')
@@ -807,6 +808,7 @@
           return
         }
         aiTimer = setTimeout(() => {
+          aiTimer = null
           const before = getGameState()
           if (!before || before.phase !== 'playing' || before.currentPlayer !== 'opponent') return
           const result = aiPlay()
@@ -828,6 +830,10 @@
 
         if (state.phase === 'playing') {
           updateUI()
+          // Red de seguridad: si es turno de la máquina y no hay temporizador
+          // en marcha (se perdió por lo que sea), se vuelve a programar su
+          // jugada para que la partida nunca se quede parada esperándola.
+          if (!aiTimer) maybeScheduleAi()
           return
         }
 

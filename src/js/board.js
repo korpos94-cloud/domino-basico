@@ -195,6 +195,23 @@ export function placeRight(board, playInfo) {
 export function getPlayableTiles(board, hand) {
   const playable = [];
 
+  // Con la mesa vacía todavía no hay extremos: la primera ficha se
+  // coloca directamente, sin ofrecer izquierda/derecha. Devolver un
+  // solo lado evita que la interfaz pregunte en cualquier modo y en
+  // cualquier mano que empiece con la mesa vacía.
+  if (board.tiles.length === 0) {
+    return hand.map((tile) => ({
+      tile: tile,
+      playInfo: {
+        tile: tile,
+        side: "left",
+        needsRotate: false,
+        valid: true,
+      },
+      sides: ["left"],
+    }));
+  }
+
   hand.forEach((tile) => {
     const leftPlay = canPlayLeft(board, tile);
     const rightPlay = canPlayRight(board, tile);
