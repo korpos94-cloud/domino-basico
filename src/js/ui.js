@@ -10,6 +10,7 @@ import {
   getPlayableFor,
   getGameStats,
 } from "./game.js";
+import { t } from "./i18n.js";
 import {
   layoutSnake,
   nextSlot,
@@ -39,6 +40,17 @@ export function getBoardView() {
  * index.html; aquí solo se usa para iluminar extremos y huecos.
  */
 let pendingEndSelection = null;
+
+/**
+ * Robos seguidos del humano en este turno (0 = aún no ha robado).
+ * Lo lleva index.html y aquí decide la frase del botón grande de
+ * robar: la primera, la segunda y luego frases rotando.
+ */
+let drawStreak = 0;
+
+export function setDrawStreak(n) {
+  drawStreak = Math.max(0, Number(n) || 0);
+}
 
 /**
  * Ayuda para daltonismo: solo lo que sustituye al color (símbolos
@@ -176,9 +188,9 @@ function getHandOf(gameState, who) {
  */
 function getLabel(gameState, who) {
   if (getMode(gameState) === "local") {
-    return who === "opponent" ? "Jugador 2" : "Jugador 1";
+    return who === "opponent" ? t("nombres.jugador2") : t("nombres.jugador1");
   }
-  return who === "opponent" ? "IA" : "Tú";
+  return who === "opponent" ? t("nombres.ia") : t("nombres.tu");
 }
 
 /**
@@ -256,7 +268,7 @@ function reducedMotion() {
  * retira sola al terminar, también si la animación se cancela.
  * @returns {boolean} True si el vuelo empezó
  */
-function flyTileTo(toElement, fromRect, duration = 430) {
+function flyTileTo(toElement, fromRect, duration = 430, uniformStart = false) {
   if (!toElement || !fromRect || reducedMotion()) return false;
   if (typeof document === "undefined" || !document.body) return false;
   const toRect = toElement.getBoundingClientRect?.();
@@ -274,8 +286,18 @@ function flyTileTo(toElement, fromRect, duration = 430) {
 
   const dx = fromRect.left + fromRect.width / 2 - (toRect.left + toRect.width / 2);
   const dy = fromRect.top + fromRect.height / 2 - (toRect.top + toRect.height / 2);
-  const scaleX = Math.min(1.6, Math.max(0.45, fromRect.width / toRect.width));
-  const scaleY = Math.min(1.6, Math.max(0.45, fromRect.height / toRect.height));
+  let scaleX = Math.min(1.6, Math.max(0.45, fromRect.width / toRect.width));
+  let scaleY = Math.min(1.6, Math.max(0.45, fromRect.height / toRect.height));
+  if (uniformStart) {
+    // Robo: la ficha sale pequeña, del tamaño del cuadrado del
+    // pozo, y crece sin deformarse hasta el tamaño de la mano.
+    const s = Math.min(
+      0.9,
+      Math.max(0.3, Math.min(fromRect.width / toRect.width, fromRect.height / toRect.height))
+    );
+    scaleX = s;
+    scaleY = s;
+  }
 
   toElement.style.visibility = "hidden";
   let finished = false;
@@ -346,7 +368,7 @@ export function animateDrawFlight(who, fromRect, tileId = null, duration) {
       `.player-tile[data-id="${tileId}"]`
     );
   }
-  return flyTileTo(toElement, fromRect, duration);
+  return flyTileTo(toElement, fromRect, duration, true);
 }
 
 /**
@@ -397,21 +419,27 @@ function updateLabels() {
   if (mode === "local") {
     if (opponentTitle) opponentTitle.textContent = getLabel(gameState, top);
     if (playerTitle) playerTitle.textContent = getLabel(gameState, bottom);
-    if (playerScoreLabel) playerScoreLabel.textContent = "Jugador 1";
-    if (opponentScoreLabel) opponentScoreLabel.textContent = "Jugador 2";
   } else {
-    if (opponentTitle) opponentTitle.textContent = "🤖 Oponente (IA)";
-    if (playerTitle) playerTitle.textContent = "👤 Tu mano";
-    if (playerScoreLabel) playerScoreLabel.textContent = "Tus puntos";
-    if (opponentScoreLabel) opponentScoreLabel.textContent = "IA puntos";
+    if (opponentTitle) opponentTitle.textContent = t("ui.oponenteIA");
+    if (playerTitle) playerTitle.textContent = t("ui.tuMano");
+  }
+  if (playerScoreLabel) playerScoreLabel.textContent = getLabel(gameState, "player");
+  if (opponentScoreLabel) opponentScoreLabel.textContent = getLabel(gameState, "opponent");
+  const matchInfo = document.getElementById("matchInfo");
+  if (matchInfo) {
+    matchInfo.textContent = t("juego.infoPartida", {
+      modo: t(mode === "local" ? "juego.modoLocal" : "juego.modoMaquina"),
+      meta: gameState.options?.rules?.targetScore ?? 100,
+      mano: gameState.round ?? 1,
+    });
   }
   if (turnIndicator) {
     turnIndicator.textContent =
       gameState.phase === "finished"
         ? gameState.matchWinner
-          ? "Partida terminada"
-          : "Mano terminada"
-        : `Turno: ${getLabel(gameState, gameState.currentPlayer)}`;
+          ? t("ui.partidaTerminada")
+          : t("ui.manoTerminada")
+        : t("juego.turno", { quien: getLabel(gameState, gameState.currentPlayer) });
   }
 }
 
@@ -425,16 +453,46 @@ function updateButtons() {
   const btnDraw = document.getElementById("btn-draw");
   const btnPass = document.getElementById("btn-pass");
   const btnHint = document.getElementById("btn-hint");
-  if (!btnDraw && !btnPass && !btnHint) return;
+  const panel = document.getElementById("drawPanel");
+  const phrase = document.getElementById("drawPhrase");
 
   const humanTurn = isHumanTurn(gameState);
   const noPlayable =
     humanTurn && getPlayableIds(gameState.currentPlayer).size === 0;
   const stockCount = gameState.stock?.length ?? 0;
+  const canDraw = humanTurn && noPlayable && stockCount > 0;
+  const canPass = humanTurn && noPlayable && stockCount === 0;
 
-  if (btnDraw) btnDraw.disabled = !(humanTurn && noPlayable && stockCount > 0);
-  if (btnPass) btnPass.disabled = !(humanTurn && noPlayable && stockCount === 0);
+  if (btnDraw) {
+    btnDraw.disabled = !canDraw;
+    btnDraw.classList.toggle("hidden", !canDraw);
+  }
+  if (btnPass) {
+    btnPass.disabled = !canPass;
+    btnPass.classList.toggle("hidden", !canPass);
+  }
   if (btnHint) btnHint.disabled = !humanTurn;
+
+  if (panel) panel.classList.toggle("hidden", !(canDraw || canPass));
+  if (phrase && (canDraw || canPass)) {
+    // Frase según el robo seguido: la primera, la segunda y de
+    // ahí en adelante frases rotando, con humor sin forzar.
+    const extra = [t("robo.malaSuerte"), t("robo.otraMas"), t("robo.castigando")];
+    const text = canPass
+      ? t("robo.pasarFrase")
+      : drawStreak === 0
+        ? t("robo.frase1")
+        : drawStreak === 1
+          ? t("robo.frase2")
+          : extra[(drawStreak - 2) % extra.length];
+    if (phrase.textContent !== text) phrase.textContent = text;
+  }
+
+  const corner = document.getElementById("stockCorner");
+  if (corner) {
+    corner.setAttribute("aria-label", t("juego.pozoAria", { n: stockCount }));
+    corner.classList.toggle("stock-empty", stockCount === 0);
+  }
 }
 
 /**
@@ -454,8 +512,8 @@ function updateBoard() {
     domRefs.board.innerHTML = `
             <div class="empty-board-message">
                 <div class="empty-icon">🀰</div>
-                <p>Mesa vacía</p>
-                <p class="hint">Coloca la primera ficha para comenzar</p>
+                <p>${t("ui.mesaVacia")}</p>
+                <p class="hint">${t("ui.colocaPrimera")}</p>
             </div>
         `;
     lastBoardScrollKey = "";
@@ -565,9 +623,10 @@ function updateBoard() {
   placements.forEach((p) => {
     const isEnd = p.end !== null;
     const endAttrs = isEnd
-      ? ` data-end="${p.end}" title="Extremo ${p.end === "left" ? "izquierdo" : "derecho"}: ${
-          p.end === "left" ? board.leftValue : board.rightValue
-        }"`
+      ? ` data-end="${p.end}" title="${t(
+          p.end === "left" ? "ui.extremoIzquierdo" : "ui.extremoDerecho",
+          { valor: p.end === "left" ? board.leftValue : board.rightValue }
+        )}"`
       : "";
     const endClick =
       isEnd && pendingTile
@@ -615,7 +674,11 @@ function updateBoard() {
     if (!slot) return;
     tilesHTML += `
             <button type="button" class="board-end-target" data-end="${side}"
-                    aria-label="Colocar en el extremo ${side === "left" ? "izquierdo" : "derecho"}"
+                    aria-label="${t(
+                      side === "left"
+                        ? "ui.colocarExtremoIzquierdo"
+                        : "ui.colocarExtremoDerecho"
+                    )}"
                     onclick="window.handleEndClick && window.handleEndClick('${side}')"
                     style="${pos(slot)}"><span class="end-marker end-marker-${side}" aria-hidden="true">${side === "left" ? "●" : "▲"}</span></button>`;
   });
@@ -698,8 +761,8 @@ function updatePlayerHand() {
   if (hand.length === 0) {
     domRefs.playerHand.innerHTML = `
             <div class="empty-hand player">
-                <p>¡No quedan fichas!</p>
-                <p class="hint">Espera tu turno o roba del pozo</p>
+                <p>${t("ui.noQuedanFichas")}</p>
+                <p class="hint">${t("ui.esperaORoba")}</p>
             </div>
         `;
     return;
@@ -734,7 +797,7 @@ function updatePlayerHand() {
   const size = handTileSize(
     domRefs.playerHand,
     hand.length,
-    landscape ? 34 : 55
+    landscape ? 36 : 58
   );
   let handHTML = `<div class="player-hand-tiles" style="${handRowStyle()}">`;
 
@@ -746,7 +809,7 @@ function updatePlayerHand() {
     const isDrawn = animateDraw && tile.id === drawnTileId;
 
     handHTML += `
-            <div class="tile-wrapper player-tile ${isPlayable ? "tile-playable" : ""} ${isSelected ? "tile-selected" : ""} ${isDrawn ? "drawn" : ""}"
+            <div class="tile-wrapper player-tile ${isPlayable ? "tile-playable" : isTheirTurn ? "tile-dimmed" : ""} ${isSelected ? "tile-selected" : ""} ${isDrawn ? "drawn" : ""}"
                  data-id="${tile.id}"
                  data-owner="${bottom}"
                  data-playable="${isPlayable}"
@@ -783,7 +846,7 @@ function updateOpponentHand() {
   if (hand.length === 0) {
     domRefs.opponentHand.innerHTML = `
             <div class="empty-hand opponent">
-                <p>Sin fichas</p>
+                <p>${t("ui.sinFichas")}</p>
             </div>
         `;
     return;
@@ -793,7 +856,7 @@ function updateOpponentHand() {
   const size = handTileSize(
     domRefs.opponentHand,
     hand.length,
-    landscape ? 20 : 32
+    landscape ? 18 : 26
   );
 
   // Si quien está arriba acaba de robar (la máquina, de una en una),
@@ -857,7 +920,7 @@ function updateStock() {
   let stockHTML = '<div class="stock-pile">';
 
   if (stock.length === 0) {
-    stockHTML = '<div class="empty-stock">Pozo vacío</div>';
+    stockHTML = `<div class="empty-stock">${t("ui.pozoVacio")}</div>`;
   } else {
     // Mostrar algunas fichas del pozo (máximo 5)
     const displayTiles = Math.min(stock.length, 5);
@@ -890,7 +953,7 @@ function updateStock() {
     stockHTML += `
             <div class="stock-count">
                 <span class="count">${stock.length}</span>
-                <span class="label">fichas</span>
+                <span class="label">${t("ui.fichas")}</span>
             </div>
         `;
   }
@@ -915,43 +978,40 @@ function updateMessage() {
 
   switch (gameState.phase) {
     case "setup":
-      message = "Preparando juego...";
+      message = t("ui.preparando");
       break;
     case "playing":
       if (isHumanTurn(gameState)) {
         const prefix =
-          mode === "local" ? `Turno de ${currentLabel}` : "Tu turno";
+          mode === "local" ? t("ui.turnoDe", { quien: currentLabel }) : t("ui.tuTurno");
         if (getPlayableIds(gameState.currentPlayer).size > 0) {
-          message = `${prefix} - Selecciona una ficha para jugar`;
+          message = t("ui.seleccionaFicha", { prefijo: prefix });
         } else if ((gameState.stock?.length ?? 0) > 0) {
-          message = `${prefix} - No hay fichas jugables. Roba del pozo`;
+          message = t("ui.noJugablesRoba", { prefijo: prefix });
           messageType = "warning";
         } else {
-          message = `${prefix} - No hay fichas jugables. Pasa turno`;
+          message = t("ui.noJugablesPasa", { prefijo: prefix });
           messageType = "warning";
         }
       } else {
-        message = "Turno de la IA...";
+        message = t("ui.turnoIA");
       }
       break;
     case "finished":
       if (gameState.winner === "draw" || !gameState.winner) {
-        message = "🤝 Empate";
+        message = t("ui.empate");
         messageType = "info";
       } else if (mode === "local") {
-        message = `🎉 ¡${getLabel(gameState, gameState.winner)} ha ganado${
-          gameState.matchWinner ? " la partida" : " la mano"
-        }! 🎉`;
+        message = t(
+          gameState.matchWinner ? "ui.ganadoLocalPartida" : "ui.ganadoLocalMano",
+          { quien: getLabel(gameState, gameState.winner) }
+        );
         messageType = "success";
       } else if (gameState.winner === "player") {
-        message = `🎉 ¡Has ganado${
-          gameState.matchWinner ? " la partida" : ""
-        }! 🎉`;
+        message = t(gameState.matchWinner ? "ui.hasGanadoPartida" : "ui.hasGanado");
         messageType = "success";
       } else {
-        message = `😔 La IA ha ganado${
-          gameState.matchWinner ? " la partida" : ""
-        }. ¡Inténtalo de nuevo!`;
+        message = t(gameState.matchWinner ? "ui.iaGanadoPartida" : "ui.iaGanado");
         messageType = "error";
       }
       break;
@@ -989,17 +1049,17 @@ function updateStats() {
     const count = gameState
       ? getHandOf(gameState, getBottomPlayer(gameState)).length
       : stats.playerTilesCount;
-    playerTilesEl.textContent = `${count} fichas`;
+    playerTilesEl.textContent = t("juego.fichas", { n: count });
   }
   if (opponentTilesEl) {
     const count = gameState
       ? getHandOf(gameState, getTopPlayer(gameState)).length
       : stats.opponentTilesCount;
-    opponentTilesEl.textContent = `${count} fichas`;
+    opponentTilesEl.textContent = t("juego.fichas", { n: count });
   }
   if (boardTilesEl) {
     const count = stats?.boardCount ?? gameState?.board?.tiles?.length ?? 0;
-    boardTilesEl.textContent = `${count} fichas`;
+    boardTilesEl.textContent = t("juego.fichas", { n: count });
   }
 
   updateTargetScoreInfo(stats, gameState);
@@ -1016,7 +1076,7 @@ function updateTargetScoreInfo(stats, gameState) {
     stats?.targetScore ??
     gameState?.options?.rules?.targetScore ??
     gameState?.targetScore;
-  targetEl.textContent = target != null ? `Meta: ${target}` : "";
+  targetEl.textContent = target != null ? t("juego.meta", { meta: target }) : "";
 }
 
 /**
@@ -1031,9 +1091,9 @@ function updateCurrentPlayerIndicator() {
   const text =
     gameState.phase === "finished"
       ? gameState.matchWinner
-        ? "Partida terminada"
-        : "Mano terminada"
-      : `Turno: ${getLabel(gameState, gameState.currentPlayer)}`;
+        ? t("ui.partidaTerminada")
+        : t("ui.manoTerminada")
+      : t("juego.turno", { quien: getLabel(gameState, gameState.currentPlayer) });
 
   if (domRefs.currentPlayer) domRefs.currentPlayer.textContent = text;
   const turnIndicator = document.getElementById("turnIndicator");
@@ -1221,7 +1281,7 @@ export function showModal(config) {
     } else {
         // Botón por defecto
         footerEl.innerHTML = `
-            <button class="modal-btn btn-primary">Aceptar</button>
+            <button class="modal-btn btn-primary">${t("modal.aceptar")}</button>
         `;
         footerEl.querySelector('button').addEventListener('click', hideModal);
     }
@@ -1261,8 +1321,7 @@ export function hideModal() {
 
 /**
  * Etiquetas para los modales: las que traiga stats o, en su defecto,
- * las del modo actual ('Tú'/'IA' contra la IA, 'Jugador 1'/'Jugador 2'
- * en local).
+ * las del modo actual (tú/IA contra la IA, jugador 1/2 en local).
  */
 function getModalLabels(stats = {}) {
   const gameState = getGameState();
@@ -1270,6 +1329,56 @@ function getModalLabels(stats = {}) {
     playerLabel: stats.playerLabel || getLabel(gameState, "player"),
     opponentLabel: stats.opponentLabel || getLabel(gameState, "opponent"),
   };
+}
+
+/**
+ * Panel de fin de mano: puntos sumados en grande, marcador con
+ * progreso hacia la meta y fichas restantes de cada uno con su
+ * suma. Todo texto, para que el lector de pantalla lo lea entero.
+ */
+function endPanelHTML(stats, labels, winnerLabel, pointsWon) {
+  const gameState = getGameState();
+  const target = gameState?.options?.rules?.targetScore ?? 100;
+  const sides = [
+    { who: "player", label: labels.playerLabel, score: stats.playerScore ?? gameState?.playerScore ?? 0, hand: gameState?.playerHand || [] },
+    { who: "opponent", label: labels.opponentLabel, score: stats.opponentScore ?? gameState?.opponentScore ?? 0, hand: gameState?.opponentHand || [] },
+  ];
+  const big =
+    winnerLabel && pointsWon
+      ? `<div class="end-points-big">${t("modal.puntosGrandes", { puntos: pointsWon, quien: escapeHTML(winnerLabel) })}</div>`
+      : "";
+  const rows = sides
+    .map((side) => {
+      const sum = side.hand.reduce((acc, tile) => acc + tile.a + tile.b, 0);
+      const pct = Math.max(0, Math.min(100, Math.round((side.score / target) * 100)));
+      const left = target - side.score;
+      const tiles = side.hand.length
+        ? side.hand
+            .map(
+              (tile) =>
+                `<span class="end-mini-tile">${renderTile(tile, { tileStyle, numberScale: tileNumberScale, width: 22, height: 44, orientation: "vertical", style: "width:100%;height:100%;max-width:none;display:block" })}</span>`
+            )
+            .join("")
+        : `<span class="end-no-tiles">${t("modal.sinFichasRestantes")}</span>`;
+      return `
+        <div class="end-side">
+          <div class="end-side-head">
+            <span class="end-side-name">${escapeHTML(side.label)}</span>
+            <span class="end-side-score">${side.score}</span>
+            <span class="end-side-left">${left > 0 ? t("modal.faltan", { n: left }) : t("modal.metaAlcanzada")}</span>
+          </div>
+          <div class="end-progress" role="img" aria-label="${escapeHTML(side.label)}: ${side.score} / ${target}">
+            <div class="end-progress-fill" style="width:${pct}%"></div>
+          </div>
+          <div class="end-remaining">
+            <span class="end-remaining-label">${t("modal.fichasRestantesDe", { quien: escapeHTML(side.label) })}:</span>
+            <span class="end-mini-tiles">${tiles}</span>
+            <strong>${t("modal.suman", { n: sum })}</strong>
+          </div>
+        </div>`;
+    })
+    .join("");
+  return `<div class="end-panel">${big}${rows}</div>`;
 }
 
 function scoreboardHTML(stats, labels) {
@@ -1320,6 +1429,11 @@ export function showVictoryModal(winner, stats = {}) {
               ? labels.opponentLabel
               : null;
     const isDraw = winner === "draw" || !winnerLabel;
+    // Las etiquetas vienen del idioma (nombres.tu / nombres.ia),
+    // así que se comparan con el texto del idioma, no con un
+    // texto español escrito aquí.
+    const esTu = winnerLabel === t("nombres.tu");
+    const esIA = winnerLabel === t("nombres.ia");
 
     let title;
     let icon;
@@ -1328,86 +1442,81 @@ export function showVictoryModal(winner, stats = {}) {
     let buttons;
 
     if (isDraw) {
-        title = "Empate";
+        title = t("modal.empate");
         icon = "🤝";
         type = "info";
-        headline = "Empate: nadie suma puntos en esta mano";
+        headline = t("modal.empateNadieSuma");
         buttons = [
             {
-                text: "Siguiente mano",
+                text: t("modal.siguienteMano"),
                 primary: true,
                 callback: () => dispatchUIEvent("newGameRequested"),
             },
             {
-                text: "Volver al menú",
+                text: t("modal.volverAlMenu"),
                 primary: false,
                 callback: () => dispatchUIEvent("menuRequested"),
             },
         ];
     } else if (matchWinner) {
         // Fin de partida: se alcanzó la meta
-        title =
-            winnerLabel === "Tú"
-                ? "🏆 ¡Has ganado la partida!"
-                : winnerLabel === "IA"
-                  ? "🏆 La IA ha ganado la partida"
-                  : `🏆 ${winnerLabel} ha ganado la partida`;
+        title = esTu
+            ? t("modal.hasGanadoPartidaTitulo")
+            : esIA
+              ? t("modal.iaGanadoPartidaTitulo")
+              : t("modal.haGanadoPartidaTitulo", { quien: winnerLabel });
         icon = "";
-        type = winner === "opponent" && winnerLabel === "IA" ? "error" : "success";
-        headline =
-            winnerLabel === "Tú"
-                ? "¡Felicitaciones! Has ganado la partida"
-                : winnerLabel === "IA"
-                  ? "La IA ha ganado la partida esta vez"
-                  : `${winnerLabel} ha ganado la partida`;
+        type = winner === "opponent" && esIA ? "error" : "success";
+        headline = esTu
+            ? t("modal.felicitaciones")
+            : esIA
+              ? t("modal.iaGanadoEstaVez")
+              : t("modal.haGanadoPartida", { quien: winnerLabel });
         buttons = [
             {
-                text: "Jugar otra partida",
+                text: t("modal.jugarOtraPartida"),
                 primary: true,
                 callback: () => dispatchUIEvent("resetGameRequested"),
             },
             {
-                text: "Volver al menú",
+                text: t("modal.volverAlMenu"),
                 primary: false,
                 callback: () => dispatchUIEvent("menuRequested"),
             },
         ];
     } else {
         // Fin de mano: la partida sigue
-        title =
-            winnerLabel === "Tú"
-                ? "¡Has ganado la mano!"
-                : winnerLabel === "IA"
-                  ? "La IA ha ganado la mano"
-                  : `${winnerLabel} ha ganado la mano`;
-        icon = winnerLabel === "IA" ? "😔" : "🏆";
-        type = winnerLabel === "IA" ? "error" : "success";
-        headline =
-            winnerLabel === "Tú"
-                ? "Has ganado esta mano"
-                : winnerLabel === "IA"
-                  ? "La IA ha ganado esta mano"
-                  : `${winnerLabel} ha ganado esta mano`;
+        title = esTu
+            ? t("modal.hasGanadoManoTitulo")
+            : esIA
+              ? t("modal.iaGanadoManoTitulo")
+              : t("modal.haGanadoManoTitulo", { quien: winnerLabel });
+        icon = esIA ? "😔" : "🏆";
+        type = esIA ? "error" : "success";
+        headline = esTu
+            ? t("modal.hasGanadoEstaMano")
+            : esIA
+              ? t("modal.iaGanadoEstaMano")
+              : t("modal.haGanadoEstaMano", { quien: winnerLabel });
         buttons = [
             {
-                text: "Siguiente mano",
+                text: t("modal.siguienteMano"),
                 primary: true,
                 callback: () => dispatchUIEvent("newGameRequested"),
             },
             {
-                text: "Volver al menú",
+                text: t("modal.volverAlMenu"),
                 primary: false,
                 callback: () => dispatchUIEvent("menuRequested"),
             },
         ];
     }
 
-    const pointsLine =
-        !isDraw && pointsWon !== undefined && pointsWon !== null
-            ? `<p style="text-align: center; margin-top: 10px; font-weight: 600;">
-                   +${pointsWon} puntos para ${escapeHTML(winnerLabel)}
-               </p>`
-            : "";
+    const dominoLine = isDraw
+        ? headline
+        : esTu
+          ? t("modal.hasDominado")
+          : t("modal.dominoDe", { quien: winnerLabel });
 
     showModal({
         title,
@@ -1415,12 +1524,11 @@ export function showVictoryModal(winner, stats = {}) {
         type,
         dismissible: false,
         body: `
-            <div class="modal-icon">${isDraw ? "🤝" : winnerLabel === "IA" ? "💔" : "🎉"}</div>
+            <div class="modal-icon">${isDraw ? "🤝" : esIA ? "💔" : "🎉"}</div>
             <p style="text-align: center; font-size: 1.2rem; font-weight: 600;">
-                ${escapeHTML(headline)}
+                ${escapeHTML(dominoLine)}
             </p>
-            ${pointsLine}
-            ${scoreboardHTML(stats, labels)}
+            ${endPanelHTML(stats, labels, isDraw ? null : winnerLabel, pointsWon)}
         `,
         buttons,
     });
@@ -1453,17 +1561,19 @@ export function showBlockedModal(stats = {}) {
     if (stats.winner === "draw" || (hasPoints && playerPoints === opponentPoints)) {
         resultLine = `
                 <p style="text-align: center; margin-top: 16px; font-weight: 600; color: var(--warning);">
-                    🤝 Empate
+                    ${t("modal.empateLinea")}
                 </p>`;
     } else if (hasPoints) {
         const playerWins = playerPoints < opponentPoints;
         const winnerLabel = playerWins ? labels.playerLabel : labels.opponentLabel;
+        // Ojo: este winnerLabel es el de dentro del bloque (sombra
+        // al de fuera), así que la comparación va con él.
         const resultText =
-            winnerLabel === "Tú"
-                ? "¡Tú ganas! 🎉"
-                : winnerLabel === "IA"
-                  ? "IA gana 😔"
-                  : `¡${escapeHTML(winnerLabel)} gana! 🎉`;
+            winnerLabel === t("nombres.tu")
+                ? t("modal.tuGanas")
+                : winnerLabel === t("nombres.ia")
+                  ? t("modal.iaGana")
+                  : t("modal.gana", { quien: escapeHTML(winnerLabel) });
         resultLine = `
                 <p style="text-align: center; margin-top: 16px; font-weight: 600; color: ${playerWins ? "var(--success)" : "var(--danger)"};">
                     ${resultText}
@@ -1473,53 +1583,42 @@ export function showBlockedModal(stats = {}) {
     const pointsLine =
         winnerLabel && pointsWon
             ? `<p style="text-align: center; margin-top: 10px; font-weight: 600;">
-                   +${pointsWon} puntos para ${escapeHTML(winnerLabel)}
+                   ${t("modal.puntosPara", {
+                       puntos: pointsWon,
+                       quien: escapeHTML(winnerLabel),
+                   })}
                </p>`
             : "";
     const matchLine = matchWinner
         ? `<p style="text-align: center; margin-top: 10px; font-size: 1.2rem; font-weight: 700;">
-               🏆 ${escapeHTML(winnerLabel || "")} ha ganado la partida
+               ${t("modal.haGanadoPartidaLinea", {
+                   quien: escapeHTML(winnerLabel || ""),
+               })}
            </p>`
         : "";
 
     showModal({
-        title: matchWinner ? "Fin de la partida" : "Juego Bloqueado",
+        title: matchWinner ? t("modal.finPartida") : t("modal.cierre"),
         icon: "🔒",
         type: "warning",
         dismissible: false,
         body: `
             <div class="modal-icon">🚫</div>
             <p style="text-align: center; font-size: 1.2rem; font-weight: 600;">
-                Ningún jugador puede mover
+                ${t("modal.ningunJugadorPuedeMover")}
             </p>
-            <p style="text-align: center; margin-top: 10px;">
-                El jugador con menos puntos gana
+            <p style="text-align: center; margin-top: 6px;">
+                ${t("modal.menosPuntosGana")}
             </p>
-            ${hasPoints ? `
-                <div style="margin-top: 20px; display: flex; justify-content: space-around;">
-                    <div style="text-align: center;">
-                        <div style="font-size: 2rem; font-weight: 700; color: var(--accent);">
-                            ${playerPoints}
-                        </div>
-                        <div style="font-size: 0.9rem; color: var(--text-secondary);">${escapeHTML(labels.playerLabel)}</div>
-                    </div>
-                    <div style="font-size: 2rem; color: var(--text-faint);">vs</div>
-                    <div style="text-align: center;">
-                        <div style="font-size: 2rem; font-weight: 700; color: var(--danger);">
-                            ${opponentPoints}
-                        </div>
-                        <div style="font-size: 0.9rem; color: var(--text-secondary);">${escapeHTML(labels.opponentLabel)}</div>
-                    </div>
-                </div>
-                ${resultLine}
-            ` : resultLine}
-            ${pointsLine}
+            ${resultLine}
+            ${endPanelHTML(stats, labels, winnerLabel, pointsWon)}
             ${matchLine}
-            ${scoreboardHTML(stats, labels)}
         `,
         buttons: [
             {
-                text: matchWinner ? "Jugar otra partida" : "Siguiente mano",
+                text: matchWinner
+                    ? t("modal.jugarOtraPartida")
+                    : t("modal.siguienteMano"),
                 primary: true,
                 callback: () =>
                     dispatchUIEvent(
@@ -1527,7 +1626,7 @@ export function showBlockedModal(stats = {}) {
                     ),
             },
             {
-                text: "Volver al menú",
+                text: t("modal.volverAlMenu"),
                 primary: false,
                 callback: () => dispatchUIEvent("menuRequested"),
             },

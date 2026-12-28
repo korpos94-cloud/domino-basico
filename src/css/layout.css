@@ -2968,3 +2968,297 @@ html[data-colorblind="on"] .control-btn:disabled {
   border: 2px dashed var(--text-muted);
   opacity: 0.55;
 }
+
+/* ============================================
+   REDISEÑO DE PANTALLA (paso 2, 2026-12-28)
+   Mesa grande protagonista, información mínima
+   arriba, rival resumido en fichas boca abajo,
+   pozo en la esquina con su cuenta, robo con
+   frase y botón grande, barajado desactivable
+   y panel de fin de mano claro. Identidad
+   propia; la accesibilidad se mantiene entera.
+   ============================================ */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.game-container {
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  gap: 4px;
+}
+
+/* Franja superior mínima */
+.top-bar { padding: 3px 6px; gap: 6px; }
+.match-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.turn-chip {
+  flex: 0 0 auto;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(var(--accent-rgb), 0.22);
+  border: 1px solid rgba(var(--accent-rgb), 0.55);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.score-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(var(--overlay-rgb), 0.55);
+  border: 1px solid rgba(var(--accent-rgb), 0.4);
+  white-space: nowrap;
+}
+.score-chip .stat-value { font-size: 1.05rem; font-weight: 800; }
+.score-sep { color: var(--text-faint); }
+
+/* Rival resumido en una tira fina */
+.ai-hand-area {
+  flex-direction: row;
+  align-items: center;
+  padding: 3px 8px;
+  gap: 8px;
+}
+.ai-hand-area .hand-header {
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 0;
+  border: none;
+}
+.ai-hand-area .hand-content { flex: 1 1 auto; min-width: 0; }
+
+/* Mesa protagonista */
+.board-area {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--board-bg-soft);
+}
+.board-content { height: 100%; }
+
+/* Pozo en la esquina, sin botón permanente */
+.stock-corner {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 15;
+  width: 66px;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 5px 4px;
+  border-radius: 10px;
+  background: rgba(var(--overlay-rgb), 0.72);
+  border: 2px solid rgba(var(--accent-rgb), 0.65);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+.stock-corner-icon { font-size: 1.05rem; line-height: 1; }
+.stock-corner strong { font-size: 1rem; }
+.stock-corner.stock-empty { opacity: 0.55; border-style: dashed; }
+
+.board-area .board-view-btn {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 15;
+  background: rgba(var(--overlay-rgb), 0.72);
+}
+
+/* Mensaje flotando abajo, sin robar altura a la mesa */
+.board-area .game-message {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  z-index: 14;
+  max-width: calc(100% - 150px);
+  margin: 0;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(var(--overlay-rgb), 0.88);
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+.board-area .game-message:empty { display: none; }
+
+/* Robo: frase y botón grande sobre la parte baja de la mesa */
+.draw-panel {
+  position: absolute;
+  left: 50%;
+  bottom: 44px;
+  transform: translateX(-50%);
+  z-index: 20;
+  width: min(92%, 420px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(var(--card-rgb), 0.94);
+  border: 2px solid rgba(var(--accent-rgb), 0.7);
+  box-shadow: 0 10px 28px var(--shadow-color);
+  text-align: center;
+}
+.draw-phrase {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.draw-big-btn {
+  min-height: 58px;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 14px;
+  background: var(--btn-primary);
+  color: var(--btn-primary-text);
+  font-family: inherit;
+  font-size: 1.2rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 18px var(--btn-primary-shadow);
+}
+.draw-big-btn:active { transform: scale(0.98); filter: brightness(1.1); }
+.draw-big-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Tu mano: jugables claras y levantadas, las demás apagadas */
+.player-hand-area { padding: 4px 8px 6px; }
+.player-hand-area .tile-playable { transform: translateY(-5px); }
+.player-hand-area .tile-dimmed { opacity: 0.5; filter: saturate(0.55); }
+
+/* Barra inferior mínima */
+.control-panel { padding: 5px 6px; }
+.control-buttons { gap: 6px; }
+.btn-surrender { color: var(--danger-soft); }
+
+/* Barajado: fichas boca abajo desparramadas que se recogen */
+.shuffle-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  border-radius: inherit;
+  background: rgba(var(--overlay-rgb), 0.25);
+}
+.shuffle-tile {
+  position: absolute;
+  width: 34px;
+  height: 68px;
+  border-radius: 7px;
+  background: var(--tile-back);
+  border: 2px solid var(--tile-back-border);
+  box-shadow: 0 6px 14px var(--shadow-color);
+  animation: shuffleSettle 0.9s cubic-bezier(0.22, 0.9, 0.32, 1) both;
+}
+.shuffle-tile::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tile-back-dot);
+  transform: translate(-50%, -50%);
+}
+@keyframes shuffleSettle {
+  0% { opacity: 0; transform: translate(0, -26px) rotate(0deg) scale(0.7); }
+  35% { opacity: 1; }
+  70% { transform: translate(6px, 4px) rotate(var(--rot, 20deg)) scale(1.04); }
+  100% { opacity: 1; transform: translate(0, 0) rotate(var(--rot, 20deg)) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shuffle-overlay { display: none; }
+  .draw-big-btn { transition: none; }
+}
+
+/* Panel de fin de mano */
+.end-panel { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.end-points-big {
+  align-self: center;
+  padding: 8px 22px;
+  border-radius: 14px;
+  background: var(--btn-primary);
+  color: var(--btn-primary-text);
+  font-size: 1.5rem;
+  font-weight: 800;
+  box-shadow: 0 6px 18px var(--btn-primary-shadow);
+}
+.end-side {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(var(--overlay-rgb), 0.45);
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+}
+.end-side-head { display: flex; align-items: baseline; gap: 10px; }
+.end-side-name { font-weight: 700; }
+.end-side-score { font-size: 1.6rem; font-weight: 800; color: var(--accent-soft); }
+.end-side-left { margin-left: auto; font-size: 0.8rem; color: var(--text-muted); }
+.end-progress {
+  height: 9px;
+  margin: 6px 0 8px;
+  border-radius: 999px;
+  background: rgba(var(--overlay-rgb), 0.7);
+  overflow: hidden;
+}
+.end-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--btn-success);
+  transition: width 0.5s ease;
+}
+.end-remaining { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.85rem; }
+.end-remaining-label { color: var(--text-muted); }
+.end-mini-tiles { display: inline-flex; gap: 3px; flex-wrap: wrap; }
+.end-mini-tile { display: inline-block; width: 22px; height: 44px; }
+.end-no-tiles { color: var(--text-muted); font-style: italic; }
+@media (prefers-reduced-motion: reduce) {
+  .end-progress-fill { transition: none; }
+}
+
+/* Horizontal: misma filosofía, columna lateral mínima */
+@media (orientation: landscape) and (max-width: 1000px) and (max-height: 600px) {
+  .game-container { display: grid; }
+  .draw-panel { bottom: 40px; width: min(70%, 380px); padding: 9px; gap: 6px; }
+  .draw-phrase { font-size: 0.9rem; }
+  .draw-big-btn { min-height: 46px; padding: 10px 14px; font-size: 1.05rem; }
+  .stock-corner { width: 58px; min-height: 48px; font-size: 0.7rem; }
+  .board-area .game-message { bottom: 6px; max-width: calc(100% - 170px); }
+  .match-info { font-size: 0.72rem; }
+  .score-chip { font-size: 0.78rem; padding: 2px 8px; }
+}

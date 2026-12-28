@@ -5,6 +5,7 @@
  */
 
 import { getPlayableTiles } from './board.js';
+import { t } from './i18n.js';
 
 /**
  * Nivel de dificultad de la IA
@@ -319,9 +320,9 @@ export function selectOpeningMove(hand) {
  */
 export function getAIInfo() {
     const descriptions = {
-        easy: 'Juega aleatoriamente sin estrategia',
-        medium: 'Usa heurísticas para evaluar jugadas',
-        hard: 'Algoritmo minimax con planificación futura'
+        easy: t('dificultad.facilDescripcion'),
+        medium: t('dificultad.medioDescripcion'),
+        hard: t('dificultad.dificilDescripcion')
     };
 
     return {

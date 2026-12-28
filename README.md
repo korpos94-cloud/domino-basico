@@ -34,12 +34,18 @@ Desde el menú, en **Ajustes**:
 - Dificultad de la máquina y sonido (efectos de sonido; de momento no hay música de fondo).
 - Vista de la mesa: «Mesa completa» encoge las fichas para ver toda la cadena en serpiente; «Fichas grandes» las mantiene legibles y desplaza la vista siguiendo el extremo jugado. También se cambia con el botón de la propia mesa.
 - Tema visual: «Clásico» (tapete verde), «Madera y marfil» u «Oscuro moderno». Solo cambia los colores.
+- Animación de barajado al empezar cada mano: se puede desactivar, y se apaga sola si el teléfono pide menos movimiento.
+- Idioma: español, inglés, francés, rumano, portugués o italiano. De momento solo el español tiene los textos completos; los demás están preparados y, mientras se traducen por tandas, lo que falte se ve en español. La primera vez se detecta el idioma del teléfono.
 
-Las reglas se eligen antes de empezar y quedan bloqueadas durante la partida en curso: para cambiarlas hay que abandonar la partida y empezar otra. El sonido, la vista de la mesa y el tema se pueden cambiar en cualquier momento, también en mitad de la partida. Los ajustes se guardan en el navegador.
+Las reglas se eligen antes de empezar y quedan bloqueadas durante la partida en curso: para cambiarlas hay que abandonar la partida y empezar otra. El sonido, la vista de la mesa, el tema y el idioma se pueden cambiar en cualquier momento, también en mitad de la partida. Los ajustes se guardan en el navegador.
 
 En el menú también hay una pantalla de **Cómo se juega** que explica las reglas según los ajustes elegidos.
 
 La partida se guarda sola en el navegador después de cada jugada: si cierras el juego, al volver el menú ofrece «Continuar partida» y sigues donde estabas, con las reglas y la dificultad con las que empezó. En 1 contra 1 local, al continuar se pasa primero el teléfono a quien tiene el turno. Al llegar a la meta, el guardado se borra.
+
+## Idiomas y variantes (preparación)
+
+Los textos viven en archivos de idioma separados (`src/idiomas/es.js`, `en.js`, `fr.js`, `ro.js`, `pt.js`, `it.js`) con un motor común (`src/js/i18n.js`): añadir o completar un idioma es rellenar su archivo, y si falta un texto se ve el español. Las reglas son una ficha de configuración (`src/js/reglas.js`): hoy solo está la variante española, y las futuras (parejas españolas, Block, cubano, venezolano, mexicano, All Fives) se añadirán rellenando su ficha. La pantalla de partida tiene la mesa como protagonista, el pozo en una esquina con su cuenta y, cuando no puedes jugar, una frase y un botón grande para robar una ficha; al terminar la mano, un panel claro enseña los puntos sumados, el progreso hacia la meta y las fichas restantes de cada uno.
 
 ## Jugar e instalar
 
@@ -89,8 +95,11 @@ domino-basico/
 │   │   ├── layout.css      # Diseño general y adaptación a móvil y horizontal
 │   │   ├── tiles.css       # Aspecto de las fichas
 │   │   └── tiles-states.css# Estados de las fichas (jugable, seleccionada…)
+│   ├── idiomas/            # Textos por idioma (es completo; en, fr, ro, pt, it por rellenar)
 │   └── js/
-│       ├── game.js         # Reglas y estado de la partida
+│       ├── i18n.js         # Motor de idiomas
+│       ├── reglas.js       # Reglas como configuración (ficha de cada variante)
+│       ├── game.js         # Estado de la partida y flujo del juego
 │       ├── save.js         # Guardar y continuar la partida
 │       ├── board.js        # Mesa y extremos
 │       ├── tiles.js        # Fichas

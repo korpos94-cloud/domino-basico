@@ -8,6 +8,7 @@
 
 import { generateTiles, isDouble } from "./tiles.js";
 import { cleanGameState } from "./save.js";
+import { normalizarOpcionesJuego } from "./reglas.js";
 import {
   initBoard,
   canPlayLeft,
@@ -45,7 +46,9 @@ import {
  * @property {number} playerScore - Puntos acumulados del jugador 1
  * @property {number} opponentScore - Puntos acumulados del jugador 2
  * @property {boolean} isBlocked - Si la mano terminó por cierre (tranca)
- * @property {Object} options - { tilesPerPlayer, enableHints, mode, rules }
+ * @property {Object} options - { tilesPerPlayer, enableHints, mode,
+ *   variante, reglas, rules }: `reglas` es la ficha de la variante
+ *   (ver reglas.js) que lee el motor y `rules` su forma vieja
  * @property {number} round - Número de mano actual
  * @property {number} playerWins - Manos ganadas por el jugador 1
  * @property {number} opponentWins - Manos ganadas por el jugador 2
@@ -54,8 +57,21 @@ import {
 // Estado global del juego
 let gameState = null;
 
-// Todas las fichas del juego (referencia estática)
-const ALL_TILES = generateTiles();
+// Todas las fichas según el valor máximo de la variante. Se
+// guardan por valor para no regenerarlas en cada mano; hoy
+// solo se usa el doble 6 de la variante española.
+const tilesByMaxValue = new Map();
+function allTilesFor(valorMaximo) {
+  if (!tilesByMaxValue.has(valorMaximo)) {
+    tilesByMaxValue.set(valorMaximo, generateTiles(valorMaximo));
+  }
+  return tilesByMaxValue.get(valorMaximo);
+}
+
+/** Ficha de reglas de la partida en curso (ver reglas.js). */
+function reglasActuales() {
+  return gameState.options.reglas;
+}
 
 const PLAYERS = ["player", "opponent"];
 
@@ -77,26 +93,13 @@ function calculateHandScore(hand) {
 
 /**
  * Normaliza las opciones de initGame con sus valores por defecto.
- * mode: 'ai' (defecto) | 'local'
- * rules.targetScore: 100 (defecto) | 50
- * rules.drawRule: 'untilPlayable' (defecto) | 'oneAndPass'
- * rules.nextStarter: 'alternate' (defecto) | 'winner'
- * rules.blockedScoring: 'opponentPoints' (defecto) | 'difference'
+ * Acepta la forma de siempre ({mode, rules: {targetScore, drawRule,
+ * nextStarter, blockedScoring}}) y la nueva con la ficha de la
+ * variante ({variante, reglas}); ver normalizarOpcionesJuego en
+ * reglas.js. El motor lee de la ficha (options.reglas).
  */
 function normalizeOptions(options = {}) {
-  const rules = options.rules || {};
-  return {
-    tilesPerPlayer: options.tilesPerPlayer ?? 7,
-    enableHints: options.enableHints ?? true,
-    mode: options.mode === "local" ? "local" : "ai",
-    rules: {
-      targetScore: rules.targetScore === 50 ? 50 : 100,
-      drawRule: rules.drawRule === "oneAndPass" ? "oneAndPass" : "untilPlayable",
-      nextStarter: rules.nextStarter === "winner" ? "winner" : "alternate",
-      blockedScoring:
-        rules.blockedScoring === "difference" ? "difference" : "opponentPoints",
-    },
-  };
+  return normalizarOpcionesJuego(options);
 }
 
 /**
@@ -106,6 +109,7 @@ function normalizeOptions(options = {}) {
  * Sin azar.
  */
 function decideFirstOpening(playerHand, opponentHand) {
+  // Salida 'dobleMasAlto' de la ficha: es la única implementada.
   const hands = [
     ["player", playerHand],
     ["opponent", opponentHand],
@@ -171,21 +175,30 @@ function dealHand({
   totalRounds = 1,
 }) {
   // Mezclar una copia de las fichas (Fisher-Yates) para no compartir
-  // objetos entre manos ni con ALL_TILES.
-  const shuffledTiles = ALL_TILES.map((tile) => ({ ...tile }));
+  // objetos entre manos ni con la lista general.
+  const shuffledTiles = allTilesFor(options.reglas.valorMaximo).map((tile) => ({
+    ...tile,
+  }));
   for (let i = shuffledTiles.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [shuffledTiles[i], shuffledTiles[j]] = [shuffledTiles[j], shuffledTiles[i]];
   }
 
-  const { tilesPerPlayer } = options;
+  const tilesPerPlayer = options.reglas.fichasPorJugador;
   const playerHand = shuffledTiles.slice(0, tilesPerPlayer);
   const opponentHand = shuffledTiles.slice(tilesPerPlayer, tilesPerPlayer * 2);
   const stock = shuffledTiles.slice(tilesPerPlayer * 2);
 
   let openingTileId = null;
   if (starter === null) {
-    ({ starter, openingTileId } = decideFirstOpening(playerHand, opponentHand));
+    // Primera mano según la ficha: doble más alto con ficha
+    // forzada en la variante española.
+    if (options.reglas.salida.primeraMano === "dobleMasAlto") {
+      ({ starter, openingTileId } = decideFirstOpening(playerHand, opponentHand));
+      if (!options.reglas.salida.fichaForzada) openingTileId = null;
+    } else {
+      starter = "player";
+    }
   }
 
   gameState = {
@@ -242,8 +255,8 @@ export function initGame(options = {}) {
 
 /**
  * Siguiente mano: conserva puntos, victorias, modo y reglas; round + 1.
- * Quien sale lo decide rules.nextStarter ('alternate': el otro respecto al
- * starter anterior; 'winner': el ganador de la mano anterior, y si hubo
+ * Quien sale lo decide la ficha (salida.siguientes: 'alternar', el otro
+ * respecto al starter anterior, o 'ganadorAnterior', el ganador de la mano anterior, y si hubo
  * empate, alterna). Sin ficha de apertura forzada.
  * @returns {GameState} Nuevo estado del juego
  */
@@ -257,7 +270,7 @@ export function restartGame() {
 
   let starter;
   if (
-    options.rules.nextStarter === "winner" &&
+    options.reglas.salida.siguientes === "ganadorAnterior" &&
     (previousWinner === "player" || previousWinner === "opponent")
   ) {
     starter = previousWinner;
@@ -342,7 +355,7 @@ export function getPlayableFor(who) {
 
 /**
  * Termina la mano: suma los puntos al ganador, cuenta la victoria y marca
- * matchWinner si alcanza la meta (rules.targetScore).
+ * matchWinner si alcanza la meta de la ficha (metaPuntos).
  */
 function endHand(winner, points = 0) {
   if (!gameState || gameState.phase === "finished") return;
@@ -363,7 +376,7 @@ function endHand(winner, points = 0) {
 
     const winnerScore =
       winner === "player" ? gameState.playerScore : gameState.opponentScore;
-    if (winnerScore >= gameState.options.rules.targetScore) {
+    if (winnerScore >= reglasActuales().metaPuntos) {
       gameState.matchWinner = winner;
     }
   }
@@ -377,12 +390,12 @@ function endHand(winner, points = 0) {
 /**
  * Comprueba el cierre (tranca) de forma inmediata: pozo vacío y ninguno de
  * los dos puede jugar. Gana quien tenga menos puntos en mano y suma según
- * rules.blockedScoring. Empate a puntos: nadie suma.
+ * la ficha (cierre.puntuacion). Empate a puntos: nadie suma.
  * @returns {boolean} True si la mano se cerró y terminó
  */
 function checkBlocked() {
   if (!gameState || gameState.phase !== "playing") return false;
-  if (gameState.stock.length > 0) return false;
+  if (reglasActuales().pozo.presente && gameState.stock.length > 0) return false;
   if (getPlayableFor("player").length > 0) return false;
   if (getPlayableFor("opponent").length > 0) return false;
 
@@ -391,6 +404,7 @@ function checkBlocked() {
   const playerPoints = calculateHandScore(gameState.playerHand);
   const opponentPoints = calculateHandScore(gameState.opponentHand);
 
+  // Cierre de la ficha: ganador 'menosPuntos', empate 'nadieSuma'.
   if (playerPoints === opponentPoints) {
     endHand("draw", 0);
     return true;
@@ -400,7 +414,7 @@ function checkBlocked() {
   const winnerPoints = Math.min(playerPoints, opponentPoints);
   const loserPoints = Math.max(playerPoints, opponentPoints);
   const points =
-    gameState.options.rules.blockedScoring === "difference"
+    reglasActuales().cierre.puntuacion === "diferencia"
       ? loserPoints - winnerPoints
       : loserPoints;
 
@@ -478,7 +492,12 @@ export function playTile(who, tileId, side = null) {
   gameState.currentPlayer = otherPlayer(who);
 
   if (hand.length === 0) {
-    endHand(who, calculateHandScore(handOf(otherPlayer(who))));
+    // Puntuación al dominar según la ficha: puntos del rival.
+    const points =
+      reglasActuales().puntuacionAlDominar === "puntosDelRival"
+        ? calculateHandScore(handOf(otherPlayer(who)))
+        : 0;
+    endHand(who, points);
     return true;
   }
 
@@ -490,8 +509,9 @@ export function playTile(who, tileId, side = null) {
  * Roba UNA ficha del pozo para un jugador.
  * Prohibido si tiene jugada o si el pozo está vacío (devuelve null).
  * Si tras robar tiene jugada, sigue su turno. Si no tiene jugada:
- * 'untilPlayable' sigue su turno mientras quede pozo (debe seguir robando)
- * y pasa automáticamente si el pozo se vació; 'oneAndPass' pasa turno.
+ * Con robo 'hastaPoderJugar' sigue su turno mientras quede pozo (debe
+ * seguir robando) y pasa automáticamente si el pozo se vació; con
+ * 'unaYPasar' pasa turno.
  * Tras robar comprueba el cierre.
  * @param {string} who - 'player' | 'opponent'
  * @returns {Object|null} Ficha robada o null
@@ -510,7 +530,7 @@ export function drawTile(who) {
     console.warn(who, "tiene jugada: no puede robar");
     return null;
   }
-  if (gameState.stock.length === 0) {
+  if (!reglasActuales().pozo.presente || gameState.stock.length === 0) {
     console.warn("No hay fichas en el pozo");
     return null;
   }
@@ -520,12 +540,12 @@ export function drawTile(who) {
   gameState.lastAction = `${who}_drew_tile`;
 
   if (getPlayableFor(who).length === 0) {
-    const { drawRule } = gameState.options.rules;
-    if (drawRule === "oneAndPass" || gameState.stock.length === 0) {
+    const robo = reglasActuales().pozo.robo;
+    if (robo === "unaYPasar" || gameState.stock.length === 0) {
       gameState.currentPlayer = otherPlayer(who);
       gameState.lastAction = `${who}_drew_and_passed`;
     }
-    // Con 'untilPlayable' y pozo con fichas, sigue su turno: debe robar otra.
+    // Con 'hastaPoderJugar' y pozo con fichas, sigue su turno: debe robar otra.
   }
 
   checkBlocked();
@@ -552,7 +572,7 @@ export function passTurn(who) {
     console.warn(who, "tiene jugada: no puede pasar");
     return false;
   }
-  if (gameState.stock.length > 0) {
+  if (reglasActuales().pozo.presente && gameState.stock.length > 0) {
     console.warn(who, "debe robar del pozo antes de pasar");
     return false;
   }
@@ -583,8 +603,8 @@ export function playerPassTurn() {
  * con una pausa entre robos, para que se vea robar de una en una como
  * un jugador humano, en vez de robar varias de golpe dentro de una
  * sola llamada (petición de Petru, 2026-12-28).
- * Sin jugada roba según rules.drawRule ('untilPlayable': una cada vez
- * hasta poder jugar o vaciar el pozo; 'oneAndPass': roba una y si
+ * Sin jugada roba según la ficha (pozo.robo: 'hastaPoderJugar', una
+ * cada vez hasta poder jugar o vaciar el pozo; 'unaYPasar': roba una y si
  * puede juega en el paso siguiente, si no pasa). Nunca roba ni pasa
  * teniendo jugada.
  * @returns {Object|null} { action: 'play'|'draw'|'pass', tile?, side?,
@@ -606,7 +626,7 @@ export function aiPlayStep() {
 
   // Sin jugada: robar UNA ficha o pasar si el pozo está vacío.
   if (getPlayableFor("opponent").length === 0) {
-    if (gameState.stock.length === 0) {
+    if (!reglasActuales().pozo.presente || gameState.stock.length === 0) {
       passTurn("opponent");
       return {
         action: "pass",
@@ -708,7 +728,9 @@ export function getGameStats() {
     starter: gameState.starter,
     openingTileId: gameState.openingTileId,
     mode: gameState.options.mode,
-    targetScore: gameState.options.rules.targetScore,
+    targetScore: reglasActuales().metaPuntos,
+    variante: gameState.options.variante,
+    reglas: JSON.parse(JSON.stringify(reglasActuales())),
     rules: { ...gameState.options.rules },
     playerTilesCount: gameState.playerHand.length,
     opponentTilesCount: gameState.opponentHand.length,

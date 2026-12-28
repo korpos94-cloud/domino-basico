@@ -3,12 +3,16 @@
    Cache First, Network Fallback Strategy
    ======================================== */
 
-// v19: la máquina roba de una en una con pausa y mensaje, y las
-// fichas vuelan del pozo a la mano y de la mano a la mesa. Antes
-// v18: arreglo de la mesa en serpiente y de la mano. Cada versión
-// se precarga entera para que el teléfono no mezcle archivos de
-// dos versiones.
-const CACHE_NAME = 'domino-cache-v19';
+// v21: paso 1 y paso 2 juntos. Terreno para idiomas y variantes
+// (textos en src/idiomas/, solo español completo por ahora;
+// reglas como configuración en src/js/reglas.js) y rediseño de
+// pantalla: mesa grande, pozo en la esquina, robo con frase y
+// botón grande, barajado desactivable y panel de fin de mano.
+// Antes v19: la máquina roba de una en una con pausa y mensaje, y
+// las fichas vuelan del pozo a la mano y de la mano a la mesa.
+// Cada versión se precarga entera para que el teléfono no mezcle
+// archivos de dos versiones.
+const CACHE_NAME = 'domino-cache-v21';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -20,6 +24,14 @@ const ASSETS_TO_CACHE = [
   './src/css/layout.css',
   './src/css/tiles.css',
   './src/css/tiles-states.css',
+  './src/idiomas/es.js',
+  './src/idiomas/en.js',
+  './src/idiomas/fr.js',
+  './src/idiomas/ro.js',
+  './src/idiomas/pt.js',
+  './src/idiomas/it.js',
+  './src/js/i18n.js',
+  './src/js/reglas.js',
   './src/js/game.js',
   './src/js/save.js',
   './src/js/board.js',

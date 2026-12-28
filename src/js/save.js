@@ -1,7 +1,8 @@
 /**
  * Guardar y continuar la partida de dominó (tanda 2, preparado en local).
  *
- * Módulo nuevo y sin dependencias: no dibuja nada ni conoce la pantalla.
+ * No dibuja nada ni conoce la pantalla; solo depende de reglas.js
+ * para normalizar las opciones a la ficha de la variante.
  * Solo convierte el estado de la partida en texto para guardarlo en el
  * teléfono (localStorage) y lo reconstruye al reabrir, comprobando que
  * lo guardado tiene sentido antes de fiarse de él.
@@ -11,13 +12,24 @@
  * ficha de salida forzada, marcador, manos ganadas, número de mano, modo,
  * dificultad de la máquina y las reglas con las que empezó la partida
  * (options), para que al continuar no cambien aunque los ajustes del
- * menú sean otros.
+ * menú sean otros. Se aceptan las dos formas de options: la vieja
+ * (tilesPerPlayer y rules con targetScore/drawRule/nextStarter/
+ * blockedScoring, la de las partidas guardadas hasta ahora) y la
+ * nueva (variante y reglas con la ficha completa de reglas.js);
+ * al cargar, ambas se normalizan a la forma nueva sin rechazar
+ * lo viejo, y al guardar se escribe ya la forma nueva.
  *
  * Si lo guardado está corrupto o es de una versión desconocida, se
  * descarta sin romper el juego: loadSavedGame devuelve null.
  *
  * @module Save
  */
+
+import {
+  esVarianteValida,
+  normalizarOpcionesJuego,
+  obtenerVariante,
+} from "./reglas.js";
 
 export const SAVE_KEY = "domino_partida_guardada_v1";
 export const SAVE_VERSION = 1;
@@ -46,10 +58,13 @@ function isNonNegativeInt(value) {
  * En la mesa una ficha puede venir girada (a y b intercambiados respecto
  * a su id): el id siempre es "menor-mayor".
  */
-function cleanTile(tile) {
+function cleanTile(tile, valorMaximo = 6) {
   if (!tile || typeof tile !== "object") return null;
   const { a, b, id } = tile;
-  if (!isInt(a) || !isInt(b) || a < 0 || a > 6 || b < 0 || b > 6) return null;
+  if (
+    !isInt(a) || !isInt(b) ||
+    a < 0 || a > valorMaximo || b < 0 || b > valorMaximo
+  ) return null;
   if (id !== `${Math.min(a, b)}-${Math.max(a, b)}`) return null;
   return {
     a,
@@ -60,31 +75,96 @@ function cleanTile(tile) {
   };
 }
 
-function cleanTileList(list) {
+function cleanTileList(list, valorMaximo = 6) {
   if (!Array.isArray(list)) return null;
-  const cleaned = list.map(cleanTile);
+  const cleaned = list.map((tile) => cleanTile(tile, valorMaximo));
   return cleaned.includes(null) ? null : cleaned;
 }
 
 function cleanOptions(options, mode) {
   if (!options || typeof options !== "object") return null;
   if (options.mode !== mode) return null;
-  if (!isInt(options.tilesPerPlayer) || options.tilesPerPlayer < 1 || options.tilesPerPlayer > 14) {
+
+  // Variante: si viene, tiene que ser una conocida. Hoy solo la
+  // española es jugable; una ficha de otra variante no debe
+  // colarse en un motor de dos jugadores.
+  if (options.variante !== undefined && !esVarianteValida(options.variante)) {
     return null;
   }
-  const rules = options.rules;
-  if (!rules || typeof rules !== "object") return null;
-  const cleanRules = {};
-  for (const [key, allowed] of Object.entries(RULE_VALUES)) {
-    if (!allowed.includes(rules[key])) return null;
-    cleanRules[key] = rules[key];
+  const fichaBase = obtenerVariante(options.variante);
+
+  // Fichas por jugador: en la forma vieja venía como
+  // tilesPerPlayer y en la nueva dentro de la ficha.
+  const tilesPerPlayer =
+    options.reglas?.fichasPorJugador ?? options.tilesPerPlayer;
+  if (
+    tilesPerPlayer !== undefined &&
+    (!isInt(tilesPerPlayer) || tilesPerPlayer < 1 || tilesPerPlayer > 14)
+  ) {
+    return null;
   }
-  return {
-    tilesPerPlayer: options.tilesPerPlayer,
-    enableHints: options.enableHints !== false,
-    mode,
-    rules: cleanRules,
-  };
+
+  // Forma vieja de reglas: si viene, completa y con valores
+  // admitidos, como hasta ahora.
+  if (options.rules !== undefined) {
+    const rules = options.rules;
+    if (!rules || typeof rules !== "object") return null;
+    for (const [key, allowed] of Object.entries(RULE_VALUES)) {
+      if (!allowed.includes(rules[key])) return null;
+    }
+  }
+
+  // Forma nueva (ficha): los campos que vengan tienen que valer
+  // para la variante; los que falten los pone la ficha al
+  // normalizar. Los campos que describen la variante (jugadores,
+  // valor máximo, extremos…) deben coincidir con ella.
+  if (options.reglas !== undefined) {
+    const reglas = options.reglas;
+    if (!reglas || typeof reglas !== "object") return null;
+    if (reglas.id !== undefined && reglas.id !== fichaBase.id) return null;
+    if (
+      reglas.metaPuntos !== undefined &&
+      !fichaBase.metasPermitidas.includes(reglas.metaPuntos)
+    ) return null;
+    if (
+      reglas.pozo?.robo !== undefined &&
+      !fichaBase.pozo.opcionesRobo.includes(reglas.pozo.robo)
+    ) return null;
+    if (
+      reglas.salida?.siguientes !== undefined &&
+      !fichaBase.salida.opcionesSiguientes.includes(reglas.salida.siguientes)
+    ) return null;
+    if (
+      reglas.cierre?.puntuacion !== undefined &&
+      !fichaBase.cierre.opcionesPuntuacion.includes(reglas.cierre.puntuacion)
+    ) return null;
+    for (const campo of [
+      "jugadores",
+      "valorMaximo",
+      "extremosJugables",
+      "doblesCruzados",
+    ]) {
+      if (reglas[campo] !== undefined && reglas[campo] !== fichaBase[campo]) {
+        return null;
+      }
+    }
+    if (
+      reglas.equipos !== undefined &&
+      JSON.stringify(reglas.equipos) !== JSON.stringify(fichaBase.equipos)
+    ) return null;
+    if (
+      reglas.pozo?.presente !== undefined &&
+      reglas.pozo.presente !== fichaBase.pozo.presente
+    ) return null;
+  }
+
+  // Sin ninguna de las dos formas no hay reglas que continuar.
+  if (options.rules === undefined && options.reglas === undefined) return null;
+  if (tilesPerPlayer === undefined && options.reglas === undefined) return null;
+
+  const normalizadas = normalizarOpcionesJuego({ ...options, mode });
+  normalizadas.enableHints = options.enableHints !== false;
+  return normalizadas;
 }
 
 /**
@@ -118,23 +198,26 @@ export function cleanGameState(state) {
   const options = cleanOptions(state.options, mode);
   if (!options) return null;
 
-  const playerHand = cleanTileList(state.playerHand);
-  const opponentHand = cleanTileList(state.opponentHand);
-  const stock = cleanTileList(state.stock);
+  const valorMaximo = options.reglas.valorMaximo;
+  const playerHand = cleanTileList(state.playerHand, valorMaximo);
+  const opponentHand = cleanTileList(state.opponentHand, valorMaximo);
+  const stock = cleanTileList(state.stock, valorMaximo);
   if (!playerHand || !opponentHand || !stock) return null;
 
   const boardIn = state.board;
   if (!boardIn || typeof boardIn !== "object") return null;
-  const boardTiles = cleanTileList(boardIn.tiles);
+  const boardTiles = cleanTileList(boardIn.tiles, valorMaximo);
   if (!boardTiles) return null;
 
-  // Las 28 fichas, cada una exactamente una vez entre manos, pozo y mesa.
+  // Todas las fichas de la variante (28 en el doble 6), cada una
+  // exactamente una vez entre manos, pozo y mesa.
+  const totalFichas = ((valorMaximo + 1) * (valorMaximo + 2)) / 2;
   const all = [...playerHand, ...opponentHand, ...stock, ...boardTiles];
-  if (all.length !== 28) return null;
+  if (all.length !== totalFichas) return null;
   const ids = new Set(all.map((t) => t.id));
-  if (ids.size !== 28) return null;
-  for (let a = 0; a <= 6; a++) {
-    for (let b = a; b <= 6; b++) {
+  if (ids.size !== totalFichas) return null;
+  for (let a = 0; a <= valorMaximo; a++) {
+    for (let b = a; b <= valorMaximo; b++) {
       if (!ids.has(`${a}-${b}`)) return null;
     }
   }
@@ -195,7 +278,7 @@ export function cleanGameState(state) {
     if (matchWinner !== null && matchWinner !== winner) return null;
     if (winner === "player" || winner === "opponent") {
       const winnerScore = winner === "player" ? playerScore : opponentScore;
-      const reachedTarget = winnerScore >= options.rules.targetScore;
+      const reachedTarget = winnerScore >= options.reglas.metaPuntos;
       if (reachedTarget !== (matchWinner === winner)) return null;
     }
   }

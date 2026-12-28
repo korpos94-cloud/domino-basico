@@ -15,14 +15,20 @@
  */
 
 /**
- * Genera todas las 28 combinaciones únicas de fichas de dominó
- * @returns {Tile[]} Array con las 28 fichas
+ * Genera todas las combinaciones únicas de fichas de dominó
+ * hasta el valor máximo de la variante (doble 6 por defecto:
+ * 28 fichas; un doble 9 daría 55).
+ * @param {number} valorMaximo - Número mayor de las fichas
+ * @returns {Tile[]} Array con todas las fichas
  */
-export function generateTiles() {
+export function generateTiles(valorMaximo = 6) {
+    const maximo = Number.isInteger(valorMaximo) && valorMaximo >= 0
+        ? valorMaximo
+        : 6;
     const tiles = [];
-    
-    for (let a = 0; a <= 6; a++) {
-        for (let b = a; b <= 6; b++) {
+
+    for (let a = 0; a <= maximo; a++) {
+        for (let b = a; b <= maximo; b++) {
             tiles.push({
                 a,
                 b,

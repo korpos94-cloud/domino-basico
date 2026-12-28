@@ -1,0 +1,284 @@
+/**
+ * Textos en español del dominó.
+ *
+ * Es el idioma completo y el de reserva: si en otro idioma falta
+ * una clave, la pantalla enseña este texto en español. Las claves
+ * son planas y con puntos; {nombre} se sustituye al mostrarlo.
+ */
+export default {
+  codigo: "es",
+  nombre: "Español",
+  textos: {
+    "app.titulo": "Dominó",
+    "app.descripcion":
+      "Juego de dominó doble 6 contra la máquina o contra otra persona en el mismo teléfono",
+
+    "menu.titulo": "Dominó",
+    "menu.bienvenida":
+      "¡Bienvenido! Dominó doble 6 de toda la vida: contra la máquina o contra otra persona en este mismo teléfono.",
+    "menu.continuar": "Continuar partida",
+    "menu.continuarDetalle":
+      "▶️ Continuar partida (mano {mano} · {jugador} {puntosJugador} – {oponente} {puntosOponente})",
+    "menu.jugadorContraMaquina": "Jugador contra máquina",
+    "menu.dificultadMaquina": "Dificultad de la máquina",
+    "menu.local": "1 contra 1 local",
+    "menu.online": "1 contra 1 online",
+    "menu.proximamente": "Próximamente",
+    "menu.ajustes": "Ajustes",
+    "menu.comoSeJuega": "Cómo se juega",
+
+    "dificultad.facil": "Fácil",
+    "dificultad.medio": "Medio",
+    "dificultad.dificil": "Difícil",
+    "dificultad.facilDescripcion": "Juega aleatoriamente sin estrategia",
+    "dificultad.medioDescripcion": "Usa heurísticas para evaluar jugadas",
+    "dificultad.dificilDescripcion": "Algoritmo minimax con planificación futura",
+
+    "ajustes.titulo": "Ajustes",
+    "ajustes.idioma": "Idioma",
+    "ajustes.metaPuntos": "Meta de puntos",
+    "ajustes.metaCorta": "50 (partida corta)",
+    "ajustes.metaNormal": "100 (normal)",
+    "ajustes.alNoPoderJugar": "Al no poder jugar",
+    "ajustes.roboHastaPoderJugar": "Hasta poder jugar",
+    "ajustes.roboUnaYPasar": "Una ficha y pasar",
+    "ajustes.quienSale": "Quién sale en cada mano",
+    "ajustes.salidaAlterna": "Se alterna la salida",
+    "ajustes.salidaGanadorAnterior": "Quien ganó la anterior",
+    "ajustes.puntosCierre": "Puntos si hay cierre",
+    "ajustes.cierrePuntosRival": "Puntos del rival",
+    "ajustes.cierreSoloDiferencia": "Solo la diferencia",
+    "ajustes.sonido": "Sonido",
+    "ajustes.barajado": "Animación de barajado",
+    "ajustes.vistaMesa": "Vista de la mesa",
+    "ajustes.vistaMesaCompleta": "Mesa completa",
+    "ajustes.vistaFichasGrandes": "Fichas grandes",
+    "ajustes.daltonismo": "Ayuda para daltonismo",
+    "ajustes.aspectoFichas": "Aspecto de las fichas",
+    "ajustes.aspectoClasicas": "Clásicas (solo puntos)",
+    "ajustes.aspectoPuntosNumero": "Puntos y número",
+    "ajustes.aspectoSoloNumeros": "Solo números",
+    "ajustes.tamanoNumero": "Tamaño del número",
+    "ajustes.tamanoNormal": "Normal",
+    "ajustes.tamanoGrande": "Grande",
+    "ajustes.tamanoMuyGrande": "Muy grande",
+    "ajustes.tema": "Tema",
+    "ajustes.temaClasico": "Clásico",
+    "ajustes.temaMadera": "Madera y marfil",
+    "ajustes.temaOscuro": "Oscuro moderno",
+    "ajustes.abandonar": "Abandonar la partida en curso",
+    "ajustes.notaBloqueadas":
+      "Hay una partida en curso: las reglas están bloqueadas. Para cambiarlas, abandona la partida y empieza otra. El sonido, la vista de la mesa, el tema, la ayuda para daltonismo y el aspecto de las fichas sí puedes cambiarlos.",
+    "ajustes.notaProximaPartida":
+      "Las reglas se aplican a la próxima partida que empieces.",
+
+    "como.titulo": "Cómo se juega",
+    "como.roboHastaPoderJugar":
+      "Si no puedes jugar, robas del pozo de una en una hasta conseguir una ficha jugable. Solo pasas si el pozo se vacía y sigues sin poder jugar.",
+    "como.roboUnaYPasar":
+      "Si no puedes jugar, robas una sola ficha del pozo; si tampoco sirve, pasas el turno.",
+    "como.salidaAlterna": "En las manos siguientes se alterna quién sale.",
+    "como.salidaGanador":
+      "En las manos siguientes sale quien ganó la mano anterior.",
+    "como.cierrePuntosRival": "suma los puntos de las fichas del rival",
+    "como.cierreDiferencia": "suma solo la diferencia de puntos",
+    "como.fichas":
+      "Se juega con el doble 6: 28 fichas. Cada jugador recibe 7 y quedan 14 en el pozo.",
+    "como.salida":
+      "En la primera mano sale quien tenga el doble más alto, y lo coloca. Si nadie tiene dobles, sale quien tenga la ficha de más puntos. {salidaSiguientes} En esas manos siguientes, quien sale puede abrir con la ficha que quiera: no tiene que ser un doble.",
+    "como.colocar":
+      "Solo puedes colocar una ficha si uno de sus números coincide con un extremo de la mesa. Si encaja en los dos, eliges lado. Los dobles se ponen cruzados, sin reglas especiales.",
+    "como.obligadoJugar":
+      "Si tienes una ficha jugable, estás obligado a jugarla: no puedes pasar ni robar.",
+    "como.dominar":
+      "Quien coloca su última ficha gana la mano y suma los puntos de las fichas que le queden al rival.",
+    "como.cierre":
+      "Si nadie puede jugar y el pozo está vacío, hay cierre: gana quien tenga menos puntos en la mano y {puntuacionCierre}. Si hay empate, nadie suma.",
+    "como.serpiente":
+      "La cadena se coloca en serpiente desde el centro de la mesa, girando en los bordes como en una mesa de verdad. Los dos extremos libres brillan: si una ficha encaja en los dos, tócala y luego toca el extremo iluminado donde quieres ponerla.",
+    "como.vistaMesa":
+      "En Ajustes puedes elegir la vista de la mesa: «Mesa completa» encoge las fichas para ver toda la cadena y «Fichas grandes» las mantiene legibles y desplaza la vista. Se puede cambiar en mitad de la partida, también con el botón de la mesa.",
+    "como.tema":
+      "En Ajustes también puedes elegir el tema: «Clásico», «Madera y marfil» u «Oscuro moderno». Solo cambia los colores, se puede cambiar en mitad de la partida y queda guardado.",
+    "como.daltonismo":
+      "En Ajustes, la «Ayuda para daltonismo» marca los extremos con símbolos (● y ▲) y las fichas jugables con ✓, para no depender solo del color. Se puede cambiar en mitad de la partida.",
+    "como.aspectoFichas":
+      "En Ajustes, el «Aspecto de las fichas» deja elegir entre «Clásicas» (solo puntos), «Puntos y número» (el número en la esquina de cada mitad) y «Solo números» (número grande en cada mitad, sin puntos, con tamaño ajustable), para quien le cuesta contar los puntos. También se puede cambiar en mitad de la partida.",
+    "como.barajado":
+      "Al empezar cada mano se barajan las fichas con una animación. Puedes desactivarla en Ajustes; también se apaga sola si tu teléfono pide menos movimiento.",
+    "como.robar":
+      "Si no puedes jugar, aparece un botón grande para robar una ficha del pozo, que está en la esquina de la mesa con su cuenta.",
+    "como.guardado":
+      "La partida se guarda sola en este teléfono después de cada jugada: si cierras el juego, al volver puedes continuarla desde el menú. En 1 contra 1 local, al continuar se pasa primero el teléfono a quien tiene el turno.",
+    "como.meta": "Gana la partida quien llegue a {meta} puntos.",
+
+    "juego.menu": "Menú",
+    "juego.volverAlMenuTitulo": "Volver al menú",
+    "juego.sonidoTitulo": "Sonido sí o no",
+    "juego.reiniciar": "Reiniciar",
+    "juego.reiniciarTitulo": "Reiniciar la partida completa a cero",
+    "juego.fichas": "{n} fichas",
+    "juego.turno": "Turno: {quien}",
+    "juego.meta": "Meta: {meta}",
+    "juego.cambiarVistaTitulo": "Cambiar la vista de la mesa",
+    "juego.robarUna": "Robar una ficha",
+    "juego.rendirse": "Rendirse",
+    "juego.rendirseTitulo": "Rendirse y abandonar la partida",
+    "juego.modoMaquina": "Contra la máquina",
+    "juego.modoLocal": "1 contra 1 local",
+    "juego.infoPartida": "{modo} · a {meta} · Mano {mano}",
+    "juego.pozoAria": "Pozo: {n} fichas",
+    "robo.frase1": "No puedes jugar, por favor roba una ficha",
+    "robo.frase2": "Sigues sin poder jugar, roba otra ficha",
+    "robo.malaSuerte": "¡Mala suerte, vuelve a robar!",
+    "robo.otraMas": "Otra más, a ver si hay suerte",
+    "robo.castigando": "El pozo te está castigando hoy",
+    "robo.pasarFrase": "No puedes jugar y el pozo está vacío",
+    "robo.barajando": "Barajando las fichas…",
+    "juego.pasar": "Pasar",
+    "juego.pista": "Pista",
+    "juego.pozo": "Pozo",
+
+    "pasar.titulo": "Pasa el teléfono",
+    "pasar.tituloA": "Pasa el teléfono a {quien}",
+    "pasar.texto":
+      "Que el otro jugador no mire. Cuando estés listo, pulsa el botón para ver tus fichas.",
+    "pasar.listo": "Estoy listo, ver mis fichas",
+
+    "modal.titulo": "Título",
+    "modal.contenido": "Contenido del modal",
+    "modal.cerrar": "Cerrar",
+
+    "nombres.tu": "Tú",
+    "nombres.ia": "IA",
+    "nombres.jugador1": "Jugador 1",
+    "nombres.jugador2": "Jugador 2",
+
+    "confirmar.abandonarYEmpezarOtra":
+      "Hay una partida en curso. ¿La abandonas y empiezas otra?",
+    "confirmar.abandonar":
+      "¿Abandonar la partida en curso? Se perderá el marcador.",
+    "confirmar.rendirse":
+      "¿Rendirse? Abandonas esta partida y se perderá el marcador.",
+    "confirmar.reiniciar":
+      "¿Reiniciar la partida completa? El marcador volverá a cero.",
+
+    "salida.conDoble": "Sale {quien} con el doble {valor}.",
+    "salida.conMasPuntos":
+      "Sale {quien} con el {a}-{b}, la ficha de más puntos.",
+    "salida.simple": "Sale {quien}.",
+
+    "mensaje.primeraFichaSalida":
+      "La primera ficha tiene que ser la de salida.",
+    "mensaje.fichaNoEncaja": "Esa ficha no encaja en ningún extremo.",
+    "mensaje.dosExtremos":
+      "Esa ficha encaja en los dos extremos: toca el extremo iluminado donde quieres ponerla.",
+    "mensaje.dosExtremosDaltonismo":
+      "Esa ficha encaja en los dos extremos: toca el extremo ● o el ▲ donde quieres ponerla.",
+    "mensaje.tienesJugableNoRobar":
+      "Tienes una ficha jugable: no puedes robar.",
+    "mensaje.pozoVacioPasar": "El pozo está vacío: tienes que pasar.",
+    "mensaje.hasRobadoPuedesJugar": "Has robado y ya puedes jugar.",
+    "mensaje.sigueSinEncajarRobaOtra": "Sigue sin encajar: roba otra.",
+    "mensaje.hasRobadoPasaTurno":
+      "Has robado y sigue sin encajar: pasa el turno.",
+    "mensaje.pasa": "{quien} pasa.",
+    "mensaje.tienesJugableNoPasar":
+      "Tienes una ficha jugable: no puedes pasar.",
+    "mensaje.quedanPozoRobar":
+      "Todavía quedan fichas en el pozo: tienes que robar.",
+    "mensaje.pistaNingunaRoba": "Ninguna ficha encaja: roba del pozo.",
+    "mensaje.pistaNingunaPasa":
+      "Ninguna ficha encaja y el pozo está vacío: pasa.",
+    "mensaje.pistaUnaDaltonismo":
+      "Tienes {n} ficha jugable, marcada con ✓.",
+    "mensaje.pistaVariasDaltonismo":
+      "Tienes {n} fichas jugables, marcadas con ✓.",
+    "mensaje.pistaUnaVerde": "Tienes {n} ficha jugable, marcada en verde.",
+    "mensaje.pistaVariasVerde":
+      "Tienes {n} fichas jugables, marcadas en verde.",
+
+    "maquina.noPuedeRoba": "La máquina no puede jugar: roba del pozo…",
+    "maquina.robaUltima": "La máquina roba la última ficha del pozo.",
+    "maquina.robaUnaPasa":
+      "La máquina roba una ficha y sigue sin poder jugar: pasa.",
+    "maquina.robaOtraYPuede":
+      "La máquina roba otra ficha (lleva {n}) y ya puede jugar.",
+    "maquina.robaUnaYPuede": "La máquina roba una ficha y ya puede jugar.",
+    "maquina.sigueRobaOtra":
+      "Sigue sin encajar: la máquina roba otra ficha… (lleva {n})",
+    "maquina.robaUnaPozo": "La máquina roba una ficha del pozo…",
+    "maquina.noPuedePasa":
+      "La máquina no puede jugar y el pozo está vacío: pasa.",
+
+    "ui.oponenteIA": "🤖 Oponente (IA)",
+    "ui.tuMano": "👤 Tu mano",
+    "ui.partidaTerminada": "Partida terminada",
+    "ui.manoTerminada": "Mano terminada",
+    "ui.mesaVacia": "Mesa vacía",
+    "ui.colocaPrimera": "Coloca la primera ficha para comenzar",
+    "ui.extremoIzquierdo": "Extremo izquierdo: {valor}",
+    "ui.extremoDerecho": "Extremo derecho: {valor}",
+    "ui.colocarExtremoIzquierdo": "Colocar en el extremo izquierdo",
+    "ui.colocarExtremoDerecho": "Colocar en el extremo derecho",
+    "ui.noQuedanFichas": "¡No quedan fichas!",
+    "ui.esperaORoba": "Espera tu turno o roba del pozo",
+    "ui.sinFichas": "Sin fichas",
+    "ui.pozoVacio": "Pozo vacío",
+    "ui.fichas": "fichas",
+    "ui.preparando": "Preparando juego...",
+    "ui.turnoDe": "Turno de {quien}",
+    "ui.tuTurno": "Tu turno",
+    "ui.seleccionaFicha": "{prefijo} - Selecciona una ficha para jugar",
+    "ui.noJugablesRoba": "{prefijo} - No hay fichas jugables. Roba del pozo",
+    "ui.noJugablesPasa": "{prefijo} - No hay fichas jugables. Pasa turno",
+    "ui.turnoIA": "Turno de la IA...",
+    "ui.empate": "🤝 Empate",
+    "ui.ganadoLocalPartida": "🎉 ¡{quien} ha ganado la partida! 🎉",
+    "ui.ganadoLocalMano": "🎉 ¡{quien} ha ganado la mano! 🎉",
+    "ui.hasGanadoPartida": "🎉 ¡Has ganado la partida! 🎉",
+    "ui.hasGanado": "🎉 ¡Has ganado! 🎉",
+    "ui.iaGanadoPartida":
+      "😔 La IA ha ganado la partida. ¡Inténtalo de nuevo!",
+    "ui.iaGanado": "😔 La IA ha ganado. ¡Inténtalo de nuevo!",
+
+    "modal.aceptar": "Aceptar",
+    "modal.siguienteMano": "Siguiente mano",
+    "modal.volverAlMenu": "Volver al menú",
+    "modal.jugarOtraPartida": "Jugar otra partida",
+    "modal.empate": "Empate",
+    "modal.empateNadieSuma": "Empate: nadie suma puntos en esta mano",
+    "modal.hasGanadoPartidaTitulo": "🏆 ¡Has ganado la partida!",
+    "modal.iaGanadoPartidaTitulo": "🏆 La IA ha ganado la partida",
+    "modal.haGanadoPartidaTitulo": "🏆 {quien} ha ganado la partida",
+    "modal.felicitaciones": "¡Felicitaciones! Has ganado la partida",
+    "modal.iaGanadoEstaVez": "La IA ha ganado la partida esta vez",
+    "modal.haGanadoPartida": "{quien} ha ganado la partida",
+    "modal.hasGanadoManoTitulo": "¡Has ganado la mano!",
+    "modal.iaGanadoManoTitulo": "La IA ha ganado la mano",
+    "modal.haGanadoManoTitulo": "{quien} ha ganado la mano",
+    "modal.hasGanadoEstaMano": "Has ganado esta mano",
+    "modal.iaGanadoEstaMano": "La IA ha ganado esta mano",
+    "modal.haGanadoEstaMano": "{quien} ha ganado esta mano",
+    "modal.puntosPara": "+{puntos} puntos para {quien}",
+    "modal.finPartida": "Fin de la partida",
+    "modal.ningunJugadorPuedeMover": "Ningún jugador puede mover",
+    "modal.menosPuntosGana": "El jugador con menos puntos gana",
+    "modal.empateLinea": "🤝 Empate",
+    "modal.tuGanas": "¡Tú ganas! 🎉",
+    "modal.iaGana": "IA gana 😔",
+    "modal.gana": "¡{quien} gana! 🎉",
+    "modal.haGanadoPartidaLinea": "🏆 {quien} ha ganado la partida",
+    "modal.dominoDe": "Dominó de {quien}",
+    "modal.hasDominado": "¡Has dominado!",
+    "modal.cierre": "Cierre",
+    "modal.puntosGrandes": "+{puntos} para {quien}",
+    "modal.faltan": "faltan {n}",
+    "modal.metaAlcanzada": "meta alcanzada",
+    "modal.fichasRestantesDe": "Fichas restantes de {quien}",
+    "modal.sinFichasRestantes": "Sin fichas restantes",
+    "modal.suman": "suman {n}",
+
+    "reglas.nombre.espanola": "Dominó español",
+  },
+};
