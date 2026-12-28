@@ -291,21 +291,34 @@ function updateBoard() {
   }
 
   boardHTML += "</div>"; // Cerrar board-wrapper
-  // Conservar el desplazamiento que tuviera el jugador al redibujar
-  const previousScroll =
-    domRefs.board.querySelector(".board-tiles-scroll")?.scrollLeft || 0;
+  // Conservar el desplazamiento que tuviera el jugador al redibujar,
+  // en horizontal y en vertical (en vertical la cadena salta de
+  // fila y puede desbordar por abajo).
+  const previousArea = domRefs.board.querySelector(".board-tiles-scroll");
+  const previousScrollLeft = previousArea?.scrollLeft || 0;
+  const previousScrollTop = previousArea?.scrollTop || 0;
   domRefs.board.innerHTML = boardHTML;
 
   const scrollArea = domRefs.board.querySelector(".board-tiles-scroll");
   if (scrollArea) {
     // lastAction es del tipo "player_played_6-4_right": se mira el final,
-    // no un valor exacto que nadie escribe.
-    if ((gameState.lastAction || "").endsWith("_right")) {
+    // no un valor exacto que nadie escribe. La ficha nueva queda al
+    // principio de la cadena si se juega a la izquierda y al final si
+    // se juega a la derecha, así que se desplaza hacia ese extremo.
+    const lastAction = gameState.lastAction || "";
+    if (lastAction.endsWith("_right")) {
       setTimeout(() => {
         scrollArea.scrollLeft = scrollArea.scrollWidth;
+        scrollArea.scrollTop = scrollArea.scrollHeight;
       }, 100);
-    } else if (previousScroll) {
-      scrollArea.scrollLeft = previousScroll;
+    } else if (lastAction.endsWith("_left") || lastAction.endsWith("_first")) {
+      setTimeout(() => {
+        scrollArea.scrollLeft = 0;
+        scrollArea.scrollTop = 0;
+      }, 100);
+    } else {
+      scrollArea.scrollLeft = previousScrollLeft;
+      scrollArea.scrollTop = previousScrollTop;
     }
   }
 }

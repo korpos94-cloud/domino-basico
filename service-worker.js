@@ -3,7 +3,7 @@
    Cache First, Network Fallback Strategy
    ======================================== */
 
-const CACHE_NAME = 'domino-cache-v11';
+const CACHE_NAME = 'domino-cache-v12';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

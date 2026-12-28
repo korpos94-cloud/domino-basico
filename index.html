@@ -127,8 +127,8 @@
           <div class="setting-row">
             <label for="setDrawRule">Al no poder jugar</label>
             <select id="setDrawRule" data-rule="drawRule">
-              <option value="untilPlayable" selected>Robar hasta poder jugar</option>
-              <option value="oneAndPass">Robar una ficha y pasar</option>
+              <option value="untilPlayable" selected>Hasta poder jugar</option>
+              <option value="oneAndPass">Una ficha y pasar</option>
             </select>
           </div>
 
@@ -136,14 +136,14 @@
             <label for="setNextStarter">Quién sale en cada mano</label>
             <select id="setNextStarter" data-rule="nextStarter">
               <option value="alternate" selected>Se alterna la salida</option>
-              <option value="winner">Sale quien ganó la mano anterior</option>
+              <option value="winner">Quien ganó la anterior</option>
             </select>
           </div>
 
           <div class="setting-row">
             <label for="setBlockedScoring">Puntos si hay cierre</label>
             <select id="setBlockedScoring" data-rule="blockedScoring">
-              <option value="opponentPoints" selected>Los puntos del rival</option>
+              <option value="opponentPoints" selected>Puntos del rival</option>
               <option value="difference">Solo la diferencia</option>
             </select>
           </div>
@@ -453,14 +453,22 @@
         $('btnPlayLocal').addEventListener('click', () => startMatch('local'))
         $('btnContinue').addEventListener('click', continueMatch)
         $('btnSettings').addEventListener('click', () => {
-          $('settingsPanel').classList.toggle('hidden')
+          const panel = $('settingsPanel')
+          panel.classList.toggle('hidden')
           $('howtoPanel').classList.add('hidden')
           refreshMenu()
+          if (!panel.classList.contains('hidden')) {
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }
         })
         $('btnHowTo').addEventListener('click', () => {
           renderHowTo()
-          $('howtoPanel').classList.toggle('hidden')
+          const panel = $('howtoPanel')
+          panel.classList.toggle('hidden')
           $('settingsPanel').classList.add('hidden')
+          if (!panel.classList.contains('hidden')) {
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }
         })
         $('btnAbandon').addEventListener('click', () => {
           if (confirm('¿Abandonar la partida en curso? Se perderá el marcador.')) {
@@ -547,7 +555,7 @@
         $('howtoText').innerHTML = `
           <ul>
             <li>Se juega con el doble 6: 28 fichas. Cada jugador recibe 7 y quedan 14 en el pozo.</li>
-            <li>En la primera mano sale quien tenga el doble más alto, y lo coloca. Si nadie tiene dobles, sale quien tenga la ficha de más puntos. ${starterText}</li>
+            <li>En la primera mano sale quien tenga el doble más alto, y lo coloca. Si nadie tiene dobles, sale quien tenga la ficha de más puntos. ${starterText} En esas manos siguientes, quien sale puede abrir con la ficha que quiera: no tiene que ser un doble.</li>
             <li>Solo puedes colocar una ficha si uno de sus números coincide con un extremo de la mesa. Si encaja en los dos, eliges lado. Los dobles se ponen cruzados, sin reglas especiales.</li>
             <li>Si tienes una ficha jugable, estás obligado a jugarla: no puedes pasar ni robar.</li>
             <li>${drawText}</li>

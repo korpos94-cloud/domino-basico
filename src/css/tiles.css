@@ -507,14 +507,16 @@
 }
 
 /* Mesa: fichas horizontales pequeñas; dobles cruzados con la
-   misma longitud que una ficha horizontal */
+   misma longitud que una ficha horizontal. En vertical algo
+   menores que antes para que quepan más por fila y la cadena
+   se siga mejor sin tanto desplazamiento. */
 .board-track .domino-tile {
-  height: clamp(30px, 5.5dvh, 46px);
+  height: clamp(28px, 5dvh, 40px);
   width: auto;
 }
 
 .board-track .double-tile .domino-tile {
-  height: clamp(60px, 11dvh, 92px);
+  height: clamp(56px, 10dvh, 80px);
   width: auto;
 }
 
