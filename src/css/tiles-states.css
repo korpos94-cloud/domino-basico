@@ -24,7 +24,7 @@
   background: linear-gradient(
     45deg,
     transparent,
-    rgba(16, 185, 129, 0.15),
+    rgba(var(--success-rgb), 0.15),
     transparent
   );
   border-radius: 14px;
@@ -46,7 +46,7 @@
 /* Borde brillante en fichas jugables */
 .tile-playable .domino-tile {
   box-shadow: 
-    0 0 0 2px rgba(16, 185, 129, 0.4),
+    0 0 0 2px rgba(var(--success-rgb), 0.4),
     0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
@@ -63,20 +63,20 @@
 .player-hand-area .tile-wrapper:hover .domino-tile {
   filter: 
     drop-shadow(0 12px 24px rgba(0, 0, 0, 0.35))
-    drop-shadow(0 0 20px rgba(59, 130, 246, 0.4));
+    drop-shadow(0 0 20px rgba(var(--accent-rgb), 0.4));
   box-shadow: 
-    0 0 0 3px rgba(59, 130, 246, 0.6),
-    0 0 20px rgba(59, 130, 246, 0.3);
+    0 0 0 3px rgba(var(--accent-rgb), 0.6),
+    0 0 20px rgba(var(--accent-rgb), 0.3);
 }
 
 /* Efecto extra en fichas jugables */
 .player-hand-area .tile-playable:hover .domino-tile {
   filter: 
     drop-shadow(0 12px 24px rgba(0, 0, 0, 0.4))
-    drop-shadow(0 0 25px rgba(16, 185, 129, 0.5));
+    drop-shadow(0 0 25px rgba(var(--success-rgb), 0.5));
   box-shadow: 
-    0 0 0 3px rgba(16, 185, 129, 0.7),
-    0 0 25px rgba(16, 185, 129, 0.4);
+    0 0 0 3px rgba(var(--success-rgb), 0.7),
+    0 0 25px rgba(var(--success-rgb), 0.4);
 }
 
 /* Animación de brillo en hover */
@@ -120,24 +120,24 @@
 
 .tile-selected .domino-tile {
   filter: 
-    drop-shadow(0 0 20px rgba(59, 130, 246, 0.8))
+    drop-shadow(0 0 20px rgba(var(--accent-rgb), 0.8))
     drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3));
   box-shadow: 
-    0 0 0 4px rgba(59, 130, 246, 0.9),
-    0 0 30px rgba(59, 130, 246, 0.5);
+    0 0 0 4px rgba(var(--accent-rgb), 0.9),
+    0 0 30px rgba(var(--accent-rgb), 0.5);
   animation: selectedPulse 1.8s ease-in-out infinite;
 }
 
 @keyframes selectedPulse {
   0%, 100% {
     box-shadow: 
-      0 0 0 4px rgba(59, 130, 246, 0.9),
-      0 0 25px rgba(59, 130, 246, 0.4);
+      0 0 0 4px rgba(var(--accent-rgb), 0.9),
+      0 0 25px rgba(var(--accent-rgb), 0.4);
   }
   50% {
     box-shadow: 
-      0 0 0 4px rgba(59, 130, 246, 1),
-      0 0 35px rgba(59, 130, 246, 0.6);
+      0 0 0 4px rgba(var(--accent-rgb), 1),
+      0 0 35px rgba(var(--accent-rgb), 0.6);
   }
 }
 
@@ -152,7 +152,7 @@
 
 .board-track .tile-wrapper:hover .domino-tile {
   filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3));
-  box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.5);
+  box-shadow: 0 0 0 2px rgba(var(--muted-rgb), 0.5);
 }
 
 /* ===========================================
@@ -166,7 +166,7 @@
   right: 4px;
   width: 12px;
   height: 12px;
-  background: linear-gradient(135deg, #10b981, #059669);
+  background: linear-gradient(135deg, var(--success), var(--success));
   border-radius: 50%;
   border: 2px solid white;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
@@ -233,8 +233,8 @@
 
 .tile-wrapper.highlighted .domino-tile {
   box-shadow: 
-    0 0 0 3px rgba(245, 158, 11, 0.8),
-    0 0 20px rgba(245, 158, 11, 0.5);
+    0 0 0 3px rgba(var(--warning-rgb), 0.8),
+    0 0 20px rgba(var(--warning-rgb), 0.5);
 }
 
 /* ===========================================
@@ -300,7 +300,7 @@
   height: 100%;
   background: radial-gradient(
     circle,
-    rgba(59, 130, 246, 0.3) 0%,
+    rgba(var(--accent-rgb), 0.3) 0%,
     transparent 70%
   );
   transform: translate(-50%, -50%);
@@ -333,10 +333,10 @@
   .player-hand-area .tile-wrapper:hover .domino-tile {
     filter: 
       drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3))
-      drop-shadow(0 0 12px rgba(59, 130, 246, 0.3));
+      drop-shadow(0 0 12px rgba(var(--accent-rgb), 0.3));
     box-shadow: 
-      0 0 0 2px rgba(59, 130, 246, 0.5),
-      0 0 15px rgba(59, 130, 246, 0.2);
+      0 0 0 2px rgba(var(--accent-rgb), 0.5),
+      0 0 15px rgba(var(--accent-rgb), 0.2);
   }
 }
 
@@ -348,7 +348,7 @@
 
   .player-hand-area .tile-wrapper:hover .domino-tile {
     filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25));
-    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+    box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.4);
   }
 }
 
@@ -374,14 +374,14 @@
 
 /* Focus visible para teclado */
 .tile-wrapper:focus-visible {
-  outline: 3px solid #3b82f6;
+  outline: 3px solid var(--accent);
   outline-offset: 4px;
   border-radius: 12px;
 }
 
 .tile-wrapper:focus-visible .domino-tile {
   box-shadow: 
-    0 0 0 3px rgba(59, 130, 246, 0.6),
+    0 0 0 3px rgba(var(--accent-rgb), 0.6),
     0 4px 12px rgba(0, 0, 0, 0.3);
 }
 

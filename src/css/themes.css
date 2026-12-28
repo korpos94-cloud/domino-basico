@@ -1,0 +1,246 @@
+/* ============================================================
+   TEMAS VISUALES DEL DOMINÓ
+   ------------------------------------------------------------
+   Un tema es solo un conjunto de valores: colores de fondo,
+   mesa, fichas, botones, letra, bordes y sombras. Todo el
+   diseño (layout.css, tiles.css, tiles-states.css) lee de
+   estas variables, así que cambiar de tema es cambiar los
+   valores, sin tocar la lógica ni las reglas del juego.
+
+   Cómo se elige: el atributo data-theme del <html> dice qué
+   tema manda ('clasico', 'madera' u 'oscuro'). Lo pone
+   index.html desde Ajustes y queda guardado en el teléfono.
+   Sin atributo (o con un valor desconocido) manda el tema
+   por defecto, que es el Clásico.
+
+   Las variables --*-rgb guardan el mismo color en tres
+   números (rojo, verde, azul) para poder usarlo con
+   transparencia: rgba(var(--accent-rgb), 0.3).
+   ============================================================ */
+
+/* ---------- Tema por defecto: Clásico ----------
+   Tapete verde, fichas blancas, puntos negros, botón ámbar. */
+:root {
+  /* Fondo de la pantalla y mesa */
+  --bg-gradient: linear-gradient(135deg, #14532d 0%, #177245 100%);
+  --board-bg: #177245;
+  --board-bg-soft: rgba(23, 114, 69, 0.55);
+
+  /* Tarjetas y paneles */
+  --card-bg: #0f3d22;
+  --card-rgb: 15, 61, 34;
+  --surface-bg: #123f26;
+  --surface-rgb: 18, 63, 38;
+  --overlay-rgb: 6, 24, 14;
+
+  /* Letra */
+  --text-primary: #f7fbf7;
+  --text-soft: #e6f2e8;
+  --text-muted: #c3d9c8;
+  --text-secondary: #a7c4ae;
+  --text-faint: #7fa58a;
+
+  /* Acento principal y bordes */
+  --accent: #f59e0b;
+  --accent-rgb: 245, 158, 11;
+  --accent-soft: #fbbf24;
+  --accent-strong: #d97706;
+  --accent-deep: #b45309;
+  --border-color: #2c6e49;
+  --border-rgb: 44, 110, 73;
+  --muted-rgb: 167, 196, 174;
+
+  /* Botones */
+  --btn-primary: linear-gradient(135deg, #f59e0b, #d97706);
+  --btn-primary-text: #ffffff;
+  --btn-primary-shadow: rgba(245, 158, 11, 0.4);
+  --btn-success: linear-gradient(135deg, #22c55e, #15803d);
+  --btn-success-shadow: rgba(34, 197, 94, 0.4);
+  --btn-warning: linear-gradient(135deg, #f59e0b, #d97706);
+  --btn-warning-shadow: rgba(245, 158, 11, 0.4);
+  --btn-violet: linear-gradient(135deg, #a16207, #854d0e);
+  --btn-violet-shadow: rgba(161, 98, 7, 0.4);
+  --btn-accent: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+
+  /* Estados: bien, mal, aviso */
+  --success: #4ade80;
+  --success-soft: #86efac;
+  --success-rgb: 74, 222, 128;
+  --danger: #ef4444;
+  --danger-soft: #f87171;
+  --danger-rgb: 239, 68, 68;
+  --danger-soft-rgb: 248, 113, 113;
+  --warning: #f59e0b;
+  --warning-rgb: 245, 158, 11;
+
+  /* Fichas */
+  --tile-bg: #ffffff;
+  --tile-bg-soft: #fafafa;
+  --tile-border: #c8c8c8;
+  --tile-pip: #111111;
+  --tile-divider: #d4d4d4;
+  --tile-shadow: rgba(0, 0, 0, 0.35);
+  --tile-back: linear-gradient(145deg, #14532d, #0f3d22);
+  --tile-back-border: #f59e0b;
+  --tile-back-dot: #f59e0b;
+
+  /* Extremos jugables y huecos de elección */
+  --end-left: #22c55e;
+  --end-left-rgb: 34, 197, 94;
+  --end-right: #ef4444;
+  --end-right-rgb: 239, 68, 68;
+  --playable: #4caf50;
+  --playable-rgb: 76, 175, 80;
+
+  /* Sombras y letra */
+  --shadow-color: rgba(0, 0, 0, 0.35);
+  --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius-card: 16px;
+  --radius-btn: 10px;
+}
+
+/* ---------- Tema Madera y marfil ----------
+   Fondo y mesa de madera, fichas crema, borde dorado. */
+:root[data-theme='madera'] {
+  --bg-gradient: linear-gradient(135deg, #3f2718 0%, #5b3a29 100%);
+  --board-bg: #7a4a2b;
+  --board-bg-soft: rgba(122, 74, 43, 0.55);
+
+  --card-bg: #4a2e1e;
+  --card-rgb: 74, 46, 30;
+  --surface-bg: #54341f;
+  --surface-rgb: 84, 52, 31;
+  --overlay-rgb: 31, 18, 10;
+
+  --text-primary: #fff7e0;
+  --text-soft: #f7ead0;
+  --text-muted: #e8d5b0;
+  --text-secondary: #d6bc8d;
+  --text-faint: #b99b6d;
+
+  --accent: #c9a227;
+  --accent-rgb: 201, 162, 39;
+  --accent-soft: #e3c565;
+  --accent-strong: #a9861d;
+  --accent-deep: #8a6d14;
+  --border-color: #8a5a33;
+  --border-rgb: 138, 90, 51;
+  --muted-rgb: 214, 188, 141;
+
+  --btn-primary: linear-gradient(135deg, #c9a227, #a9861d);
+  --btn-primary-text: #ffffff;
+  --btn-primary-shadow: rgba(201, 162, 39, 0.4);
+  --btn-success: linear-gradient(135deg, #7a9a3d, #5c7829);
+  --btn-success-shadow: rgba(122, 154, 61, 0.4);
+  --btn-warning: linear-gradient(135deg, #d97706, #b45309);
+  --btn-warning-shadow: rgba(217, 119, 6, 0.4);
+  --btn-violet: linear-gradient(135deg, #8a5a33, #6e4525);
+  --btn-violet-shadow: rgba(138, 90, 51, 0.4);
+  --btn-accent: linear-gradient(135deg, #c9a227 0%, #a9861d 100%);
+
+  --success: #a3c14a;
+  --success-soft: #c2d97a;
+  --success-rgb: 163, 193, 74;
+  --danger: #e05b4b;
+  --danger-soft: #ef8a7a;
+  --danger-rgb: 224, 91, 75;
+  --danger-soft-rgb: 239, 138, 122;
+  --warning: #e3a008;
+  --warning-rgb: 227, 160, 8;
+
+  --tile-bg: #fff7e0;
+  --tile-bg-soft: #fdf1d3;
+  --tile-border: #c9a227;
+  --tile-pip: #3b2416;
+  --tile-divider: #d9c48a;
+  --tile-shadow: rgba(0, 0, 0, 0.4);
+  --tile-back: linear-gradient(145deg, #5b3a29, #3f2718);
+  --tile-back-border: #c9a227;
+  --tile-back-dot: #c9a227;
+
+  --end-left: #a3c14a;
+  --end-left-rgb: 163, 193, 74;
+  --end-right: #e05b4b;
+  --end-right-rgb: 224, 91, 75;
+  --playable: #7a9a3d;
+  --playable-rgb: 122, 154, 61;
+
+  --shadow-color: rgba(0, 0, 0, 0.4);
+  --font-family: Georgia, 'Times New Roman', Times, serif;
+  --radius-card: 12px;
+  --radius-btn: 8px;
+}
+
+/* ---------- Tema Oscuro moderno ----------
+   Fondo oscuro, fichas claras, acentos cian y violeta.
+   Es el aspecto que ya tenía el juego antes de los temas,
+   afinado con los colores de la representación aprobada. */
+:root[data-theme='oscuro'] {
+  --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  --board-bg: #1e293b;
+  --board-bg-soft: rgba(30, 41, 59, 0.55);
+
+  --card-bg: #16213e;
+  --card-rgb: 22, 33, 62;
+  --surface-bg: #1e293b;
+  --surface-rgb: 30, 41, 59;
+  --overlay-rgb: 15, 23, 42;
+
+  --text-primary: #f8fafc;
+  --text-soft: #e2e8f0;
+  --text-muted: #cbd5e1;
+  --text-secondary: #94a3b8;
+  --text-faint: #64748b;
+
+  --accent: #22d3ee;
+  --accent-rgb: 34, 211, 238;
+  --accent-soft: #67e8f9;
+  --accent-strong: #0891b2;
+  --accent-deep: #0e7490;
+  --border-color: #334155;
+  --border-rgb: 51, 65, 85;
+  --muted-rgb: 148, 163, 184;
+
+  --btn-primary: linear-gradient(135deg, #22d3ee, #0891b2);
+  --btn-primary-text: #082f3a;
+  --btn-primary-shadow: rgba(34, 211, 238, 0.4);
+  --btn-success: linear-gradient(135deg, #00b894, #00a085);
+  --btn-success-shadow: rgba(0, 184, 148, 0.4);
+  --btn-warning: linear-gradient(135deg, #f59e0b, #d97706);
+  --btn-warning-shadow: rgba(245, 158, 11, 0.4);
+  --btn-violet: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  --btn-violet-shadow: rgba(139, 92, 246, 0.4);
+  --btn-accent: linear-gradient(135deg, #22d3ee 0%, #0891b2 100%);
+
+  --success: #10b981;
+  --success-soft: #34d399;
+  --success-rgb: 16, 185, 129;
+  --danger: #ef4444;
+  --danger-soft: #f87171;
+  --danger-rgb: 239, 68, 68;
+  --danger-soft-rgb: 248, 113, 113;
+  --warning: #f59e0b;
+  --warning-rgb: 245, 158, 11;
+
+  --tile-bg: #f8fafc;
+  --tile-bg-soft: #eef2f7;
+  --tile-border: #cbd5e1;
+  --tile-pip: #0f172a;
+  --tile-divider: #cbd5e1;
+  --tile-shadow: rgba(0, 0, 0, 0.45);
+  --tile-back: linear-gradient(145deg, #1e293b, #0f172a);
+  --tile-back-border: #a78bfa;
+  --tile-back-dot: #a78bfa;
+
+  --end-left: #10b981;
+  --end-left-rgb: 16, 185, 129;
+  --end-right: #ef4444;
+  --end-right-rgb: 239, 68, 68;
+  --playable: #4caf50;
+  --playable-rgb: 76, 175, 80;
+
+  --shadow-color: rgba(0, 0, 0, 0.45);
+  --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius-card: 16px;
+  --radius-btn: 10px;
+}

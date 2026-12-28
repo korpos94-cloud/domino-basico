@@ -7,6 +7,7 @@
  */
 
 import { generateTiles, isDouble } from "./tiles.js";
+import { cleanGameState } from "./save.js";
 import {
   initBoard,
   canPlayLeft,
@@ -298,6 +299,17 @@ export function resetGame() {
 export function clearGame() {
   gameState = null;
   return null;
+}
+
+/**
+ * Restaura una partida guardada (ya comprobada por save.js; se vuelve
+ * a comprobar aquí por seguridad). Devuelve el estado o null.
+ */
+export function restoreGame(savedState) {
+  const clean = cleanGameState(savedState);
+  if (!clean) return null;
+  gameState = clean;
+  return gameState;
 }
 
 /**

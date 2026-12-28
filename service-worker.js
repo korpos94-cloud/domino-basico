@@ -3,7 +3,10 @@
    Cache First, Network Fallback Strategy
    ======================================== */
 
-const CACHE_NAME = 'domino-cache-v13';
+// v17: temas (tanda 1) + guardado (tanda 2) + pulido (tanda 3) +
+// auditoría final (tanda 4), para que el teléfono coja todo junto
+// y no mezcle versiones.
+const CACHE_NAME = 'domino-cache-v17';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -11,10 +14,12 @@ const ASSETS_TO_CACHE = [
   './icons/icon-192.svg',
   './icons/icon-512.svg',
   './icons/maskable-512.svg',
+  './src/css/themes.css',
   './src/css/layout.css',
   './src/css/tiles.css',
   './src/css/tiles-states.css',
   './src/js/game.js',
+  './src/js/save.js',
   './src/js/board.js',
   './src/js/tiles.js',
   './src/js/render.js',

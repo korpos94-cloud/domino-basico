@@ -4,13 +4,13 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+      content="width=device-width, initial-scale=1.0"
     />
     <title>Dominó</title>
 
     <!-- PWA Manifest -->
     <link rel="manifest" href="./manifest.json" />
-    <meta name="theme-color" content="#00b894" />
+    <meta name="theme-color" content="#14532d" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Dominó" />
@@ -22,7 +22,9 @@
          de la página como icono. -->
     <meta name="description" content="Juego de dominó doble 6 contra la máquina o contra otra persona en el mismo teléfono" />
 
-    <!-- Estilos CSS -->
+    <!-- Estilos CSS. themes.css va primero: define las variables
+         de color de cada tema y el resto del diseño lee de ahí. -->
+    <link rel="stylesheet" href="src/css/themes.css" />
     <link rel="stylesheet" href="src/css/layout.css" />
     <link rel="stylesheet" href="src/css/tiles.css" />
     <link rel="stylesheet" href="src/css/tiles-states.css" />
@@ -44,24 +46,18 @@
       body {
         height: 100%;
         overflow: hidden;
-        font-family: 'Inter', sans-serif;
+        font-family: var(--font-family);
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        -webkit-tap-highlight-color: transparent;
+        overscroll-behavior: none;
       }
 
-      :root {
-        --primary-color: #3b82f6;
-        --secondary-color: #8b5cf6;
-        --success-color: #00b894;
-        --danger-color: #ef4444;
-        --warning-color: #f59e0b;
-        --dark-bg: #1a2980;
-        --card-bg: #16213e;
-        --border-color: #334155;
-        --text-primary: #f8fafc;
-        --text-secondary: #94a3b8;
-      }
-
+      /* Los colores viven en src/css/themes.css: un tema es un
+         conjunto de variables y todo el diseño lee de ahí. */
       body {
-        background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
+        background: var(--bg-gradient);
         color: var(--text-primary);
       }
 
@@ -167,6 +163,15 @@
             <select id="setBoardView">
               <option value="full" selected>Mesa completa</option>
               <option value="large">Fichas grandes</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <label for="setTheme">Tema</label>
+            <select id="setTheme">
+              <option value="clasico" selected>Clásico</option>
+              <option value="madera">Madera y marfil</option>
+              <option value="oscuro">Oscuro moderno</option>
             </select>
           </div>
 
@@ -311,6 +316,7 @@
         restartGame,
         resetGame,
         clearGame,
+        restoreGame,
         changeAIDifficulty
       } from './src/js/game.js'
       import {
@@ -325,6 +331,11 @@
       } from './src/js/ui.js'
       import { initAudio } from './src/js/audio.js'
       import { initConfetti, launchConfetti } from './src/js/confetti.js'
+      import {
+        saveGame,
+        loadSavedGame,
+        clearSavedGame
+      } from './src/js/save.js'
 
       // ---------- Ajustes guardados ----------
       const DEFAULT_SETTINGS = {
@@ -334,12 +345,27 @@
         blockedScoring: 'opponentPoints',
         difficulty: 'medium',
         sound: true,
-        boardView: 'full'
+        boardView: 'full',
+        theme: 'clasico'
+      }
+
+      // Acceder a localStorage puede lanzar (cookies bloqueadas o el
+      // juego dentro de un iframe como el de itch.io): sin esta
+      // protección, persistSavedGame/loadSavedGame rompían el arranque
+      // antes de que save.js pudiera protegerse (auditoría tanda 4).
+      // Sin almacenamiento el juego funciona igual; solo no recuerda
+      // ajustes ni partida entre visitas.
+      function safeStorage() {
+        try {
+          return window.localStorage
+        } catch {
+          return null
+        }
       }
 
       function loadSettings() {
         try {
-          const saved = JSON.parse(localStorage.getItem('domino_settings_v1') || '{}')
+          const saved = JSON.parse(safeStorage()?.getItem('domino_settings_v1') || '{}')
           // Lista blanca: un valor guardado inválido (versión vieja o
           // manipulado) no debe dejar los selectores en blanco ni que
           // «Cómo se juega» diga una cosa y la lógica haga otra.
@@ -349,7 +375,8 @@
             nextStarter: ['alternate', 'winner'],
             blockedScoring: ['opponentPoints', 'difference'],
             difficulty: ['easy', 'medium', 'hard'],
-            boardView: ['full', 'large']
+            boardView: ['full', 'large'],
+            theme: ['clasico', 'madera', 'oscuro']
           }
           const clean = { ...DEFAULT_SETTINGS }
           for (const [key, allowed] of Object.entries(valid)) {
@@ -366,7 +393,7 @@
 
       function saveSettings() {
         try {
-          localStorage.setItem('domino_settings_v1', JSON.stringify(settings))
+          safeStorage()?.setItem('domino_settings_v1', JSON.stringify(settings))
         } catch {}
       }
 
@@ -407,7 +434,29 @@
 
       function setMessage(text) {
         const el = $('gameMessage')
-        if (el) el.textContent = text || ''
+        if (!el) return
+        const next = text || ''
+        // Si el mensaje no cambia, no se toca: así su animación de
+        // entrada no se repite en cada redibujado de la pantalla.
+        if (el.textContent === next) return
+        el.textContent = next
+        el.classList.remove('message-in')
+        if (next) {
+          // Recálculo forzado para poder repetir la animación
+          // aunque el mensaje anterior aún estuviera entrando.
+          void el.offsetWidth
+          el.classList.add('message-in')
+        }
+      }
+
+      // Guarda la partida en curso en el teléfono tras cada acción,
+      // para poder continuarla si se cierra el juego. Si la partida ya
+      // se ganó, saveGame borra el guardado en vez de guardar.
+      function persistSavedGame() {
+        saveGame(safeStorage(), getGameState(), {
+          difficulty: settings.difficulty,
+          finishedResultShown
+        })
       }
 
       // ---------- Arranque ----------
@@ -431,6 +480,22 @@
 
         bindMenu()
         bindGameButtons()
+        // Continuar la partida guardada, si la hay y es válida. Mandan
+        // las reglas y la dificultad con las que empezó la partida, no
+        // las que hubiera en los ajustes: así no cambian a mitad. El
+        // sonido, la vista y el tema se quedan como estén.
+        const saved = loadSavedGame(safeStorage())
+        if (saved && restoreGame(saved.state)) {
+          const rules = saved.state.options.rules
+          settings.targetScore = rules.targetScore
+          settings.drawRule = rules.drawRule
+          settings.nextStarter = rules.nextStarter
+          settings.blockedScoring = rules.blockedScoring
+          settings.difficulty = saved.difficulty
+          saveSettings()
+          changeAIDifficulty(saved.difficulty)
+          finishedResultShown = saved.finishedResultShown
+        }
         applySettingsToUI()
         refreshMenu()
         showMenu()
@@ -451,6 +516,16 @@
       function applyShortcutParams() {
         const params = new URLSearchParams(window.location.search)
         if (params.get('action') !== 'new') return
+        // Limpiar la URL para que recargar no empiece otra partida
+        window.history.replaceState(null, '', window.location.pathname)
+        // Si hay partida en curso, preguntar ANTES de tocar nada: la
+        // dificultad está bloqueada durante la partida y antes el atajo
+        // la cambiaba aunque luego se cancelara el abandono (tanda 4).
+        if (rulesLocked()) {
+          if (!confirm('Hay una partida en curso. ¿La abandonas y empiezas otra?')) return
+          clearGame()
+          clearSavedGame(safeStorage())
+        }
         const difficulty = params.get('difficulty')
         if (['easy', 'medium', 'hard'].includes(difficulty)) {
           settings.difficulty = difficulty
@@ -458,8 +533,6 @@
           changeAIDifficulty(difficulty)
           applySettingsToUI()
         }
-        // Limpiar la URL para que recargar no empiece otra partida
-        window.history.replaceState(null, '', window.location.pathname)
         startMatch('ai')
       }
 
@@ -489,6 +562,7 @@
         $('btnAbandon').addEventListener('click', () => {
           if (confirm('¿Abandonar la partida en curso? Se perderá el marcador.')) {
             clearGame()
+            clearSavedGame(safeStorage())
             refreshMenu()
           }
         })
@@ -533,6 +607,34 @@
         $('setBoardView').addEventListener('change', (e) => {
           applyBoardView(e.target.value)
         })
+
+        // Tema visual: igual que la vista, solo cambia colores,
+        // así que también se puede cambiar en mitad de la partida.
+        $('setTheme').addEventListener('change', (e) => {
+          applyTheme(e.target.value)
+        })
+      }
+
+      // Pone el tema elegido y lo guarda. El tema manda desde el
+      // atributo data-theme del <html> y las variables de
+      // src/css/themes.css; no toca lógica ni reglas.
+      function applyTheme(theme) {
+        settings.theme = ['clasico', 'madera', 'oscuro'].includes(theme)
+          ? theme
+          : 'clasico'
+        document.documentElement.dataset.theme = settings.theme
+        applyThemeColor()
+        saveSettings()
+        const select = $('setTheme')
+        if (select) select.value = settings.theme
+      }
+
+      // La barra del navegador sigue al tema (antes se quedaba en el
+      // verde azulado antiguo, que ya no es ningún tema).
+      function applyThemeColor() {
+        const colors = { clasico: '#14532d', madera: '#3f2718', oscuro: '#0f172a' }
+        const meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute('content', colors[settings.theme] || colors.clasico)
       }
 
       function applySettingsToUI() {
@@ -545,6 +647,9 @@
         $('setSound').checked = settings.sound
         $('setBoardView').value = settings.boardView
         setBoardView(settings.boardView)
+        document.documentElement.dataset.theme = settings.theme
+        applyThemeColor()
+        $('setTheme').value = settings.theme
         const viewBtn = $('btnBoardView')
         if (viewBtn) {
           viewBtn.textContent =
@@ -556,10 +661,19 @@
         const locked = rulesLocked()
         const state = getGameState()
 
-        $('btnContinue').classList.toggle('hidden', !state)
+        // Una partida ya ganada no se continúa (igual que el guardado,
+        // que se borra al llegar a la meta): antes el menú la ofrecía
+        // en la misma sesión aunque al reabrir ya no saliera (tanda 4).
+        const continuable = !!state && !state.matchWinner
+        $('btnContinue').classList.toggle('hidden', !continuable)
+        if (continuable) {
+          const n = names(state)
+          $('btnContinue').textContent =
+            `▶️ Continuar partida (mano ${state.round} · ${n.player} ${state.playerScore} – ${n.opponent} ${state.opponentScore})`
+        }
         $('btnAbandon').classList.toggle('hidden', !locked)
         $('settingsLockNote').textContent = locked
-          ? 'Hay una partida en curso: las reglas están bloqueadas. Para cambiarlas, abandona la partida y empieza otra. El sonido y la vista de la mesa sí puedes cambiarlos.'
+          ? 'Hay una partida en curso: las reglas están bloqueadas. Para cambiarlas, abandona la partida y empieza otra. El sonido, la vista de la mesa y el tema sí puedes cambiarlos.'
           : 'Las reglas se aplican a la próxima partida que empieces.'
 
         document.querySelectorAll('[data-rule]').forEach((s) => (s.disabled = locked))
@@ -592,6 +706,8 @@
             <li>Si nadie puede jugar y el pozo está vacío, hay cierre: gana quien tenga menos puntos en la mano y ${blockedText}. Si hay empate, nadie suma.</li>
             <li>La cadena se coloca en serpiente desde el centro de la mesa, girando en los bordes como en una mesa de verdad. Los dos extremos libres brillan: si una ficha encaja en los dos, tócala y luego toca el extremo iluminado donde quieres ponerla.</li>
             <li>En Ajustes puedes elegir la vista de la mesa: «Mesa completa» encoge las fichas para ver toda la cadena y «Fichas grandes» las mantiene legibles y desplaza la vista. Se puede cambiar en mitad de la partida, también con el botón de la mesa.</li>
+            <li>En Ajustes también puedes elegir el tema: «Clásico», «Madera y marfil» u «Oscuro moderno». Solo cambia los colores, se puede cambiar en mitad de la partida y queda guardado.</li>
+            <li>La partida se guarda sola en este teléfono después de cada jugada: si cierras el juego, al volver puedes continuarla desde el menú. En 1 contra 1 local, al continuar se pasa primero el teléfono a quien tiene el turno.</li>
             <li>Gana la partida quien llegue a ${settings.targetScore} puntos.</li>
           </ul>`
       }
@@ -614,8 +730,11 @@
         if (rulesLocked()) {
           if (!confirm('Hay una partida en curso. ¿La abandonas y empiezas otra?')) return
           clearGame()
+          clearSavedGame(safeStorage())
         }
         initGame({ mode, rules: rulesFromSettings() })
+        finishedResultShown = false
+        persistSavedGame()
         enterGame(true)
       }
 
@@ -662,6 +781,7 @@
         cancelPendingEnd(false)
         restartGame()
         finishedResultShown = false
+        persistSavedGame()
         hideModal()
         updateUI()
         announceOpening()
@@ -681,6 +801,7 @@
           resetGame()
         }
         finishedResultShown = false
+        persistSavedGame()
         hideModal()
         updateUI()
         announceOpening()
@@ -700,12 +821,16 @@
         const state = getGameState()
         if (!state || state.mode !== 'local' || state.phase !== 'playing') {
           $('passScreen').classList.add('hidden')
+          if (screen === 'game') $('gameContainer').classList.remove('hidden')
           return
         }
         const who = names(state)[state.currentPlayer]
         $('passTitle').textContent = `Pasa el teléfono a ${who}`
         $('passText').textContent =
           'Que el otro jugador no mire. Cuando estés listo, pulsa el botón para ver tus fichas.'
+        // Primero pasar el teléfono y solo al pulsar «Estoy listo»
+        // enseñar el juego: nadie ve las fichas del otro ni un instante.
+        $('gameContainer').classList.add('hidden')
         $('passScreen').classList.remove('hidden')
       }
 
@@ -720,7 +845,7 @@
         })
         $('btnResetMatch').addEventListener('click', () => {
           if (confirm('¿Reiniciar la partida completa? El marcador volverá a cero.')) {
-            resetMatch()
+            resetMatch(!!getGameState()?.matchWinner)
           }
         })
         $('btn-draw').addEventListener('click', handleDrawTile)
@@ -728,6 +853,7 @@
         $('btn-hint').addEventListener('click', handleHint)
         $('btnPassReady').addEventListener('click', () => {
           $('passScreen').classList.add('hidden')
+          $('gameContainer').classList.remove('hidden')
           updateUI()
         })
         $('modalClose').addEventListener('click', hideModal)
@@ -764,7 +890,9 @@
       function applySound() {
         if (audioManager) {
           audioManager.sfxEnabled = settings.sound
-          audioManager.musicEnabled = settings.sound
+          // Todavía no hay música de fondo: no marcarla activada en el
+          // estado del audio, que contradecía los ajustes (tanda 4).
+          audioManager.musicEnabled = false
           audioManager.saveSettings?.()
         }
         const btn = $('btnSound')
@@ -778,13 +906,22 @@
 
       // Tras una acción humana: actualizar y pasar el turno a quien toque
       function afterHumanAction(previousPlayer) {
-        updateUI()
+        persistSavedGame()
         const state = getGameState()
+        // En local, si cambió el turno, pasar el teléfono antes de
+        // dibujar, para no enseñar la mano del siguiente ni un instante.
+        if (
+          state &&
+          state.phase === 'playing' &&
+          state.mode === 'local' &&
+          state.currentPlayer !== previousPlayer
+        ) {
+          maybeShowPassScreen()
+        }
+        updateUI()
         if (!state || state.phase === 'finished') return
         if (state.mode === 'ai' && state.currentPlayer === 'opponent') {
           maybeScheduleAi()
-        } else if (state.mode === 'local' && state.currentPlayer !== previousPlayer) {
-          maybeShowPassScreen()
         }
       }
 
@@ -867,7 +1004,9 @@
       }
 
       function handleDrawTile() {
-        cancelPendingEnd(false)
+        // Con redibujado: si no, los huecos fantasma de elección de
+        // extremo quedaban visibles pero muertos (auditoría tanda 4).
+        cancelPendingEnd(true)
         const state = getGameState()
         if (!isHumanTurn(state)) return
         const who = state.currentPlayer
@@ -902,7 +1041,9 @@
       }
 
       function handlePassTurn() {
-        cancelPendingEnd(false)
+        // Con redibujado: si no, los huecos fantasma de elección de
+        // extremo quedaban visibles pero muertos (auditoría tanda 4).
+        cancelPendingEnd(true)
         const state = getGameState()
         if (!isHumanTurn(state)) return
         const who = state.currentPlayer
@@ -922,7 +1063,9 @@
       }
 
       function handleHint() {
-        cancelPendingEnd(false)
+        // Con redibujado: si no, los huecos fantasma de elección de
+        // extremo quedaban visibles pero muertos (auditoría tanda 4).
+        cancelPendingEnd(true)
         const state = getGameState()
         if (!isHumanTurn(state)) return
         const who = state.currentPlayer
@@ -970,6 +1113,7 @@
             audioManager?.playSFX('pass')
             setMessage('La IA pasa.')
           }
+          persistSavedGame()
           updateUI()
         }, 900)
       }
@@ -995,6 +1139,7 @@
           // El temporizador revisa cada segundo: anunciar el resultado solo una vez
           if (finishedResultShown) return
           finishedResultShown = true
+          persistSavedGame()
           updateUI()
 
           const n = names(state)
@@ -1002,7 +1147,7 @@
             state.mode === 'local' ? state.winner !== 'draw' : state.winner === 'player'
           if (humanWon) {
             audioManager?.playSFX('win')
-            setTimeout(() => launchConfetti(4000), 300)
+            setTimeout(() => { if (screen === 'game') launchConfetti(4000) }, 300)
           } else if (state.winner === 'opponent' && state.mode === 'ai') {
             audioManager?.playSFX('lose')
           } else if (state.isBlocked) {
@@ -1042,7 +1187,12 @@
             }
       }
 
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') persistSavedGame()
+      })
+
       window.addEventListener('beforeunload', () => {
+        persistSavedGame()
         if (gameInterval) clearInterval(gameInterval)
         clearTimeout(aiTimer)
       })

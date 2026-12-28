@@ -52,6 +52,13 @@ export function getPendingEndSelection() {
 // cada redibujado (p. ej. al cambiar la vista o tocar una ficha).
 let lastBoardScrollKey = "";
 
+// Última ficha colocada / robada ya animada. La mesa y la mano se
+// redibujan enteras en cada actualización (girar el teléfono, cambiar
+// el tema, tocar una ficha...), así que sin esta memoria la animación
+// de entrada se repetiría en cada redibujado y parecería un parpadeo.
+let lastAnimatedPlacementKey = "";
+let lastAnimatedDrawKey = "";
+
 /**
  * Referencias a elementos DOM
  */
@@ -78,11 +85,11 @@ const uiConfig = {
     stock: { width: 40, height: 80 },
   },
   colors: {
-    playerTile: "#ffffff",
-    opponentTile: "#e0e0e0",
-    boardTile: "#f8f8f8",
-    playableHighlight: "#4CAF50",
-    currentPlayerHighlight: "#2196F3",
+    playerTile: "var(--tile-bg)",
+    opponentTile: "var(--tile-bg-soft)",
+    boardTile: "var(--tile-bg-soft)",
+    playableHighlight: "var(--playable)",
+    currentPlayerHighlight: "var(--accent)",
   },
   animations: {
     enabled: true,
@@ -290,6 +297,10 @@ function updateBoard() {
             </div>
         `;
     lastBoardScrollKey = "";
+    // Mano nueva: la ficha de salida vuelve a entrar con animación
+    // aunque coincida con la de la mano anterior.
+    lastAnimatedPlacementKey = "";
+    lastAnimatedDrawKey = "";
     return;
   }
 
@@ -364,6 +375,15 @@ function updateBoard() {
       p.index === 0) ||
     (lastAction.endsWith("_first") && p.index === openingIndex);
 
+  // La ficha recién colocada entra con una animación suave, pero solo
+  // en el primer redibujado tras colocarla: los siguientes (girar el
+  // teléfono, cambiar el tema o la vista) la dibujan ya quieta.
+  const placementKey = `${gameState.round ?? 1}|${lastAction}|${board.tiles.length}`;
+  const animatePlacement =
+    placements.some((p) => isNewTile(p)) &&
+    placementKey !== lastAnimatedPlacementKey;
+  if (animatePlacement) lastAnimatedPlacementKey = placementKey;
+
   const pos = (p) =>
     `left:${((p.x - drawBounds.minX) * unit).toFixed(1)}px;` +
     `top:${((p.y - drawBounds.minY) * unit).toFixed(1)}px;` +
@@ -385,6 +405,8 @@ function updateBoard() {
             <div class="tile-wrapper board-tile snake-tile ${
               p.isDouble ? "double-tile" : ""
             } ${p.isCorner ? "corner-tile" : ""} ${isNewTile(p) ? "new-tile" : ""} ${
+              animatePlacement && isNewTile(p) ? "tile-just-placed" : ""
+            } ${
               isEnd ? "board-end-tile" : ""
             } ${isEnd && pendingTile ? "end-choosable" : ""}" data-id="${p.tile.id}"${endAttrs}${endClick}
                  style="${pos(p)}">
@@ -481,6 +503,25 @@ function updatePlayerHand() {
     gameState?.phase === "playing" && gameState?.currentPlayer === bottom;
   const playableIds = isTheirTurn ? getPlayableIds(bottom) : new Set();
 
+  // Ficha recién robada: es la última de la mano de quien robó (se
+  // añade al final). Entra deslizándose una sola vez, igual que la
+  // colocada en la mesa; en redibujados posteriores ya está quieta.
+  // Si robó la IA no se ve (su mano va boca abajo) y en local, si al
+  // robar pasó el turno, manda la pantalla de pasar el teléfono.
+  const lastAction = gameState.lastAction || "";
+  const drawer = lastAction.startsWith("player_drew")
+    ? "player"
+    : lastAction.startsWith("opponent_drew")
+      ? "opponent"
+      : null;
+  const drawnTileId =
+    drawer === bottom && hand.length > 0 ? hand[hand.length - 1].id : null;
+  const drawKey = drawnTileId
+    ? `${gameState.round ?? 1}|${drawer}|${gameState.stock?.length ?? 0}|${drawnTileId}`
+    : "";
+  const animateDraw = !!drawnTileId && drawKey !== lastAnimatedDrawKey;
+  if (animateDraw) lastAnimatedDrawKey = drawKey;
+
   let handHTML = '<div class="player-hand-tiles">';
 
   hand.forEach((tile) => {
@@ -488,9 +529,10 @@ function updatePlayerHand() {
     const isSelected =
       pendingEndSelection?.tileId === tile.id &&
       pendingEndSelection?.who === bottom;
+    const isDrawn = animateDraw && tile.id === drawnTileId;
 
     handHTML += `
-            <div class="tile-wrapper player-tile ${isPlayable ? "tile-playable" : ""} ${isSelected ? "tile-selected" : ""}"
+            <div class="tile-wrapper player-tile ${isPlayable ? "tile-playable" : ""} ${isSelected ? "tile-selected" : ""} ${isDrawn ? "drawn" : ""}"
                  data-id="${tile.id}"
                  data-owner="${bottom}"
                  data-playable="${isPlayable}"
@@ -590,8 +632,8 @@ function updateStock() {
                       },
                       {
                         ...uiConfig.tileSizes.stock,
-                        color: "#cccccc",
-                        dotColor: "#cccccc",
+                        color: "var(--tile-bg-soft)",
+                        dotColor: "var(--tile-bg-soft)",
                         borderRadius: 4,
                         orientation: "vertical",
                       }
@@ -739,13 +781,37 @@ function updateCurrentPlayerIndicator() {
   const gameState = getGameState();
   if (!gameState) return;
 
-  const label = getLabel(gameState, gameState.currentPlayer);
-  const text = `Turno: ${label}`;
+  // En mano terminada no hay turno: decir «Turno: ...» contradecía
+  // las etiquetas (auditoría tanda 4). Mismo texto que updateLabels.
+  const text =
+    gameState.phase === "finished"
+      ? gameState.matchWinner
+        ? "Partida terminada"
+        : "Mano terminada"
+      : `Turno: ${getLabel(gameState, gameState.currentPlayer)}`;
 
   if (domRefs.currentPlayer) domRefs.currentPlayer.textContent = text;
   const turnIndicator = document.getElementById("turnIndicator");
   if (turnIndicator && turnIndicator !== domRefs.currentPlayer) {
     turnIndicator.textContent = text;
+  }
+}
+
+/**
+ * Escribe un marcador y, si el número ha cambiado, le da un pequeño
+ * salto para que se note dónde han caído los puntos. En la primera
+ * escritura (al abrir) no salta: no ha cambiado nada todavía.
+ */
+function setScoreWithBump(el, value) {
+  if (!el) return;
+  const previous = el.textContent;
+  el.textContent = String(value);
+  if (previous !== "" && previous !== String(value)) {
+    el.classList.remove("score-bump");
+    // Forzar el recálculo para que la animación pueda repetirse
+    // aunque el salto anterior aún no hubiera terminado.
+    void el.offsetWidth;
+    el.classList.add("score-bump");
   }
 }
 
@@ -760,8 +826,8 @@ function updateScores() {
   const playerScore = stats?.playerScore ?? gameState?.playerScore ?? 0;
   const opponentScore = stats?.opponentScore ?? gameState?.opponentScore ?? 0;
 
-  if (domRefs.playerScore) domRefs.playerScore.textContent = playerScore;
-  if (domRefs.opponentScore) domRefs.opponentScore.textContent = opponentScore;
+  setScoreWithBump(domRefs.playerScore, playerScore);
+  setScoreWithBump(domRefs.opponentScore, opponentScore);
 
   // Etiquetas del marcador y meta, por si updateScores se llama suelto
   updateLabels();
@@ -967,17 +1033,17 @@ function scoreboardHTML(stats, labels) {
   return `
             <div style="margin-top: 20px; display: flex; justify-content: space-around;">
                 <div style="text-align: center;">
-                    <div style="font-size: 2rem; font-weight: 700; color: #3b82f6;">
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--accent);">
                         ${stats.playerScore ?? 0}
                     </div>
-                    <div style="font-size: 0.9rem; color: #94a3b8;">${escapeHTML(labels.playerLabel)}</div>
+                    <div style="font-size: 0.9rem; color: var(--text-secondary);">${escapeHTML(labels.playerLabel)}</div>
                 </div>
-                <div style="font-size: 2rem; color: #64748b;">-</div>
+                <div style="font-size: 2rem; color: var(--text-faint);">-</div>
                 <div style="text-align: center;">
-                    <div style="font-size: 2rem; font-weight: 700; color: #ef4444;">
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--danger);">
                         ${stats.opponentScore ?? 0}
                     </div>
-                    <div style="font-size: 0.9rem; color: #94a3b8;">${escapeHTML(labels.opponentLabel)}</div>
+                    <div style="font-size: 0.9rem; color: var(--text-secondary);">${escapeHTML(labels.opponentLabel)}</div>
                 </div>
             </div>
         `;
@@ -1140,7 +1206,7 @@ export function showBlockedModal(stats = {}) {
     let resultLine = "";
     if (stats.winner === "draw" || (hasPoints && playerPoints === opponentPoints)) {
         resultLine = `
-                <p style="text-align: center; margin-top: 16px; font-weight: 600; color: #f59e0b;">
+                <p style="text-align: center; margin-top: 16px; font-weight: 600; color: var(--warning);">
                     🤝 Empate
                 </p>`;
     } else if (hasPoints) {
@@ -1153,7 +1219,7 @@ export function showBlockedModal(stats = {}) {
                   ? "IA gana 😔"
                   : `¡${escapeHTML(winnerLabel)} gana! 🎉`;
         resultLine = `
-                <p style="text-align: center; margin-top: 16px; font-weight: 600; color: ${playerWins ? "#10b981" : "#ef4444"};">
+                <p style="text-align: center; margin-top: 16px; font-weight: 600; color: ${playerWins ? "var(--success)" : "var(--danger)"};">
                     ${resultText}
                 </p>`;
     }
@@ -1186,17 +1252,17 @@ export function showBlockedModal(stats = {}) {
             ${hasPoints ? `
                 <div style="margin-top: 20px; display: flex; justify-content: space-around;">
                     <div style="text-align: center;">
-                        <div style="font-size: 2rem; font-weight: 700; color: #3b82f6;">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--accent);">
                             ${playerPoints}
                         </div>
-                        <div style="font-size: 0.9rem; color: #94a3b8;">${escapeHTML(labels.playerLabel)}</div>
+                        <div style="font-size: 0.9rem; color: var(--text-secondary);">${escapeHTML(labels.playerLabel)}</div>
                     </div>
-                    <div style="font-size: 2rem; color: #64748b;">vs</div>
+                    <div style="font-size: 2rem; color: var(--text-faint);">vs</div>
                     <div style="text-align: center;">
-                        <div style="font-size: 2rem; font-weight: 700; color: #ef4444;">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--danger);">
                             ${opponentPoints}
                         </div>
-                        <div style="font-size: 0.9rem; color: #94a3b8;">${escapeHTML(labels.opponentLabel)}</div>
+                        <div style="font-size: 0.9rem; color: var(--text-secondary);">${escapeHTML(labels.opponentLabel)}</div>
                     </div>
                 </div>
                 ${resultLine}

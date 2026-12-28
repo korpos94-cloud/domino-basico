@@ -33,12 +33,13 @@ Desde el menú, en **Ajustes**:
 - Puntos si hay cierre: los puntos del rival, o solo la diferencia.
 - Dificultad de la máquina y sonido (efectos de sonido; de momento no hay música de fondo).
 - Vista de la mesa: «Mesa completa» encoge las fichas para ver toda la cadena en serpiente; «Fichas grandes» las mantiene legibles y desplaza la vista siguiendo el extremo jugado. También se cambia con el botón de la propia mesa.
+- Tema visual: «Clásico» (tapete verde), «Madera y marfil» u «Oscuro moderno». Solo cambia los colores.
 
-Las reglas se eligen antes de empezar y quedan bloqueadas durante la partida en curso: para cambiarlas hay que abandonar la partida y empezar otra. El sonido y la vista de la mesa se pueden cambiar en cualquier momento, también en mitad de la partida. Los ajustes se guardan en el navegador.
+Las reglas se eligen antes de empezar y quedan bloqueadas durante la partida en curso: para cambiarlas hay que abandonar la partida y empezar otra. El sonido, la vista de la mesa y el tema se pueden cambiar en cualquier momento, también en mitad de la partida. Los ajustes se guardan en el navegador.
 
 En el menú también hay una pantalla de **Cómo se juega** que explica las reglas según los ajustes elegidos.
 
-> Nota: «Continuar partida» funciona mientras no se recargue ni se cierre la página. Guardar una partida para retomarla otro día todavía no está implementado.
+La partida se guarda sola en el navegador después de cada jugada: si cierras el juego, al volver el menú ofrece «Continuar partida» y sigues donde estabas, con las reglas y la dificultad con las que empezó. En 1 contra 1 local, al continuar se pasa primero el teléfono a quien tiene el turno. Al llegar a la meta, el guardado se borra.
 
 ## Jugar e instalar
 
@@ -84,11 +85,13 @@ domino-basico/
 ├── icons/                  # Iconos de la app en SVG (192, 512 y maskable para Android)
 ├── src/
 │   ├── css/
+│   │   ├── themes.css      # Temas visuales (variables de color)
 │   │   ├── layout.css      # Diseño general y adaptación a móvil y horizontal
 │   │   ├── tiles.css       # Aspecto de las fichas
 │   │   └── tiles-states.css# Estados de las fichas (jugable, seleccionada…)
 │   └── js/
 │       ├── game.js         # Reglas y estado de la partida
+│       ├── save.js         # Guardar y continuar la partida
 │       ├── board.js        # Mesa y extremos
 │       ├── tiles.js        # Fichas
 │       ├── ai.js           # Jugador máquina y niveles de dificultad

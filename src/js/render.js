@@ -10,14 +10,14 @@
 const defaultOptions = {
     width: 80,
     height: 160,
-    color: '#ffffff',
-    dotColor: '#000000',
-    borderColor: '#000000',
+    color: 'var(--tile-bg)',
+    dotColor: 'var(--tile-pip)',
+    borderColor: 'var(--tile-border)',
     borderWidth: 2,
     borderRadius: 8,
     orientation: 'vertical',
     highlight: false,
-    highlightColor: '#4CAF50'
+    highlightColor: 'var(--playable)'
 };
 
 /**
@@ -176,7 +176,7 @@ export function renderAllTiles(containerId, tiles, options = {}) {
     container.style.gridTemplateColumns = 'repeat(7, 1fr)';
     container.style.gap = '10px';
     container.style.padding = '20px';
-    container.style.backgroundColor = '#f5f5f5';
+    container.style.backgroundColor = 'var(--board-bg)';
     
     // Renderizar cada ficha
     tiles.forEach(tile => {
@@ -193,7 +193,7 @@ export function renderAllTiles(containerId, tiles, options = {}) {
         tileInfo.className = 'tile-info';
         tileInfo.style.fontSize = '12px';
         tileInfo.style.marginTop = '5px';
-        tileInfo.style.color = '#666';
+        tileInfo.style.color = 'var(--text-secondary)';
         tileInfo.textContent = `${tile.a}-${tile.b}`;
         
         // Renderizar SVG
