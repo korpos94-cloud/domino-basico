@@ -14,6 +14,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Dominó" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
     <meta name="description" content="Juego de dominó doble 6 contra la máquina o contra otra persona en el mismo teléfono" />
 
     <!-- Estilos CSS -->
@@ -280,9 +282,7 @@
         <div class="modal-body" id="modalBody">
           <p>Contenido del modal</p>
         </div>
-        <div class="modal-footer" id="modalFooter">
-          <button class="modal-btn btn-primary" id="modalPrimaryBtn">Aceptar</button>
-        </div>
+        <div class="modal-footer" id="modalFooter"></div>
       </div>
     </div>
 
@@ -324,7 +324,22 @@
       function loadSettings() {
         try {
           const saved = JSON.parse(localStorage.getItem('domino_settings_v1') || '{}')
-          return { ...DEFAULT_SETTINGS, ...saved }
+          // Lista blanca: un valor guardado inválido (versión vieja o
+          // manipulado) no debe dejar los selectores en blanco ni que
+          // «Cómo se juega» diga una cosa y la lógica haga otra.
+          const valid = {
+            targetScore: [50, 100],
+            drawRule: ['untilPlayable', 'oneAndPass'],
+            nextStarter: ['alternate', 'winner'],
+            blockedScoring: ['opponentPoints', 'difference'],
+            difficulty: ['easy', 'medium', 'hard']
+          }
+          const clean = { ...DEFAULT_SETTINGS }
+          for (const [key, allowed] of Object.entries(valid)) {
+            if (allowed.includes(saved[key])) clean[key] = saved[key]
+          }
+          if (typeof saved.sound === 'boolean') clean.sound = saved.sound
+          return clean
         } catch {
           return { ...DEFAULT_SETTINGS }
         }
@@ -399,6 +414,7 @@
         applySettingsToUI()
         refreshMenu()
         showMenu()
+        applyShortcutParams()
 
         gameInterval = setInterval(updateGameState, 1000)
 
@@ -408,6 +424,24 @@
             .catch((error) => console.warn('⚠️ Service Worker:', error))
         }
       })
+
+      // Atajos de la app instalada (manifest): ?action=new&difficulty=hard
+      // Sin esto, el atajo abría el menú sin empezar partida ni aplicar
+      // la dificultad que promete.
+      function applyShortcutParams() {
+        const params = new URLSearchParams(window.location.search)
+        if (params.get('action') !== 'new') return
+        const difficulty = params.get('difficulty')
+        if (['easy', 'medium', 'hard'].includes(difficulty)) {
+          settings.difficulty = difficulty
+          saveSettings()
+          changeAIDifficulty(difficulty)
+          applySettingsToUI()
+        }
+        // Limpiar la URL para que recargar no empiece otra partida
+        window.history.replaceState(null, '', window.location.pathname)
+        startMatch('ai')
+      }
 
       // ---------- Menú ----------
       function bindMenu() {
@@ -547,7 +581,7 @@
 
       function enterGame(isNewMatch) {
         screen = 'game'
-        finishedResultShown = false // al volver a una mano terminada, el cartel se anuncia una vez
+        if (isNewMatch) finishedResultShown = false
         $('menuScreen').classList.add('hidden')
         $('gameContainer').classList.remove('hidden')
         hideModal()
@@ -555,6 +589,12 @@
         announceOpening()
         maybeShowPassScreen()
         maybeScheduleAi()
+        // Si volvemos a una mano ya terminada y anunciada, se reenseña el
+        // cartel de resultado (por si se cerró) sin repetir sonido/confeti.
+        const state = getGameState()
+        if (state?.phase === 'finished' && finishedResultShown) {
+          setTimeout(showEndModal, 300)
+        }
       }
 
       function announceOpening() {
@@ -583,8 +623,16 @@
         maybeScheduleAi()
       }
 
-      function resetMatch() {
-        resetGame()
+      function resetMatch(applyCurrentSettings = false) {
+        if (applyCurrentSettings) {
+          // Partida terminada: la siguiente es una partida nueva, así que
+          // mandan los ajustes actuales (meta, reglas), no los de la
+          // partida que acaba de terminar. Se conserva el modo.
+          const mode = getGameState()?.mode || 'ai'
+          initGame({ mode, rules: rulesFromSettings() })
+        } else {
+          resetGame()
+        }
         finishedResultShown = false
         hideModal()
         updateUI()
@@ -594,10 +642,10 @@
       }
 
       document.addEventListener('newGameRequested', () => {
-        if (getGameState()?.matchWinner) resetMatch()
+        if (getGameState()?.matchWinner) resetMatch(true)
         else nextHand()
       })
-      document.addEventListener('resetGameRequested', resetMatch)
+      document.addEventListener('resetGameRequested', () => resetMatch(true))
       document.addEventListener('menuRequested', showMenu)
 
       // ---------- Pasar el teléfono (local) ----------
@@ -637,6 +685,7 @@
         })
         $('modalClose').addEventListener('click', hideModal)
         window.handleTileClick = handleTileClick
+        window.handleDrawClick = handleDrawTile
       }
 
       function applySound() {
@@ -812,8 +861,13 @@
           const before = getGameState()
           if (!before || before.phase !== 'playing' || before.currentPlayer !== 'opponent') return
           const result = aiPlay()
-          if (result?.action === 'play') audioManager?.playSFX('place')
-          else if (result?.action === 'draw') audioManager?.playSFX('draw')
+          if (result?.action === 'play') {
+            audioManager?.playSFX('place')
+            setMessage('')
+          } else if (result?.action === 'draw') {
+            audioManager?.playSFX('draw')
+            setMessage('')
+          }
           else if (result?.action === 'pass') {
             audioManager?.playSFX('pass')
             setMessage('La IA pasa.')
@@ -829,7 +883,9 @@
         if (!state) return
 
         if (state.phase === 'playing') {
-          updateUI()
+          // No se redibuja la pantalla aquí: cada acción ya actualiza la
+          // interfaz, y redibujar cada segundo recreaba la mesa y perdía
+          // el desplazamiento si el jugador lo había movido.
           // Red de seguridad: si es turno de la máquina y no hay temporizador
           // en marcha (se perdió por lo que sea), se vuelve a programar su
           // jugada para que la partida nunca se quede parada esperándola.
@@ -855,9 +911,15 @@
             audioManager?.playSFX('blocked')
           }
 
-          setTimeout(() => {
+          setTimeout(showEndModal, 500)
+        }
+      }
+
+      // Cartel de fin de mano/partida (victoria o cierre)
+      function showEndModal() {
             const current = getGameState()
             if (!current || current.phase !== 'finished' || screen !== 'game') return
+            const n = names(current)
             if (current.isBlocked) {
               showBlockedModal({
                 playerPoints: current.playerHand.reduce((s, t) => s + t.a + t.b, 0),
@@ -880,8 +942,6 @@
                 matchWinner: current.matchWinner
               })
             }
-          }, 500)
-        }
       }
 
       window.addEventListener('beforeunload', () => {

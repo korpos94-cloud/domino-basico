@@ -1,25 +1,30 @@
 #!/bin/bash
+# Publicar el dominó en GitHub Pages.
+#
+# GitHub Pages ya está configurado para publicar desde la rama main,
+# así que publicar es simplemente subir los cambios a main: la página
+# se actualiza sola en unos minutos.
+#
+# Recuerda: si has cambiado archivos del juego, sube antes el número
+# de versión de la caché en service-worker.js para que los teléfonos
+# cojan la versión nueva entera.
 
-echo "🚀 Desplegando Dominó a GitHub Pages..."
+set -e
 
-# Asegurarse de estar en la rama correcta
-git checkout claude/domino-game-complete-Y3RZn
+rama_actual=$(git branch --show-current)
+if [ "$rama_actual" != "main" ]; then
+  echo "Estás en la rama '$rama_actual', no en 'main'."
+  echo "GitHub Pages publica desde 'main', así que cambia a esa rama antes de publicar."
+  exit 1
+fi
 
-# Push a origin
-git push -u origin claude/domino-game-complete-Y3RZn
+echo "Subiendo la rama main a GitHub..."
+git push origin main
 
 echo ""
-echo "✅ Código subido exitosamente"
+echo "✅ Cambios subidos."
+echo "GitHub Pages reconstruirá la página en unos minutos."
+echo "Tu juego estará en: https://korpos94-cloud.github.io/domino-basico/"
 echo ""
-echo "📱 Pasos finales:"
-echo "1. Ve a: https://github.com/korpos94-cloud/domino-basico/settings/pages"
-echo "2. En 'Source', selecciona: claude/domino-game-complete-Y3RZn"
-echo "3. Haz clic en 'Save'"
-echo "4. Espera 2-3 minutos"
-echo "5. Tu juego estará en: https://korpos94-cloud.github.io/domino-basico/"
-echo ""
-echo "📲 Desde tu Android:"
-echo "   → Abre Chrome y ve a la URL"
-echo "   → Toca el botón 'Instalar' cuando aparezca"
-echo "   → ¡Juega desde tu pantalla de inicio!"
-echo ""
+echo "Si en el teléfono sigue viéndose la versión anterior, cierra la"
+echo "app o la pestaña del todo y vuelve a abrirla: puede ser la caché."

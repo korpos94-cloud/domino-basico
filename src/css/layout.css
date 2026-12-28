@@ -974,6 +974,15 @@
 }
 
 /* Modal variants */
+.modal-container.modal-info .modal-header {
+  background: rgba(59, 130, 246, 0.1);
+  border-bottom-color: rgba(59, 130, 246, 0.2);
+}
+
+.modal-container.modal-info .modal-title {
+  color: #3b82f6;
+}
+
 .modal-container.modal-success .modal-header {
   background: rgba(16, 185, 129, 0.1);
   border-bottom-color: rgba(16, 185, 129, 0.2);
@@ -2237,4 +2246,12 @@
     max-width: 760px;
     margin: 0 auto;
   }
+}
+
+
+/* Título de la barra superior del juego */
+.top-bar-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  white-space: nowrap;
 }

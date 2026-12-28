@@ -3,11 +3,15 @@
    Cache First, Network Fallback Strategy
    ======================================== */
 
-const CACHE_NAME = 'domino-cache-v9';
+const CACHE_NAME = 'domino-cache-v10';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/maskable-512.png',
+  './icons/apple-touch-icon.png',
   './src/css/layout.css',
   './src/css/tiles.css',
   './src/css/tiles-states.css',
@@ -35,9 +39,8 @@ self.addEventListener('install', (event) => {
         console.log('[Service Worker] Instalación completa');
         return self.skipWaiting();
       })
-      .catch((error) => {
-        console.error('[Service Worker] Error en instalación:', error);
-      })
+      // Sin catch: si un archivo falla, la instalación debe fallar y
+      // reintentarse en la próxima visita, no activarse sin precache.
   );
 });
 
@@ -50,7 +53,9 @@ self.addEventListener('activate', (event) => {
       .then((cacheNames) => {
         return Promise.all(
           cacheNames.map((cacheName) => {
-            if (cacheName !== CACHE_NAME) {
+            // Solo las cachés de este juego: el origen github.io se
+            // comparte con otros proyectos y no hay que borrar las suyas.
+            if (cacheName.startsWith('domino-cache-') && cacheName !== CACHE_NAME) {
               console.log('[Service Worker] Eliminando caché antigua:', cacheName);
               return caches.delete(cacheName);
             }
@@ -72,119 +77,37 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(event.request)
+    // ignoreSearch: los atajos (?action=new...) deben casar con el
+    // index.html cacheado también sin conexión.
+    caches.match(event.request, { ignoreSearch: true })
       .then((cachedResponse) => {
-        // Si está en caché, devolver caché
         if (cachedResponse) {
-          console.log('[Service Worker] Sirviendo desde caché:', event.request.url);
-          
-          // Actualizar caché en background
-          fetch(event.request)
-            .then((response) => {
-              if (response && response.status === 200) {
-                caches.open(CACHE_NAME).then((cache) => {
-                  cache.put(event.request, response);
-                });
-              }
-            })
-            .catch(() => {
-              // Offline, no hacer nada
-            });
-          
+          // Caché primero SIN actualizar en segundo plano: mezclar
+          // archivos de dos versiones (index nuevo con game.js viejo)
+          // es justo el tipo de fallo que queremos evitar. La versión
+          // nueva llega entera al subir CACHE_NAME, porque el precache
+          // de la instalación es atómico.
           return cachedResponse;
         }
 
-        // Si no está en caché, ir a la red
-        console.log('[Service Worker] Obteniendo de red:', event.request.url);
+        // Navegación sin casar: servir la página principal cacheada
+        if (event.request.mode === 'navigate') {
+          return caches.match('./index.html', { ignoreSearch: true })
+            .then((shell) => shell || fetch(event.request));
+        }
+
         return fetch(event.request)
           .then((response) => {
-            // Cachear respuesta válida
-            if (!response || response.status !== 200 || response.type === 'error') {
-              return response;
+            // Cachear respuesta válida (p. ej. la fuente externa)
+            if (response && response.status === 200 && response.type !== 'error') {
+              const responseToCache = response.clone();
+              caches.open(CACHE_NAME)
+                .then((cache) => cache.put(event.request, responseToCache));
             }
-
-            const responseToCache = response.clone();
-            caches.open(CACHE_NAME)
-              .then((cache) => {
-                cache.put(event.request, responseToCache);
-              });
-
             return response;
           })
           .catch((error) => {
             console.error('[Service Worker] Error de red:', error);
-            
-            // Si es una página HTML, devolver página offline personalizada
-            if (event.request.headers.get('accept').includes('text/html')) {
-              return new Response(
-                `<!DOCTYPE html>
-                <html lang="es">
-                <head>
-                  <meta charset="UTF-8">
-                  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                  <title>Sin Conexión - Dominó</title>
-                  <style>
-                    * { margin: 0; padding: 0; box-sizing: border-box; }
-                    body {
-                      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-                      background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
-                      color: #f7f7f7;
-                      min-height: 100vh;
-                      display: flex;
-                      align-items: center;
-                      justify-content: center;
-                      text-align: center;
-                      padding: 20px;
-                    }
-                    .offline-container {
-                      max-width: 500px;
-                    }
-                    .offline-icon {
-                      font-size: 5rem;
-                      margin-bottom: 20px;
-                    }
-                    h1 {
-                      font-size: 2rem;
-                      margin-bottom: 15px;
-                    }
-                    p {
-                      font-size: 1.1rem;
-                      line-height: 1.6;
-                      margin-bottom: 30px;
-                      opacity: 0.9;
-                    }
-                    button {
-                      padding: 15px 40px;
-                      background: #00b894;
-                      color: white;
-                      border: none;
-                      border-radius: 8px;
-                      font-size: 1rem;
-                      font-weight: 600;
-                      cursor: pointer;
-                      transition: all 0.2s ease;
-                    }
-                    button:hover {
-                      background: #00a081;
-                      transform: translateY(-2px);
-                    }
-                  </style>
-                </head>
-                <body>
-                  <div class="offline-container">
-                    <div class="offline-icon">📡❌</div>
-                    <h1>Sin Conexión</h1>
-                    <p>No se pudo cargar esta página. Por favor, verifica tu conexión a Internet e intenta nuevamente.</p>
-                    <button onclick="window.location.reload()">Reintentar</button>
-                  </div>
-                </body>
-                </html>`,
-                {
-                  headers: { 'Content-Type': 'text/html' }
-                }
-              );
-            }
-
             return new Response('Sin conexión', {
               status: 503,
               statusText: 'Service Unavailable'
@@ -203,7 +126,7 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'CLEAR_CACHE') {
     caches.delete(CACHE_NAME).then(() => {
       console.log('[Service Worker] Caché eliminada');
-      event.ports[0].postMessage({ success: true });
+      event.ports?.[0]?.postMessage({ success: true });
     });
   }
 });

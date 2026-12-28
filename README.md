@@ -1,202 +1,99 @@
-# 🎲 Dominó - Juego Premium
+# 🎲 Dominó
 
-Juego profesional de dominó contra IA con 3 niveles de dificultad. 100% JavaScript vanilla, sin dependencias externas.
+Juego de dominó doble 6 para jugar en el navegador, pensado sobre todo para el móvil, en vertical y en horizontal. Está hecho con HTML, CSS y JavaScript sin frameworks.
 
-## 🎮 Características
+**Jugar ahora:** https://korpos94-cloud.github.io/domino-basico/
 
-### Juego Completo
-- ✅ 28 fichas estándar (0-0 hasta 6-6)
-- ✅ Reparto correcto: 7 fichas por jugador, 14 en el pozo
-- ✅ Primer turno por doble más alta
-- ✅ Sistema de robar del pozo
-- ✅ Pasar turno automático
-- ✅ Victoria por mano vacía o juego bloqueado
-- ✅ Puntuación acumulativa
+## Modos de juego
 
-### Inteligencia Artificial (3 Niveles)
+- **Jugador contra máquina:** con tres niveles de dificultad (fácil, medio y difícil).
+- **1 contra 1 local:** dos personas en el mismo teléfono. Entre turno y turno aparece una pantalla de «pasa el teléfono» para que nadie vea las fichas del otro.
+- **1 contra 1 online:** todavía no está disponible; en el menú aparece bloqueado como «Próximamente».
 
-**Fácil:** Selección aleatoria inteligente
-- Ideal para principiantes
-- Jugadas válidas aleatorias
+## Reglas que sigue
 
-**Medio:** Estrategia heurística
-- Prioriza fichas dobles (+25 pts)
-- Reduce puntos en mano (+20 pts)
-- Mantiene flexibilidad (+15 pts)
-- Bloquea números del oponente (-10 pts)
-- Considera jugadas futuras (+5 pts)
+Es el dominó de dos jugadores con pozo, el habitual en casa y en el móvil:
 
-**Difícil:** Minimax con poda Alfa-Beta
-- Profundidad 2-3 niveles
-- Evaluación de posiciones
-- Timeout de 1.5 segundos
-- Optimización con caché
+- 28 fichas (del 0-0 al 6-6). Se reparten 7 a cada jugador y quedan 14 en el pozo.
+- En la primera mano sale quien tenga el doble más alto, y lo coloca. Si nadie tiene dobles, sale la ficha de más puntos.
+- Solo se puede colocar una ficha que encaje con uno de los dos extremos de la mesa. Si encaja en los dos, el juego pregunta en qué lado ponerla. Los dobles se colocan cruzados, pero no abren ramas nuevas: siempre hay dos extremos.
+- Si tienes una ficha jugable, tienes que jugarla: no se puede robar ni pasar.
+- Si no puedes jugar, robas del pozo hasta que te salga una ficha que encaje (esta forma de robar se puede cambiar en Ajustes). Solo se pasa cuando el pozo está vacío y sigue sin encajar ninguna.
+- Gana la mano quien se quede sin fichas, y suma los puntos de las fichas que le queden al rival.
+- Si la mesa se cierra y nadie puede jugar, gana la mano quien tenga menos puntos en la mano y suma los puntos del rival (o solo la diferencia, según el ajuste elegido). Si hay empate a puntos, nadie suma.
+- La partida se juega a una meta de puntos: 100 en la partida normal o 50 en la corta. El marcador se acumula mano a mano hasta llegar a la meta.
 
-### Sistema de Audio
-- 🎵 Efectos de sonido con Web Audio API
-- 🔊 Controles de música y efectos
-- 💾 Configuración persistente
+## Ajustes
 
-### Diseño Responsive
-- 📱 Mobile-first (< 600px)
-- 📱 Tablet (601px - 900px)
-- 💻 Escritorio (> 901px)
-- 🎨 Animaciones fluidas
-- 🌈 Paleta de colores profesional
+Desde el menú, en **Ajustes**:
 
-### PWA (Progressive Web App)
-- 📲 Instalable en dispositivos
-- 🔌 Funcionamiento offline
-- ⚡ Cache-first strategy
-- 🔄 Auto-actualización
+- Meta de puntos: 50 o 100.
+- Al no poder jugar: robar hasta poder jugar, o robar una ficha y pasar.
+- Quién sale en cada mano: se alterna la salida, o sale quien ganó la mano anterior.
+- Puntos si hay cierre: los puntos del rival, o solo la diferencia.
+- Dificultad de la máquina y sonido (efectos de sonido; de momento no hay música de fondo).
 
-## 🚀 Instalación
+Las reglas se eligen antes de empezar y quedan bloqueadas durante la partida en curso: para cambiarlas hay que abandonar la partida y empezar otra. El sonido se puede cambiar en cualquier momento. Los ajustes se guardan en el navegador.
 
-### Opción 1: Abrir directamente
+En el menú también hay una pantalla de **Cómo se juega** que explica las reglas según los ajustes elegidos.
+
+> Nota: «Continuar partida» funciona mientras no se recargue ni se cierre la página. Guardar una partida para retomarla otro día todavía no está implementado.
+
+## Jugar e instalar
+
+### En el navegador
+
+Abre https://korpos94-cloud.github.io/domino-basico/ en el navegador del móvil o del ordenador. No hace falta instalar nada.
+
+### Como app en el teléfono
+
+El juego es una PWA (una web que se puede instalar como app):
+
+1. Abre el enlace anterior en Chrome en Android.
+2. Toca el menú (⋮) y elige **«Instalar aplicación»** o **«Añadir a pantalla de inicio»**, según lo que ofrezca tu navegador.
+3. El juego quedará en tu pantalla de inicio con su icono y podrá jugarse sin conexión después de la primera visita.
+
+En iPhone, abre el enlace en Safari, toca **Compartir** y después **«Añadir a pantalla de inicio»**.
+
+### En local, para desarrollo
+
+Sirve la carpeta con cualquier servidor estático, por ejemplo:
+
 ```bash
-# Simplemente abre index.html en tu navegador
-open index.html
-```
-
-### Opción 2: Servidor local
-```bash
-# Con Python 3
 python3 -m http.server 8000
-
-# Con Node.js
-npx http-server -p 8000
-
-# Luego visita http://localhost:8000
 ```
 
-### Opción 3: Instalar como PWA
-1. Abre el juego en Chrome/Edge/Safari
-2. Busca el icono "Instalar" en la barra de direcciones
-3. Haz clic en "Instalar"
-4. El juego se instalará como aplicación standalone
+y abre http://localhost:8000
 
-## 📁 Estructura del Proyecto
+## Publicación
+
+El juego se publica con GitHub Pages desde la rama `main` de este repositorio: al subir cambios a `main`, la página se actualiza sola en unos minutos en https://korpos94-cloud.github.io/domino-basico/
+
+Si se cambian archivos del juego, hay que subir el número de versión de la caché en `service-worker.js` para que los teléfonos cojan la versión nueva entera.
+
+## Estructura del proyecto
 
 ```
 domino-basico/
-├── index.html           # Estructura HTML semántica
-├── style.css            # Estilos responsive (16KB)
-├── script.js            # Lógica completa del juego (41KB)
-├── manifest.json        # Configuración PWA
-├── service-worker.js    # Soporte offline
-└── README.md            # Esta documentación
+├── index.html              # Pantalla de inicio, menú, ajustes y pantalla de juego
+├── manifest.json           # Datos de la app instalable (PWA)
+├── service-worker.js       # Caché para jugar sin conexión
+├── icons/                  # Iconos de la app (192, 512, Android e iPhone)
+├── src/
+│   ├── css/
+│   │   ├── layout.css      # Diseño general y adaptación a móvil y horizontal
+│   │   ├── tiles.css       # Aspecto de las fichas
+│   │   └── tiles-states.css# Estados de las fichas (jugable, seleccionada…)
+│   └── js/
+│       ├── game.js         # Reglas y estado de la partida
+│       ├── board.js        # Mesa y extremos
+│       ├── tiles.js        # Fichas
+│       ├── ai.js           # Jugador máquina y niveles de dificultad
+│       ├── ui.js           # Dibujo de la pantalla
+│       ├── render.js       # Dibujo de fichas
+│       ├── audio.js        # Efectos de sonido
+│       └── confetti.js     # Confeti de celebración
+├── deploy.sh               # Ayuda para publicar (sube la rama main)
+├── INSTALACION_ANDROID.md  # Cómo instalarlo en Android
+└── README.md               # Este archivo
 ```
-
-## 🎯 Cómo Jugar
-
-### Reglas Básicas
-1. Cada jugador recibe 7 fichas al inicio
-2. El jugador con el doble más alto comienza
-3. En tu turno, coloca una ficha que coincida con los extremos del tablero
-4. Si no puedes jugar, roba del pozo
-5. Si el pozo está vacío y no puedes jugar, pasa tu turno
-6. Gana quien se quede sin fichas primero
-7. Si el juego se bloquea (2 pases consecutivos), gana quien tenga menos puntos
-
-### Controles
-- **Click en ficha:** Seleccionar y jugar
-- **Botón Robar:** Tomar ficha del pozo
-- **Nueva Partida:** Reiniciar el juego
-- **Selector de Dificultad:** Cambiar nivel de IA
-- **🎵 / 🔊:** Alternar música y efectos
-
-## 🛠️ Tecnologías
-
-- **HTML5** - Estructura semántica
-- **CSS3** - Flexbox, Grid, Variables CSS
-- **JavaScript ES6+** - Clases, Async/Await, Módulos
-- **Web Audio API** - Sistema de sonido
-- **Service Worker API** - Funcionamiento offline
-- **localStorage API** - Persistencia de datos
-
-## 🧠 Algoritmos Implementados
-
-- **Fisher-Yates Shuffle** - Barajado aleatorio
-- **Minimax con Alfa-Beta** - IA nivel difícil
-- **Evaluación Heurística** - IA nivel medio
-- **Detección de Bloqueo** - Lógica de fin de juego
-
-## 🔧 Compatibilidad
-
-- ✅ Chrome 90+
-- ✅ Firefox 88+
-- ✅ Safari 14+
-- ✅ Edge 90+
-- ✅ Opera 76+
-
-## 📊 Rendimiento
-
-- ⚡ Carga inicial: < 100KB
-- ⚡ Respuesta IA (fácil): 300-500ms
-- ⚡ Respuesta IA (medio): 500-800ms
-- ⚡ Respuesta IA (difícil): 800-1500ms
-
-## 🐛 Debugging
-
-El juego expone una instancia global para debugging:
-
-```javascript
-// Desde la consola del navegador
-console.log(window.dominoGame);
-
-// Ver estado del juego
-console.log(window.dominoGame.getGameState());
-
-// Ver mano del jugador
-console.log(window.dominoGame.player.hand);
-
-// Ver mano de la IA
-console.log(window.dominoGame.ai.hand);
-```
-
-## 📝 Notas de Desarrollo
-
-### Sin Dependencias
-Este proyecto NO usa:
-- ❌ Frameworks (React, Vue, Angular)
-- ❌ Librerías externas (jQuery, Lodash)
-- ❌ CDNs externos
-- ❌ Preprocesadores (Sass, Less)
-- ❌ Bundlers (Webpack, Vite)
-
-Todo está implementado en **JavaScript vanilla puro**.
-
-### Características Avanzadas
-- Sistema de eventos personalizado
-- Gestión de estado centralizada
-- Animaciones CSS nativas
-- Validación exhaustiva de movimientos
-- Manejo robusto de errores
-- Cache inteligente para PWA
-
-## 🎨 Paleta de Colores
-
-```css
---gradient-start: #1a2980;  /* Azul oscuro */
---gradient-end: #26d0ce;    /* Cian */
---player-color: #00b894;    /* Verde */
---ai-color: #e17055;        /* Naranja */
---success: #1dd1a1;         /* Verde claro */
---warning: #feca57;         /* Amarillo */
---danger: #ee5a6f;          /* Rojo */
-```
-
-## 🏆 Créditos
-
-Desarrollado con ❤️ usando tecnologías web modernas.
-
-**Versión:** 1.0.0  
-**Última actualización:** Enero 2026
-
----
-
-## 📄 Licencia
-
-Este proyecto es de código abierto y está disponible bajo la licencia MIT.
-
-¡Disfruta jugando al dominó! 🎲🎉

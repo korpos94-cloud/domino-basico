@@ -181,18 +181,19 @@ function updateLabels() {
     if (playerTitle) playerTitle.textContent = getLabel(gameState, bottom);
     if (playerScoreLabel) playerScoreLabel.textContent = "Jugador 1";
     if (opponentScoreLabel) opponentScoreLabel.textContent = "Jugador 2";
-    if (turnIndicator) {
-      turnIndicator.textContent = `Turno: ${getLabel(gameState, gameState.currentPlayer)}`;
-    }
   } else {
     if (opponentTitle) opponentTitle.textContent = "🤖 Oponente (IA)";
     if (playerTitle) playerTitle.textContent = "👤 Tu mano";
     if (playerScoreLabel) playerScoreLabel.textContent = "Tus puntos";
     if (opponentScoreLabel) opponentScoreLabel.textContent = "IA puntos";
-    if (turnIndicator) {
-      turnIndicator.textContent =
-        gameState.currentPlayer === "player" ? "Turno: Tú" : "Turno: IA";
-    }
+  }
+  if (turnIndicator) {
+    turnIndicator.textContent =
+      gameState.phase === "finished"
+        ? gameState.matchWinner
+          ? "Partida terminada"
+          : "Mano terminada"
+        : `Turno: ${getLabel(gameState, gameState.currentPlayer)}`;
   }
 }
 
@@ -259,8 +260,10 @@ function updateBoard() {
   board.tiles.forEach((tile, index) => {
     const isFirst = index === 0;
     const isLast = index === board.tiles.length - 1;
+    const lastAction = gameState.lastAction || "";
     const isNew =
-      gameState.lastAction?.includes("played") && (isFirst || isLast);
+      (lastAction.endsWith("_right") && isLast) ||
+      ((lastAction.endsWith("_left") || lastAction.endsWith("_first")) && isFirst);
     const isDouble = tile.isDouble || tile.a === tile.b;
 
     boardHTML += `
@@ -288,15 +291,21 @@ function updateBoard() {
   }
 
   boardHTML += "</div>"; // Cerrar board-wrapper
+  // Conservar el desplazamiento que tuviera el jugador al redibujar
+  const previousScroll =
+    domRefs.board.querySelector(".board-tiles-scroll")?.scrollLeft || 0;
   domRefs.board.innerHTML = boardHTML;
 
-  // Manejar scroll automático al final si se añadió una ficha a la derecha
-  if (gameState.lastAction === "player_played_right" || gameState.lastAction === "opponent_played_right") {
-    const scrollArea = domRefs.board.querySelector(".board-tiles-scroll");
-    if (scrollArea) {
+  const scrollArea = domRefs.board.querySelector(".board-tiles-scroll");
+  if (scrollArea) {
+    // lastAction es del tipo "player_played_6-4_right": se mira el final,
+    // no un valor exacto que nadie escribe.
+    if ((gameState.lastAction || "").endsWith("_right")) {
       setTimeout(() => {
         scrollArea.scrollLeft = scrollArea.scrollWidth;
       }, 100);
+    } else if (previousScroll) {
+      scrollArea.scrollLeft = previousScroll;
     }
   }
 }
@@ -376,7 +385,7 @@ function updateOpponentHand() {
   // Mostrar fichas boca abajo
   hand.forEach((tile) => {
     handHTML += `
-            <div class="tile-wrapper opponent-tile" data-id="${tile.id}">
+            <div class="tile-wrapper opponent-tile">
                 ${renderTile(
                   {
                     a: 0,
@@ -752,30 +761,28 @@ export function showModal(config) {
     } else {
         // Botón por defecto
         footerEl.innerHTML = `
-            <button class="modal-btn btn-primary" onclick="hideGameModal()">
-                Aceptar
-            </button>
+            <button class="modal-btn btn-primary">Aceptar</button>
         `;
+        footerEl.querySelector('button').addEventListener('click', hideModal);
     }
+
+    // Los modales de fin de mano/partida no se cierran por accidente
+    // (✕, Escape o clic fuera): son la única vía a la siguiente mano.
+    const dismissible = config.dismissible !== false;
+    const closeBtn = document.getElementById('modalClose');
+    if (closeBtn) closeBtn.style.display = dismissible ? '' : 'none';
 
     // Mostrar modal
     overlay.classList.add('show');
 
-    // Cerrar con Escape
-    const escapeHandler = (e) => {
-        if (e.key === 'Escape') {
-            hideModal();
-            document.removeEventListener('keydown', escapeHandler);
-        }
-    };
-    document.addEventListener('keydown', escapeHandler);
-
-    // Cerrar al hacer clic en el overlay
-    overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) {
-            hideModal();
-        }
-    });
+    // Un solo listener de cada tipo, reutilizado en cada apertura
+    // (antes se acumulaba uno nuevo por modal).
+    document.onkeydown = dismissible
+        ? (e) => { if (e.key === 'Escape') hideModal(); }
+        : null;
+    overlay.onclick = dismissible
+        ? (e) => { if (e.target === overlay) hideModal(); }
+        : null;
 }
 
 /**
@@ -785,7 +792,11 @@ export function hideModal() {
     const overlay = document.getElementById('modalOverlay');
     if (overlay) {
         overlay.classList.remove('show');
+        overlay.onclick = null;
     }
+    document.onkeydown = null;
+    const closeBtn = document.getElementById('modalClose');
+    if (closeBtn) closeBtn.style.display = '';
 }
 
 /**
@@ -942,6 +953,7 @@ export function showVictoryModal(winner, stats = {}) {
         title,
         icon,
         type,
+        dismissible: false,
         body: `
             <div class="modal-icon">${isDraw ? "🤝" : winnerLabel === "IA" ? "💔" : "🎉"}</div>
             <p style="text-align: center; font-size: 1.2rem; font-weight: 600;">
@@ -961,6 +973,18 @@ export function showVictoryModal(winner, stats = {}) {
  */
 export function showBlockedModal(stats = {}) {
     const labels = getModalLabels(stats);
+    const gameState = getGameState();
+    const matchWinner =
+        stats.matchWinner !== undefined
+            ? stats.matchWinner
+            : gameState?.matchWinner || null;
+    const pointsWon = stats.pointsWon ?? gameState?.lastHandPoints;
+    const winnerLabel =
+        stats.winner === "player"
+            ? labels.playerLabel
+            : stats.winner === "opponent"
+              ? labels.opponentLabel
+              : null;
     const playerPoints = stats.playerPoints ?? stats.playerHandPoints;
     const opponentPoints = stats.opponentPoints ?? stats.opponentHandPoints;
     const hasPoints = playerPoints !== undefined && opponentPoints !== undefined;
@@ -986,10 +1010,23 @@ export function showBlockedModal(stats = {}) {
                 </p>`;
     }
 
+    const pointsLine =
+        winnerLabel && pointsWon
+            ? `<p style="text-align: center; margin-top: 10px; font-weight: 600;">
+                   +${pointsWon} puntos para ${escapeHTML(winnerLabel)}
+               </p>`
+            : "";
+    const matchLine = matchWinner
+        ? `<p style="text-align: center; margin-top: 10px; font-size: 1.2rem; font-weight: 700;">
+               🏆 ${escapeHTML(winnerLabel || "")} ha ganado la partida
+           </p>`
+        : "";
+
     showModal({
-        title: "Juego Bloqueado",
+        title: matchWinner ? "Fin de la partida" : "Juego Bloqueado",
         icon: "🔒",
         type: "warning",
+        dismissible: false,
         body: `
             <div class="modal-icon">🚫</div>
             <p style="text-align: center; font-size: 1.2rem; font-weight: 600;">
@@ -1016,12 +1053,18 @@ export function showBlockedModal(stats = {}) {
                 </div>
                 ${resultLine}
             ` : resultLine}
+            ${pointsLine}
+            ${matchLine}
+            ${scoreboardHTML(stats, labels)}
         `,
         buttons: [
             {
-                text: "Siguiente mano",
+                text: matchWinner ? "Jugar otra partida" : "Siguiente mano",
                 primary: true,
-                callback: () => dispatchUIEvent("newGameRequested"),
+                callback: () =>
+                    dispatchUIEvent(
+                        matchWinner ? "resetGameRequested" : "newGameRequested"
+                    ),
             },
             {
                 text: "Volver al menú",
