@@ -3262,3 +3262,268 @@ html[data-colorblind="on"] .control-btn:disabled {
   .match-info { font-size: 0.72rem; }
   .score-chip { font-size: 0.78rem; padding: 2px 8px; }
 }
+
+/* ============================================
+   HORIZONTAL JUGABLE (arreglo 2026-12-29)
+   En la prueba de Petru la mesa quedaba pequeña
+   y la cadena minúscula: rival, mano y botones
+   se comían el alto. Ahora las dos manos son
+   tiras bajas con la cabecera a la izquierda,
+   la columna de botones se estrecha y casi
+   todo el alto libre va a la mesa. Vale igual
+   contra la máquina y en 1 contra 1 local,
+   porque comparten pantalla y solo cambian
+   los nombres de arriba y abajo.
+   ============================================ */
+@media (orientation: landscape) and (max-width: 1000px) and (max-height: 600px) {
+  .game-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 104px;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 3px;
+    padding:
+      max(3px, env(safe-area-inset-top))
+      max(3px, env(safe-area-inset-right))
+      max(3px, env(safe-area-inset-bottom))
+      max(3px, env(safe-area-inset-left));
+  }
+
+  .top-bar {
+    min-height: 28px;
+    padding: 1px 5px;
+    gap: 4px;
+    border-radius: 9px;
+  }
+
+  .top-bar .icon-btn {
+    height: 26px;
+    min-width: 28px;
+    padding: 0 6px;
+    font-size: 0.8rem;
+  }
+
+  .match-info {
+    font-size: 0.7rem;
+  }
+
+  .turn-chip {
+    padding: 2px 7px;
+    font-size: 0.72rem;
+  }
+
+  .score-chip {
+    gap: 4px;
+    padding: 2px 7px;
+    font-size: 0.76rem;
+  }
+
+  .score-chip .stat-value {
+    font-size: 0.95rem;
+  }
+
+  /* Manos en tira: cabecera a la izquierda y fichas al lado,
+     sin una fila de cabecera encima robando alto a la mesa. */
+  .ai-hand-area,
+  .player-hand-area {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 6px;
+    border-radius: 10px;
+  }
+
+  .ai-hand-area .hand-header,
+  .player-hand-area .hand-header {
+    flex: 0 0 86px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+    min-width: 0;
+    padding: 0;
+    border: none;
+  }
+
+  .ai-hand-area .hand-title,
+  .player-hand-area .hand-title {
+    max-width: 100%;
+    font-size: 0.7rem;
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  .ai-hand-area .hand-count,
+  .player-hand-area .hand-count {
+    padding: 0 6px;
+    font-size: 0.64rem;
+    line-height: 1.35;
+  }
+
+  .ai-hand-area .hand-content,
+  .player-hand-area .hand-content {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .board-area {
+    padding: 2px;
+    border-radius: 12px;
+  }
+
+  .stock-corner {
+    top: 5px;
+    right: 5px;
+    width: 52px;
+    min-height: 42px;
+    padding: 3px 2px;
+    font-size: 0.68rem;
+  }
+
+  .stock-corner-icon {
+    font-size: 0.9rem;
+  }
+
+  .stock-corner strong {
+    font-size: 0.9rem;
+  }
+
+  .board-area .board-view-btn {
+    left: 5px;
+    bottom: 5px;
+    padding: 3px 7px;
+    font-size: 0.68rem;
+  }
+
+  /* El mensaje puede ocupar dos líneas antes que cortarse. */
+  .board-area .game-message {
+    bottom: 5px;
+    max-width: calc(100% - 196px);
+    min-height: 0;
+    padding: 2px 9px;
+    font-size: 0.72rem;
+    line-height: 1.2;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .draw-panel {
+    bottom: 38px;
+    width: min(62%, 360px);
+    padding: 8px;
+    gap: 5px;
+  }
+
+  .draw-phrase {
+    font-size: 0.88rem;
+    line-height: 1.25;
+  }
+
+  .draw-big-btn {
+    min-height: 44px;
+    padding: 9px 12px;
+    font-size: 1rem;
+  }
+
+  /* Botones laterales estrechos y compactos. */
+  .control-panel {
+    padding: 4px;
+    gap: 4px;
+    overflow: hidden;
+  }
+
+  .control-buttons {
+    gap: 4px;
+  }
+
+  .control-btn {
+    min-height: 34px;
+    padding: 5px 3px;
+    gap: 3px;
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  .control-btn .btn-icon {
+    font-size: 0.85rem;
+  }
+}
+
+/* Horizontal muy bajo: aún menos tira y barra, mesa primero. */
+@media (orientation: landscape) and (max-width: 1000px) and (max-height: 340px) {
+  .top-bar {
+    min-height: 25px;
+  }
+
+  .top-bar .icon-btn {
+    height: 23px;
+    font-size: 0.74rem;
+  }
+
+  .match-info {
+    font-size: 0.64rem;
+  }
+
+  .ai-hand-area .hand-header,
+  .player-hand-area .hand-header {
+    flex-basis: 78px;
+  }
+
+  .ai-hand-area .hand-title,
+  .player-hand-area .hand-title {
+    font-size: 0.64rem;
+  }
+
+  .control-btn {
+    min-height: 30px;
+    padding: 4px 2px;
+    font-size: 0.68rem;
+  }
+
+  .draw-panel {
+    bottom: 34px;
+  }
+
+  .draw-big-btn {
+    min-height: 40px;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 720px) and (max-height: 600px) {
+  .top-bar .icon-btn {
+    padding: 0 5px;
+    font-size: 0.74rem;
+  }
+
+  .match-info {
+    font-size: 0.62rem;
+  }
+
+  .turn-chip {
+    padding: 2px 6px;
+    font-size: 0.66rem;
+  }
+
+  .score-chip {
+    padding: 2px 6px;
+    font-size: 0.7rem;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 1000px) and (max-height: 600px) {
+  .control-panel {
+    justify-content: center;
+  }
+
+  .control-btn {
+    min-height: 42px;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 1000px) and (max-height: 340px) {
+  .control-btn {
+    min-height: 38px;
+  }
+}

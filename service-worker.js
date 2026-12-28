@@ -12,7 +12,7 @@
 // las fichas vuelan del pozo a la mano y de la mano a la mesa.
 // Cada versión se precarga entera para que el teléfono no mezcle
 // archivos de dos versiones.
-const CACHE_NAME = 'domino-cache-v21';
+const CACHE_NAME = 'domino-cache-v22';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

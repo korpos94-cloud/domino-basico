@@ -530,8 +530,10 @@ function updateBoard() {
   const containerW = domRefs.board.clientWidth || window.innerWidth || 360;
   const containerH = domRefs.board.clientHeight || window.innerHeight * 0.4 || 300;
   const landscape = containerW > containerH;
-  // Unas 6 fichas por fila en vertical, unas 10 en horizontal.
-  const cols = landscape ? 20 : 12;
+  // Unas 6 fichas por fila en vertical y unas 9 en horizontal:
+  // en apaisado, envolver un poco antes aprovecha el alto de la
+  // mesa y permite fichas claramente mayores que con 10 por fila.
+  const cols = landscape ? 18 : 12;
   const openingIndex = openingIndexOf(board);
   const { placements, bounds } = layoutSnake(board.tiles, openingIndex, cols);
 
@@ -567,11 +569,12 @@ function updateBoard() {
   const unitsH = drawBounds.maxY - drawBounds.minY;
 
   // Tamaño de media ficha en píxeles según la vista elegida.
-  const pad = 8;
+  const pad = landscape ? 6 : 8;
   // Tope de tamaño de media ficha: con pocas fichas la mesa se ve
   // grande; con muchas, «Mesa completa» encoge por debajo del tope
-  // para que quepa la cadena entera sin cortes.
-  const largeUnit = 34;
+  // para que quepa la cadena entera sin cortes. En horizontal la
+  // mesa compacta deja sitio para un tope algo mayor.
+  const largeUnit = landscape ? 38 : 34;
   let unit;
   if (boardView === "large") {
     unit = largeUnit;
@@ -743,7 +746,7 @@ function handRowStyle() {
   return (
     "display:flex;align-items:center;justify-content:center;" +
     "flex-wrap:nowrap;width:100%;max-width:100%;overflow:hidden;" +
-    "margin:0;padding:6px 8px;box-sizing:border-box"
+    "margin:0;padding:3px 4px;box-sizing:border-box"
   );
 }
 
@@ -792,12 +795,15 @@ function updatePlayerHand() {
   const animateDraw = !!drawnTileId && drawKey !== lastAnimatedDrawKey;
   if (animateDraw) lastAnimatedDrawKey = drawKey;
 
-  // En horizontal la mano es una tira más baja: fichas algo menores.
-  const landscape = window.innerWidth > window.innerHeight;
+  // En horizontal de móvil la mano es una tira baja junto a su
+  // cabecera: fichas de 64 px de alto como máximo (56 en pantallas
+  // muy bajas), suficientes para tocar sin robar mesa.
+  const landscapePhone =
+    window.innerWidth > window.innerHeight && window.innerHeight <= 600;
   const size = handTileSize(
     domRefs.playerHand,
     hand.length,
-    landscape ? 36 : 58
+    landscapePhone ? (window.innerHeight <= 340 ? 28 : 32) : 58
   );
   let handHTML = `<div class="player-hand-tiles" style="${handRowStyle()}">`;
 
@@ -852,11 +858,12 @@ function updateOpponentHand() {
     return;
   }
 
-  const landscape = window.innerWidth > window.innerHeight;
+  const landscapePhone =
+    window.innerWidth > window.innerHeight && window.innerHeight <= 600;
   const size = handTileSize(
     domRefs.opponentHand,
     hand.length,
-    landscape ? 18 : 26
+    landscapePhone ? (window.innerHeight <= 340 ? 12 : 14) : 26
   );
 
   // Si quien está arriba acaba de robar (la máquina, de una en una),

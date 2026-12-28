@@ -149,8 +149,8 @@ export function renderTile(tile, userOptions = {}) {
     const numberBadge = (value, cx, cy) => {
         if (tileStyle !== 'puntos-numero') return '';
         const r = Math.max(5, Math.min(width, height) * 0.17);
-        return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${options.color}" stroke="${options.dotColor}" stroke-width="1.2" />` +
-            `<text x="${cx}" y="${cy}" fill="${options.dotColor}" font-size="${r * 1.3}" font-weight="700" font-family="system-ui, sans-serif" text-anchor="middle" dominant-baseline="central">${value}</text>`;
+        return `<circle class="tile-number-badge-bg" cx="${cx}" cy="${cy}" r="${r}" fill="${options.color}" stroke="${options.dotColor}" stroke-width="1.2" />` +
+            `<text class="tile-number-badge-text" x="${cx}" y="${cy}" fill="${options.dotColor}" font-size="${r * 1.3}" font-weight="700" font-family="system-ui, sans-serif" text-anchor="middle" dominant-baseline="central">${value}</text>`;
     };
     const badgeR = Math.max(5, Math.min(width, height) * 0.17);
     const bigNumber = (value, half) => {
