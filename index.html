@@ -224,6 +224,8 @@
       // Estado del juego
       let gameInterval = null
       let audioManager = null
+      // Evita repetir sonido, confeti y modal en cada revisión del temporizador
+      let finishedResultShown = false
 
       // Inicializar cuando se carga la página
       document.addEventListener('DOMContentLoaded', () => {
@@ -685,15 +687,27 @@
         }
       }
 
-      // Iniciar nueva partida
+      // Iniciar nueva partida conservando puntos y victorias acumulados.
+      // Solo la primera partida de la página empieza con el marcador a cero.
       function handleNewGame() {
-        if (gameInterval) clearInterval(gameInterval)
+        startGame(false)
+      }
 
-        initGame({
-          tilesPerPlayer: 7,
-          startingPlayer: 'random',
-          enableHints: true
-        })
+      function startGame(resetScores) {
+        if (gameInterval) clearInterval(gameInterval)
+        finishedResultShown = false
+
+        if (resetScores && getGameState()) {
+          resetGame()
+        } else if (getGameState()) {
+          restartGame()
+        } else {
+          initGame({
+            tilesPerPlayer: 7,
+            startingPlayer: 'random',
+            enableHints: true
+          })
+        }
 
         showMessage('¡Nueva partida!', 'success')
         updateUI()
@@ -709,10 +723,10 @@
         gameInterval = setInterval(updateGameState, 1000)
       }
 
-      // Reiniciar completamente
+      // Reiniciar completamente, incluido el marcador acumulado
       function handleResetGame() {
         if (confirm('¿Reiniciar todo el juego?')) {
-          handleNewGame()
+          startGame(true)
         }
       }
 
@@ -749,6 +763,10 @@
               gameState.currentPlayer === 'player' ? 'Turno: Jugador' : 'Turno: IA'
           }
         } else if (gameState.phase === 'finished') {
+          // El temporizador revisa cada segundo: anunciar el resultado solo una vez
+          if (finishedResultShown) return
+          finishedResultShown = true
+
           // Juego terminado, reproducir sonido apropiado
           if (gameState.winner === 'player') {
             audioManager?.playSFX('win')
