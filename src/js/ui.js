@@ -347,7 +347,10 @@ function updateBoard() {
 
   // Tamaño de media ficha en píxeles según la vista elegida.
   const pad = 8;
-  const largeUnit = landscape ? 30 : 27;
+  // Tope de tamaño de media ficha: con pocas fichas la mesa se ve
+  // grande; con muchas, «Mesa completa» encoge por debajo del tope
+  // para que quepa la cadena entera sin cortes.
+  const largeUnit = 34;
   let unit;
   if (boardView === "large") {
     unit = largeUnit;
@@ -384,7 +387,13 @@ function updateBoard() {
     placementKey !== lastAnimatedPlacementKey;
   if (animatePlacement) lastAnimatedPlacementKey = placementKey;
 
+  // La posición absoluta va también en línea, no solo en el CSS:
+  // en el teléfono se vio la cadena separada y cortada porque el
+  // position:relative genérico de .tile-wrapper (tiles.css, cargado
+  // después) ganaba al absolute de .snake-tile. En línea no hay
+  // CSS viejo de la caché que pueda pisarlo.
   const pos = (p) =>
+    `position:absolute;margin:0;` +
     `left:${((p.x - drawBounds.minX) * unit).toFixed(1)}px;` +
     `top:${((p.y - drawBounds.minY) * unit).toFixed(1)}px;` +
     `width:${(p.w * unit).toFixed(1)}px;height:${(p.h * unit).toFixed(1)}px`;
@@ -424,6 +433,9 @@ function updateBoard() {
                     orientation: p.orientation,
                     borderWidth: Math.max(1, unit * 0.06),
                     borderRadius: Math.max(2, unit * 0.18),
+                    // La ficha llena su hueco exacto, en línea por
+                    // la misma razón que la posición absoluta.
+                    style: "width:100%;height:100%;max-width:none;display:block",
                   }
                 )}
             </div>`;
@@ -440,9 +452,9 @@ function updateBoard() {
   });
 
   const boardHTML = `
-    <div class="board-wrapper snake-wrap">
-      <div class="board-tiles-scroll snake-scroll" data-view="${boardView}">
-        <div class="snake-canvas" style="width:${canvasW}px;height:${canvasH}px;margin:${offsetY}px 0 0 ${offsetX}px">
+    <div class="board-wrapper snake-wrap" style="display:block;width:100%;height:100%">
+      <div class="board-tiles-scroll snake-scroll" data-view="${boardView}" style="display:block;width:100%;height:100%;overflow:auto;padding:0">
+        <div class="snake-canvas" style="position:relative;width:${canvasW}px;height:${canvasH}px;margin:${offsetY}px 0 0 ${offsetX}px">
           ${tilesHTML}
         </div>
       </div>
@@ -475,6 +487,32 @@ function updateBoard() {
   } else if (boardView !== "large") {
     lastBoardScrollKey = scrollKey;
   }
+}
+
+/**
+ * Tamaño de ficha de mano para que la mano entera quepa a la vista,
+ * sin cortarse por los lados ni necesitar desplazamiento: con el
+ * tamaño fijo de antes, 8 fichas en vertical desbordaban y, al ir
+ * centradas, la primera y la última quedaban cortadas. Si hay
+ * pocas, manda el tamaño máximo de siempre; si hay muchas, las
+ * fichas encogen lo justo. Va en línea en cada ficha, así tampoco
+ * depende de que el CSS de la caché sea el nuevo.
+ */
+function handTileSize(container, count, maxWidth) {
+  const gap = 6;
+  const available =
+    (container?.clientWidth || window.innerWidth || 360) - 16;
+  const fitWidth = Math.floor((available - gap * (count - 1)) / count);
+  const width = Math.max(18, Math.min(maxWidth, fitWidth));
+  return { width, height: width * 2, gap };
+}
+
+function handRowStyle() {
+  return (
+    "display:flex;align-items:center;justify-content:center;" +
+    "flex-wrap:nowrap;width:100%;max-width:100%;overflow:hidden;" +
+    "margin:0;padding:6px 8px;box-sizing:border-box"
+  );
 }
 
 /**
@@ -522,9 +560,16 @@ function updatePlayerHand() {
   const animateDraw = !!drawnTileId && drawKey !== lastAnimatedDrawKey;
   if (animateDraw) lastAnimatedDrawKey = drawKey;
 
-  let handHTML = '<div class="player-hand-tiles">';
+  // En horizontal la mano es una tira más baja: fichas algo menores.
+  const landscape = window.innerWidth > window.innerHeight;
+  const size = handTileSize(
+    domRefs.playerHand,
+    hand.length,
+    landscape ? 34 : 55
+  );
+  let handHTML = `<div class="player-hand-tiles" style="${handRowStyle()}">`;
 
-  hand.forEach((tile) => {
+  hand.forEach((tile, index) => {
     const isPlayable = playableIds.has(tile.id);
     const isSelected =
       pendingEndSelection?.tileId === tile.id &&
@@ -536,11 +581,14 @@ function updatePlayerHand() {
                  data-id="${tile.id}"
                  data-owner="${bottom}"
                  data-playable="${isPlayable}"
+                 style="flex:0 0 auto;width:${size.width}px;height:${size.height}px;margin-right:${index === hand.length - 1 ? 0 : size.gap}px"
                  onclick="window.handleTileClick('${tile.id}')">
                 ${renderTile(tile, {
-                  ...uiConfig.tileSizes.player,
+                  width: size.width,
+                  height: size.height,
                   color: uiConfig.colors.playerTile,
                   orientation: "vertical",
+                  style: "width:100%;height:100%;max-width:none;display:block",
                 })}
                 ${isPlayable ? '<div class="playable-indicator"></div>' : ""}
             </div>
@@ -570,12 +618,19 @@ function updateOpponentHand() {
     return;
   }
 
-  let handHTML = '<div class="opponent-hand-tiles">';
+  const landscape = window.innerWidth > window.innerHeight;
+  const size = handTileSize(
+    domRefs.opponentHand,
+    hand.length,
+    landscape ? 20 : 32
+  );
+  let handHTML = `<div class="opponent-hand-tiles" style="${handRowStyle()}">`;
 
   // Mostrar fichas boca abajo
-  hand.forEach((tile) => {
+  hand.forEach((tile, index) => {
     handHTML += `
-            <div class="tile-wrapper opponent-tile">
+            <div class="tile-wrapper opponent-tile"
+                 style="flex:0 0 auto;width:${size.width}px;height:${size.height}px;margin-right:${index === hand.length - 1 ? 0 : size.gap}px">
                 ${renderTile(
                   {
                     a: 0,
@@ -585,10 +640,12 @@ function updateOpponentHand() {
                     orientation: "vertical",
                   },
                   {
-                    ...uiConfig.tileSizes.opponent,
+                    width: size.width,
+                    height: size.height,
                     color: uiConfig.colors.opponentTile,
                     dotColor: uiConfig.colors.opponentTile,
                     orientation: "vertical",
+                    style: "width:100%;height:100%;max-width:none;display:block",
                   }
                 )}
                 <div class="tile-back"></div>

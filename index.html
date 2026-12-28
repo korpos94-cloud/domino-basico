@@ -504,8 +504,21 @@
         gameInterval = setInterval(updateGameState, 1000)
 
         if ('serviceWorker' in navigator) {
+          // Si ya había una versión anterior controlando la página y
+          // entra una nueva (memoria subida de versión), recargar una
+          // sola vez para jugar ya con la nueva entera, sin mezclar
+          // archivos viejos y nuevos en la misma pantalla. En la
+          // primera visita no hay controlador previo y no se recarga.
+          const hadController = !!navigator.serviceWorker.controller
+          let reloadingForUpdate = false
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (!hadController || reloadingForUpdate) return
+            reloadingForUpdate = true
+            window.location.reload()
+          })
           navigator.serviceWorker
             .register('./service-worker.js')
+            .then((registration) => registration.update())
             .catch((error) => console.warn('⚠️ Service Worker:', error))
         }
       })

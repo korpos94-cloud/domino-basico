@@ -3,10 +3,11 @@
    Cache First, Network Fallback Strategy
    ======================================== */
 
-// v17: temas (tanda 1) + guardado (tanda 2) + pulido (tanda 3) +
-// auditoría final (tanda 4), para que el teléfono coja todo junto
-// y no mezcle versiones.
-const CACHE_NAME = 'domino-cache-v17';
+// v18: arreglo de la mesa en serpiente y de la mano (la cadena se
+// veía separada y cortada en el teléfono). Antes v17: temas,
+// guardado, pulido y auditoría. Cada versión se precarga entera
+// para que el teléfono no mezcle archivos de dos versiones.
+const CACHE_NAME = 'domino-cache-v18';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -36,9 +37,23 @@ self.addEventListener('install', (event) => {
   
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => {
+      .then(async (cache) => {
         console.log('[Service Worker] Cacheando archivos del juego');
-        return cache.addAll(ASSETS_TO_CACHE);
+        // cache:'reload' salta la caché HTTP del navegador: sin
+        // esto, la precarga de la versión nueva podía guardar un
+        // CSS o un JS viejo que el navegador aún tuviera en su
+        // caché HTTP, mezclando versiones dentro de la misma
+        // memoria. Si un archivo falla, la instalación entera
+        // falla y se reintenta en la próxima visita.
+        await Promise.all(
+          ASSETS_TO_CACHE.map(async (url) => {
+            const response = await fetch(url, { cache: 'reload' });
+            if (!response || !response.ok) {
+              throw new Error(`No se pudo precargar ${url}`);
+            }
+            await cache.put(url, response);
+          })
+        );
       })
       .then(() => {
         console.log('[Service Worker] Instalación completa');

@@ -640,10 +640,40 @@
 }
 
 /* Mesa en serpiente: el tamaño lo manda la posición calculada,
-   no las alturas fijas de las filas antiguas. */
+   no las alturas fijas de las filas antiguas. La posición absoluta
+   se repite aquí, en el último CSS de fichas, con más especificidad
+   que el .tile-wrapper { position: relative } de arriba: si no, ese
+   relative ganaba por orden de carga y la cadena salía separada y
+   cortada en el teléfono (2026-12-28). */
+.snake-canvas .snake-tile {
+  position: absolute;
+  margin: 0;
+}
+
 .snake-canvas .domino-tile,
 .snake-canvas .double-tile .domino-tile {
   width: 100%;
   height: 100%;
   max-width: none;
+  display: block;
+}
+
+/* Manos que caben enteras: el tamaño de cada ficha lo calcula
+   ui.js según cuántas haya y el ancho disponible, y va en línea
+   en cada ficha. Aquí solo se asegura que la fila no se centre
+   desbordando por la izquierda (con margin-inline:auto y más
+   ancho que la caja, la primera ficha quedaba cortada y no se
+   podía llegar a ella ni desplazando). */
+.player-hand-tiles,
+.opponent-hand-tiles {
+  margin-inline: 0;
+  width: 100%;
+  max-width: 100%;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.player-hand-area .hand-content,
+.ai-hand-area .hand-content {
+  overflow-x: hidden !important;
 }

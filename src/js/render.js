@@ -134,9 +134,12 @@ export function renderTile(tile, userOptions = {}) {
         ? `<rect x="0" y="0" width="${width}" height="${height}" rx="${options.borderRadius}" ry="${options.borderRadius}" fill="${options.highlightColor}" fill-opacity="0.2" />`
         : '';
     
-    // Construir SVG
+    // Construir SVG. options.style permite fijar el tamaño en línea
+    // (mesa en serpiente y manos): así la ficha ocupa exactamente
+    // su hueco aunque un CSS viejo de la caché diga otra cosa.
+    const styleAttr = options.style ? ` style="${options.style}"` : '';
     const svg = `
-<svg class="domino-tile" data-id="${tile.id}" data-value="${firstValue}-${secondValue}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
+<svg class="domino-tile" data-id="${tile.id}" data-value="${firstValue}-${secondValue}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"${styleAttr} xmlns="http://www.w3.org/2000/svg">
     ${highlightEffect}
     <!-- Fondo de la ficha -->
     <rect x="0" y="0" width="${width}" height="${height}" rx="${options.borderRadius}" ry="${options.borderRadius}" 

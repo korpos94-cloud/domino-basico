@@ -2291,7 +2291,13 @@
   flex: 0 0 auto;
 }
 
-.snake-tile {
+/* Ojo con la especificidad: tiles.css se carga después y su
+   .tile-wrapper { position: relative } tiene la misma fuerza que
+   un .snake-tile a secas, así que ganaba él y las fichas quedaban
+   en el flujo normal, desplazadas desde ahí por left/top: cadena
+   separada y cortada (fallo visto en el teléfono el 2026-12-28).
+   Con el ancestro .snake-canvas esta regla gana siempre. */
+.snake-canvas .snake-tile {
   position: absolute;
   margin: 0;
   transition: none;
