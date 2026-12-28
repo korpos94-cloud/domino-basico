@@ -481,3 +481,95 @@
   outline-offset: 4px;
   border-radius: 12px;
 }
+
+/* ===========================================
+   OVERRIDES MÓVIL (2026-12-28)
+   Tamaños por altura disponible (dvh) con ancho automático:
+   el SVG conserva su proporción (vertical 1:2, horizontal 2:1)
+   y nunca se sale de su caja. Sin superposición negativa:
+   si hay muchas fichas, la mano hace scroll horizontal interno.
+   =========================================== */
+
+.domino-tile {
+  max-width: 100%;
+}
+
+/* Mano inferior: fichas grandes pero que caben en la caja */
+.player-hand-area .domino-tile {
+  height: clamp(72px, 13dvh, 110px);
+  width: auto;
+}
+
+/* Mano superior (boca abajo): más pequeña */
+.ai-hand-area .domino-tile {
+  height: clamp(44px, 7.5dvh, 64px);
+  width: auto;
+}
+
+/* Mesa: fichas horizontales pequeñas; dobles cruzados con la
+   misma longitud que una ficha horizontal */
+.board-track .domino-tile {
+  height: clamp(30px, 5.5dvh, 46px);
+  width: auto;
+}
+
+.board-track .double-tile .domino-tile {
+  height: clamp(60px, 11dvh, 92px);
+  width: auto;
+}
+
+.board-track .tile-wrapper {
+  align-self: center;
+}
+
+/* Pozo, si se muestra */
+.stock-tile .domino-tile {
+  height: clamp(40px, 7dvh, 60px);
+  width: auto;
+}
+
+/* Manos: scroll horizontal interno, sin salirse ni solaparse.
+   margin-inline:auto centra cuando caben y permite scroll
+   cuando no caben. */
+.player-hand-area .hand-content,
+.ai-hand-area .hand-content {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  padding: 0;
+}
+
+.player-hand-tiles,
+.opponent-hand-tiles {
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: none;
+  height: auto;
+  margin-inline: auto;
+  padding: 6px 8px;
+  justify-content: flex-start;
+  box-sizing: border-box;
+}
+
+.player-hand-area .tile-wrapper,
+.ai-hand-area .tile-wrapper {
+  margin-right: 6px;
+}
+
+.player-hand-area .tile-wrapper:last-child,
+.ai-hand-area .tile-wrapper:last-child {
+  margin-right: 0;
+}
+
+/* Mesa: scroll interno en ambas direcciones */
+.board-track {
+  overflow: auto !important;
+  max-height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Sin numeritos de ficha: ya no se generan, y si quedara alguno
+   de otro render, que no ocupe sitio */
+.tile-info {
+  display: none;
+}

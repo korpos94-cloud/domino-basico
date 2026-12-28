@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
-    <title>Dominó - Juego Profesional</title>
+    <title>Dominó</title>
 
     <!-- PWA Manifest -->
     <link rel="manifest" href="./manifest.json" />
@@ -14,9 +14,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Dominó" />
-    <meta name="description" content="Juego de dominó profesional contra IA con 3 niveles de dificultad" />
+    <meta name="description" content="Juego de dominó doble 6 contra la máquina o contra otra persona en el mismo teléfono" />
 
-    <!-- Estilos CSS en orden correcto -->
+    <!-- Estilos CSS -->
     <link rel="stylesheet" href="src/css/layout.css" />
     <link rel="stylesheet" href="src/css/tiles.css" />
     <link rel="stylesheet" href="src/css/tiles-states.css" />
@@ -28,7 +28,6 @@
     />
 
     <style>
-      /* Reset básico */
       * {
         margin: 0;
         padding: 0;
@@ -42,7 +41,6 @@
         font-family: 'Inter', sans-serif;
       }
 
-      /* Variables de color */
       :root {
         --primary-color: #3b82f6;
         --secondary-color: #8b5cf6;
@@ -56,128 +54,226 @@
         --text-secondary: #94a3b8;
       }
 
-      /* Fondo general */
       body {
         background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
         color: var(--text-primary);
       }
+
+      .hidden {
+        display: none !important;
+      }
     </style>
   </head>
   <body>
-    <!-- Contenedor principal del juego -->
-    <div class="game-container" id="gameContainer">
-      <!-- Zona 1: Mano de la IA -->
+    <!-- ================= PANTALLA DE INICIO ================= -->
+    <section class="menu-screen" id="menuScreen">
+      <div class="menu-card">
+        <h1 class="menu-title">🎲 Dominó</h1>
+        <p class="menu-welcome">
+          ¡Bienvenido! Dominó doble 6 de toda la vida: contra la máquina o
+          contra otra persona en este mismo teléfono.
+        </p>
+
+        <div class="menu-buttons">
+          <button class="menu-btn menu-btn-primary hidden" id="btnContinue">
+            ▶️ Continuar partida
+          </button>
+
+          <button class="menu-btn menu-btn-primary" id="btnPlayAi">
+            🤖 Jugador contra máquina
+          </button>
+
+          <div class="setting-row">
+            <label for="menuDifficulty">Dificultad de la máquina</label>
+            <select id="menuDifficulty">
+              <option value="easy">Fácil</option>
+              <option value="medium" selected>Medio</option>
+              <option value="hard">Difícil</option>
+            </select>
+          </div>
+
+          <button class="menu-btn" id="btnPlayLocal">
+            👥 1 contra 1 local
+          </button>
+
+          <button class="menu-btn menu-btn-disabled" id="btnPlayOnline" disabled>
+            🌐 1 contra 1 online
+            <span class="menu-badge">Próximamente</span>
+          </button>
+
+          <button class="menu-btn" id="btnSettings">⚙️ Ajustes</button>
+          <button class="menu-btn" id="btnHowTo">❓ Cómo se juega</button>
+        </div>
+
+        <!-- Ajustes -->
+        <div class="settings-panel hidden" id="settingsPanel">
+          <h2>Ajustes</h2>
+          <p class="settings-note" id="settingsLockNote"></p>
+
+          <div class="setting-row">
+            <label for="setTargetScore">Meta de puntos</label>
+            <select id="setTargetScore" data-rule="targetScore">
+              <option value="50">50 (partida corta)</option>
+              <option value="100" selected>100 (normal)</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <label for="setDrawRule">Al no poder jugar</label>
+            <select id="setDrawRule" data-rule="drawRule">
+              <option value="untilPlayable" selected>Robar hasta poder jugar</option>
+              <option value="oneAndPass">Robar una ficha y pasar</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <label for="setNextStarter">Quién sale en cada mano</label>
+            <select id="setNextStarter" data-rule="nextStarter">
+              <option value="alternate" selected>Se alterna la salida</option>
+              <option value="winner">Sale quien ganó la mano anterior</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <label for="setBlockedScoring">Puntos si hay cierre</label>
+            <select id="setBlockedScoring" data-rule="blockedScoring">
+              <option value="opponentPoints" selected>Los puntos del rival</option>
+              <option value="difference">Solo la diferencia</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <label for="setDifficulty">Dificultad de la máquina</label>
+            <select id="setDifficulty">
+              <option value="easy">Fácil</option>
+              <option value="medium" selected>Medio</option>
+              <option value="hard">Difícil</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <label for="setSound">Sonido</label>
+            <input type="checkbox" id="setSound" checked />
+          </div>
+
+          <button class="menu-btn hidden" id="btnAbandon">
+            Abandonar la partida en curso
+          </button>
+        </div>
+
+        <!-- Cómo se juega -->
+        <div class="howto-panel hidden" id="howtoPanel">
+          <h2>Cómo se juega</h2>
+          <div id="howtoText"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PANTALLA DE JUEGO ================= -->
+    <div class="game-container hidden" id="gameContainer">
+      <div class="top-bar">
+        <button class="icon-btn" id="btnMenu" title="Volver al menú">🏠 Menú</button>
+        <span class="top-bar-title">🎲 Dominó</span>
+        <button class="icon-btn" id="btnSound" title="Sonido sí o no">🔊</button>
+        <button class="icon-btn" id="btnResetMatch" title="Reiniciar la partida completa a cero">
+          🔄 Reiniciar
+        </button>
+      </div>
+
+      <!-- Mano de arriba (rival, boca abajo) -->
       <section class="ai-hand-area" id="aiHandArea">
         <div class="hand-header">
-          <h3 class="hand-title">🤖 Oponente (IA)</h3>
+          <h3 class="hand-title" id="opponentTitle">🤖 Oponente (IA)</h3>
           <div class="hand-count" id="opponentCount">7 fichas</div>
         </div>
-        <div class="hand-content" id="opponentHand">
-          <!-- Las fichas de la IA se renderizarán aquí -->
-        </div>
+        <div class="hand-content" id="opponentHand"></div>
       </section>
 
-      <!-- Zona 2: Mesa de juego -->
+      <!-- Mesa de juego -->
       <section class="board-area" id="boardArea">
         <div class="board-header">
-          <h2 class="board-title">🎲 Mesa de Dominó</h2>
+          <h2 class="board-title">Mesa</h2>
           <div class="board-stats">
             <span class="stat-item" id="boardCount">0 fichas</span>
-            <span class="stat-item" id="turnIndicator">Turno: Jugador</span>
+            <span class="stat-item" id="turnIndicator">Turno: Tú</span>
+            <span class="stat-item" id="targetScoreInfo">Meta: 100</span>
           </div>
         </div>
         <div class="board-content">
-          <div id="gameBoard">
-            <!-- Las fichas de la mesa se renderizarán aquí -->
-            <div class="empty-board-message" id="emptyBoard">
-              <div class="empty-icon">🎴</div>
-              <p>Coloca la primera ficha para comenzar</p>
-            </div>
-          </div>
+          <div id="gameBoard"></div>
         </div>
+        <p class="game-message" id="gameMessage"></p>
       </section>
 
-      <!-- Zona 3: Mano del jugador -->
+      <!-- Mano de abajo (quien juega) -->
       <section class="player-hand-area" id="playerHandArea">
         <div class="hand-header">
-          <h3 class="hand-title">👤 Tu Mano</h3>
+          <h3 class="hand-title" id="playerTitle">👤 Tu mano</h3>
           <div class="hand-count" id="playerCount">7 fichas</div>
         </div>
-        <div class="hand-content" id="playerHand">
-          <!-- Las fichas del jugador se renderizarán aquí -->
-        </div>
+        <div class="hand-content" id="playerHand"></div>
       </section>
 
-      <!-- Zona 4: Panel de control -->
+      <!-- Panel de control -->
       <footer class="control-panel" id="controlPanel">
-        <!-- Configuración de dificultad -->
-        <div class="difficulty-config">
-          <label for="difficultySelect" class="difficulty-label">Dificultad IA:</label>
-          <select id="difficultySelect" class="difficulty-select" onchange="handleDifficultyChange(this.value)">
-            <option value="easy">Fácil</option>
-            <option value="medium" selected>Medio</option>
-            <option value="hard">Difícil</option>
-          </select>
-        </div>
-
-        <!-- Botones de acción -->
         <div class="control-buttons">
-          <button class="control-btn btn-draw" id="btn-draw" onclick="handleDrawTile()">
+          <button class="control-btn btn-draw" id="btn-draw">
             <span class="btn-icon">🎴</span>
             <span class="btn-text">Robar</span>
           </button>
 
-          <button class="control-btn btn-pass" id="btn-pass" onclick="handlePassTurn()">
+          <button class="control-btn btn-pass" id="btn-pass">
             <span class="btn-icon">⏭️</span>
             <span class="btn-text">Pasar</span>
           </button>
 
-          <button class="control-btn btn-hint" id="btn-hint" onclick="handleHint()">
+          <button class="control-btn btn-hint" id="btn-hint">
             <span class="btn-icon">💡</span>
             <span class="btn-text">Pista</span>
           </button>
-
-          <button class="control-btn btn-restart" id="btn-restart" onclick="handleNewGame()">
-            <span class="btn-icon">🔄</span>
-            <span class="btn-text">Reiniciar</span>
-          </button>
         </div>
 
-        <!-- Estadísticas del juego -->
         <div class="game-stats" id="gameStats">
-          <div class="stat-row">
-            <div class="stat-item">
-              <span class="stat-label">Ronda</span>
-              <span class="stat-value" id="roundNumber">1</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-label">Pozo</span>
-              <span class="stat-value" id="stockCount">14</span>
-            </div>
+          <div class="stat-item">
+            <span class="stat-label">Mano</span>
+            <span class="stat-value" id="roundNumber">1</span>
           </div>
-          <div class="stat-row">
-            <div class="stat-item player-score">
-              <span class="stat-label">Tus puntos</span>
-              <span class="stat-value" id="playerScore">0</span>
-            </div>
-            <div class="stat-item opponent-score">
-              <span class="stat-label">IA puntos</span>
-              <span class="stat-value" id="opponentScore">0</span>
-            </div>
+          <div class="stat-item">
+            <span class="stat-label">Pozo</span>
+            <span class="stat-value" id="stockCount">14</span>
+          </div>
+          <div class="stat-item player-score">
+            <span class="stat-label" id="playerScoreLabel">Tus puntos</span>
+            <span class="stat-value" id="playerScore">0</span>
+          </div>
+          <div class="stat-item opponent-score">
+            <span class="stat-label" id="opponentScoreLabel">IA puntos</span>
+            <span class="stat-value" id="opponentScore">0</span>
           </div>
         </div>
       </footer>
     </div>
 
-    <!-- Canvas de confetti para celebraciones -->
+    <!-- Pantalla de pasar el teléfono (1 contra 1 local) -->
+    <div class="pass-screen hidden" id="passScreen">
+      <div class="menu-card">
+        <h2 class="menu-title" id="passTitle">Pasa el teléfono</h2>
+        <p class="menu-welcome" id="passText"></p>
+        <button class="menu-btn menu-btn-primary" id="btnPassReady">
+          Estoy listo, ver mis fichas
+        </button>
+      </div>
+    </div>
+
+    <!-- Canvas de confetti -->
     <canvas id="confettiCanvas"></canvas>
 
-    <!-- Modal overlay -->
+    <!-- Modal -->
     <div class="modal-overlay" id="modalOverlay">
       <div class="modal-container" id="modalContainer">
         <div class="modal-header">
           <h2 class="modal-title" id="modalTitle">Título</h2>
-          <button class="modal-close" id="modalClose" onclick="hideGameModal()">
+          <button class="modal-close" id="modalClose">
             <span aria-hidden="true">✕</span>
           </button>
         </div>
@@ -185,667 +281,610 @@
           <p>Contenido del modal</p>
         </div>
         <div class="modal-footer" id="modalFooter">
-          <button class="modal-btn btn-primary" id="modalPrimaryBtn" onclick="hideGameModal()">
-            Aceptar
-          </button>
+          <button class="modal-btn btn-primary" id="modalPrimaryBtn">Aceptar</button>
         </div>
       </div>
     </div>
 
-    <!-- Scripts del juego -->
     <script type="module">
-      // Importar módulos existentes
       import {
         initGame,
-        playerPlay,
-        playerDrawTile,
-        playerPassTurn,
+        playTile,
+        drawTile,
+        passTurn,
         aiPlay,
         getGameState,
+        getPlayableFor,
         restartGame,
         resetGame,
-        getCurrentPlayerPlayableTiles,
+        clearGame,
         changeAIDifficulty
       } from './src/js/game.js'
-      import { initUI, updateUI, showMessage, highlightPlayableTiles, showModal, hideModal, showVictoryModal, showBlockedModal } from './src/js/ui.js'
-      import { initAudio, getAudioManager } from './src/js/audio.js'
-      import { initConfetti, launchConfetti, confettiBurst } from './src/js/confetti.js'
+      import {
+        initUI,
+        updateUI,
+        highlightPlayableTiles,
+        hideModal,
+        showVictoryModal,
+        showBlockedModal
+      } from './src/js/ui.js'
+      import { initAudio } from './src/js/audio.js'
+      import { initConfetti, launchConfetti } from './src/js/confetti.js'
 
-      // Variables globales para acceso desde HTML
-      window.handleTileClick = handleTileClick
-      window.handleDrawTile = handleDrawTile
-      window.handlePassTurn = handlePassTurn
-      window.handleHint = handleHint
-      window.handleNewGame = handleNewGame
-      window.handleResetGame = handleResetGame
-      window.handleDifficultyChange = handleDifficultyChange
-      window.hideGameModal = hideModal
+      // ---------- Ajustes guardados ----------
+      const DEFAULT_SETTINGS = {
+        targetScore: 100,
+        drawRule: 'untilPlayable',
+        nextStarter: 'alternate',
+        blockedScoring: 'opponentPoints',
+        difficulty: 'medium',
+        sound: true
+      }
 
-      // Estado del juego
-      let gameInterval = null
+      function loadSettings() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('domino_settings_v1') || '{}')
+          return { ...DEFAULT_SETTINGS, ...saved }
+        } catch {
+          return { ...DEFAULT_SETTINGS }
+        }
+      }
+
+      let settings = loadSettings()
+
+      function saveSettings() {
+        try {
+          localStorage.setItem('domino_settings_v1', JSON.stringify(settings))
+        } catch {}
+      }
+
+      // ---------- Estado de pantalla ----------
+      let screen = 'menu' // 'menu' | 'game'
       let audioManager = null
+      let gameInterval = null
+      let aiTimer = null
       // Evita repetir sonido, confeti y modal en cada revisión del temporizador
       let finishedResultShown = false
 
-      // Inicializar cuando se carga la página
+      const $ = (id) => document.getElementById(id)
+
+      function rulesFromSettings() {
+        return {
+          targetScore: settings.targetScore,
+          drawRule: settings.drawRule,
+          nextStarter: settings.nextStarter,
+          blockedScoring: settings.blockedScoring
+        }
+      }
+
+      // Las reglas quedan bloqueadas mientras hay una partida en curso
+      function rulesLocked() {
+        const state = getGameState()
+        return !!state && !state.matchWinner
+      }
+
+      function names(state) {
+        if (state?.mode === 'local') {
+          return { player: 'Jugador 1', opponent: 'Jugador 2' }
+        }
+        return { player: 'Tú', opponent: 'IA' }
+      }
+
+      function setMessage(text) {
+        const el = $('gameMessage')
+        if (el) el.textContent = text || ''
+      }
+
+      // ---------- Arranque ----------
       document.addEventListener('DOMContentLoaded', () => {
-        console.log('🎮 Iniciando Dominó...')
-
-        // Inicializar audio
         audioManager = initAudio()
-
-        // Inicializar confetti
+        applySound()
         initConfetti()
+        changeAIDifficulty(settings.difficulty)
 
-        // Inicializar UI con referencias DOM actualizadas
         initUI({
-          board: document.getElementById('gameBoard'),
-          playerHand: document.getElementById('playerHand'),
-          opponentHand: document.getElementById('opponentHand'),
+          board: $('gameBoard'),
+          playerHand: $('playerHand'),
+          opponentHand: $('opponentHand'),
           stock: null,
           message: null,
-          stats: document.getElementById('gameStats'),
-          currentPlayer: document.getElementById('turnIndicator'),
-          playerScore: document.getElementById('playerScore'),
-          opponentScore: document.getElementById('opponentScore')
+          stats: $('gameStats'),
+          currentPlayer: $('turnIndicator'),
+          playerScore: $('playerScore'),
+          opponentScore: $('opponentScore')
         })
 
-        // Iniciar nueva partida
-        handleNewGame()
+        bindMenu()
+        bindGameButtons()
+        applySettingsToUI()
+        refreshMenu()
+        showMenu()
 
-        // Iniciar intervalo para actualizaciones
         gameInterval = setInterval(updateGameState, 1000)
 
-        // Configurar escalado automático en redimensionamiento
-        window.addEventListener('resize', autoScale)
-        autoScale()
-
-        // Registrar Service Worker para PWA
         if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.register('./service-worker.js')
-            .then((registration) => {
-              console.log('✅ Service Worker registrado:', registration.scope)
-            })
-            .catch((error) => {
-              console.warn('⚠️ Error registrando Service Worker:', error)
-            })
+          navigator.serviceWorker
+            .register('./service-worker.js')
+            .catch((error) => console.warn('⚠️ Service Worker:', error))
         }
-
-        console.log('✅ Juego inicializado')
       })
 
-      // Event listener para nueva partida desde modal
-      document.addEventListener('newGameRequested', () => {
-        console.log('🎮 Nueva partida solicitada desde modal')
-        handleNewGame()
-      })
-
-      // Función de escalado automático
-      function autoScale() {
-        const w = window.innerWidth
-        const gameState = getGameState()
-
-        if (gameState && gameState.options) {
-          if (w < 500) {
-            gameState.options.width = 50
-            gameState.options.height = 100
-          } else if (w < 900) {
-            gameState.options.width = 70
-            gameState.options.height = 140
-          } else {
-            gameState.options.width = 90
-            gameState.options.height = 180
+      // ---------- Menú ----------
+      function bindMenu() {
+        $('btnPlayAi').addEventListener('click', () => startMatch('ai'))
+        $('btnPlayLocal').addEventListener('click', () => startMatch('local'))
+        $('btnContinue').addEventListener('click', continueMatch)
+        $('btnSettings').addEventListener('click', () => {
+          $('settingsPanel').classList.toggle('hidden')
+          $('howtoPanel').classList.add('hidden')
+          refreshMenu()
+        })
+        $('btnHowTo').addEventListener('click', () => {
+          renderHowTo()
+          $('howtoPanel').classList.toggle('hidden')
+          $('settingsPanel').classList.add('hidden')
+        })
+        $('btnAbandon').addEventListener('click', () => {
+          if (confirm('¿Abandonar la partida en curso? Se perderá el marcador.')) {
+            clearGame()
+            refreshMenu()
           }
+        })
 
-          if (gameState.phase === 'playing') {
-            updateUI()
+        // Dificultad desde el menú y desde Ajustes (sincronizadas)
+        const onDifficulty = (value) => {
+          if (rulesLocked()) {
+            applySettingsToUI()
+            return
           }
+          settings.difficulty = value
+          saveSettings()
+          changeAIDifficulty(value)
+          applySettingsToUI()
         }
-      }
+        $('menuDifficulty').addEventListener('change', (e) => onDifficulty(e.target.value))
+        $('setDifficulty').addEventListener('change', (e) => onDifficulty(e.target.value))
 
-      // Manejar clic en ficha del jugador
-      // CORREGIDO: Gestión de selección de lado
-      function handleTileClick(tileId) {
-        const gameState = getGameState()
-        if (!gameState || gameState.phase !== 'playing' || gameState.currentPlayer !== 'player') {
-          showHintTooltip('No es tu turno', 'warning', 2000)
-          audioManager?.playSFX('invalid')
-          return
-        }
-
-        const playableTiles = getCurrentPlayerPlayableTiles()
-        const playableInfo = playableTiles.find(p => p.tile.id === tileId)
-
-        if (!playableInfo) {
-          showHintTooltip('Esta ficha no se puede jugar ahora', 'error', 2500)
-          audioManager?.playSFX('invalid')
-          return
-        }
-
-        // Sonido de click
-        audioManager?.playSFX('click')
-
-        // Si es la primera ficha de la mesa, colocar automáticamente sin preguntar
-        if (gameState.board.tiles.length === 0) {
-          const side = playableInfo.sides[0] // Usar el primer lado disponible
-          const success = playerPlay(tileId, side)
-
-          if (success) {
-            audioManager?.playSFX('place')
-            updateUI()
-
-            setTimeout(() => {
-              if (getGameState()?.currentPlayer === 'opponent') {
-                aiPlay()
-                audioManager?.playSFX('place')
-                updateUI()
-              }
-            }, 1000)
-          }
-          return
-        }
-
-        // Si la ficha puede jugarse en ambos lados, pedir confirmación
-        if (playableInfo.sides.length > 1) {
-          showSideSelectionDialog(tileId)
-          return
-        }
-
-        // Si solo hay un lado disponible, jugar automáticamente
-        const side = playableInfo.sides[0]
-        const success = playerPlay(tileId, side)
-
-        if (success) {
-          audioManager?.playSFX('place')
-          updateUI()
-
-          setTimeout(() => {
-            if (getGameState()?.currentPlayer === 'opponent') {
-              aiPlay()
-              audioManager?.playSFX('place')
-              updateUI()
+        // Reglas
+        document.querySelectorAll('[data-rule]').forEach((select) => {
+          select.addEventListener('change', () => {
+            if (rulesLocked()) {
+              applySettingsToUI()
+              return
             }
-          }, 1000)
-        }
-      }
+            const rule = select.dataset.rule
+            settings[rule] = rule === 'targetScore' ? Number(select.value) : select.value
+            saveSettings()
+            renderHowTo()
+          })
+        })
 
-      // Mostrar diálogo de selección de lado
-      function showSideSelectionDialog(tileId) {
-        const overlay = document.createElement('div')
-        overlay.id = 'side-selection-overlay'
-        overlay.style.cssText = `
-          position: fixed;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background: rgba(0, 0, 0, 0.7);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          z-index: 9999;
-        `
-
-        const dialog = document.createElement('div')
-        dialog.style.cssText = `
-          background: #1e293b;
-          padding: 30px;
-          border-radius: 16px;
-          text-align: center;
-          box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-          max-width: 400px;
-        `
-
-        dialog.innerHTML = `
-          <h3 style="color: #f8fafc; margin-bottom: 20px; font-size: 1.2rem;">
-            ¿En qué lado quieres jugar la ficha?
-          </h3>
-          <div style="display: flex; gap: 15px; justify-content: center;">
-            <button id="btn-left" style="
-              padding: 15px 30px;
-              background: linear-gradient(135deg, #10b981, #059669);
-              color: white;
-              border: none;
-              border-radius: 10px;
-              font-size: 1rem;
-              font-weight: 600;
-              cursor: pointer;
-              transition: transform 0.2s;
-            ">
-              ⬅️ Izquierda
-            </button>
-            <button id="btn-right" style="
-              padding: 15px 30px;
-              background: linear-gradient(135deg, #ef4444, #dc2626);
-              color: white;
-              border: none;
-              border-radius: 10px;
-              font-size: 1rem;
-              font-weight: 600;
-              cursor: pointer;
-              transition: transform 0.2s;
-            ">
-              Derecha ➡️
-            </button>
-          </div>
-          <button id="btn-cancel" style="
-            margin-top: 15px;
-            padding: 10px 20px;
-            background: transparent;
-            color: #94a3b8;
-            border: 1px solid #475569;
-            border-radius: 8px;
-            cursor: pointer;
-          ">
-            Cancelar
-          </button>
-        `
-
-        overlay.appendChild(dialog)
-        document.body.appendChild(overlay)
-
-        // Event listeners
-        document.getElementById('btn-left').onclick = () => {
-          document.body.removeChild(overlay)
-          const success = playerPlay(tileId, 'left')
-          if (success) {
-            showMessage('Jugaste la ficha en izquierda', 'success')
-            updateUI()
-            setTimeout(() => {
-              if (getGameState()?.currentPlayer === 'opponent') {
-                aiPlay()
-                updateUI()
-              }
-            }, 1000)
-          }
-        }
-
-        document.getElementById('btn-right').onclick = () => {
-          document.body.removeChild(overlay)
-          const success = playerPlay(tileId, 'right')
-          if (success) {
-            showMessage('Jugaste la ficha en derecha', 'success')
-            updateUI()
-            setTimeout(() => {
-              if (getGameState()?.currentPlayer === 'opponent') {
-                aiPlay()
-                updateUI()
-              }
-            }, 1000)
-          }
-        }
-
-        document.getElementById('btn-cancel').onclick = () => {
-          document.body.removeChild(overlay)
-        }
-
-        // Hover effects
-        const buttons = dialog.querySelectorAll('button:not(#btn-cancel)')
-        buttons.forEach(btn => {
-          btn.onmouseenter = () => btn.style.transform = 'scale(1.05)'
-          btn.onmouseleave = () => btn.style.transform = 'scale(1)'
+        // Sonido: se puede cambiar siempre
+        $('setSound').addEventListener('change', (e) => {
+          settings.sound = e.target.checked
+          saveSettings()
+          applySound()
         })
       }
 
-      // Manejar robo de ficha
-      // CORREGIDO: Respeta nuevo flujo de turnos
-      function handleDrawTile() {
-        const gameState = getGameState()
-        if (!gameState || gameState.currentPlayer !== 'player') {
-          showHintTooltip('No puedes robar ahora', 'warning', 2000, document.getElementById('btn-draw'))
-          audioManager?.playSFX('invalid')
-          return
-        }
-
-        if (gameState.stock.length === 0) {
-          showHintTooltip('El pozo está vacío', 'warning', 2000, document.getElementById('btn-draw'))
-          audioManager?.playSFX('invalid')
-          return
-        }
-
-        const drawnTile = playerDrawTile()
-        if (drawnTile) {
-          audioManager?.playSFX('draw')
-          const playableTiles = getCurrentPlayerPlayableTiles()
-
-          if (playableTiles.length > 0) {
-            showHintTooltip('Robaste una ficha. Puedes jugar.', 'success', 2500)
-          } else {
-            showHintTooltip('Robaste una ficha. No puedes jugar, turno pasado.', 'info', 2500)
-            audioManager?.playSFX('pass')
-          }
-
-          updateUI()
-
-          // Solo ejecutar turno de IA si cambió el turno
-          setTimeout(() => {
-            if (getGameState()?.currentPlayer === 'opponent') {
-              aiPlay()
-              audioManager?.playSFX('place')
-              updateUI()
-            }
-          }, 1000)
-        }
+      function applySettingsToUI() {
+        $('setTargetScore').value = String(settings.targetScore)
+        $('setDrawRule').value = settings.drawRule
+        $('setNextStarter').value = settings.nextStarter
+        $('setBlockedScoring').value = settings.blockedScoring
+        $('setDifficulty').value = settings.difficulty
+        $('menuDifficulty').value = settings.difficulty
+        $('setSound').checked = settings.sound
       }
 
-      // Manejar pasar turno
-      // CORREGIDO: Usa nueva función playerPassTurn()
-      function handlePassTurn() {
-        const gameState = getGameState()
-        if (!gameState || gameState.currentPlayer !== 'player') {
-          showMessage('No es tu turno', 'warning')
-          audioManager?.playSFX('invalid')
-          return
-        }
+      function refreshMenu() {
+        const locked = rulesLocked()
+        const state = getGameState()
 
-        const success = playerPassTurn()
+        $('btnContinue').classList.toggle('hidden', !state)
+        $('btnAbandon').classList.toggle('hidden', !locked)
+        $('settingsLockNote').textContent = locked
+          ? 'Hay una partida en curso: las reglas están bloqueadas. Para cambiarlas, abandona la partida y empieza otra. El sonido sí puedes cambiarlo.'
+          : 'Las reglas se aplican a la próxima partida que empieces.'
 
-        if (success) {
-          audioManager?.playSFX('pass')
-          showMessage('Pasaste turno', 'info')
-          updateUI()
-
-          setTimeout(() => {
-            if (getGameState()?.currentPlayer === 'opponent') {
-              aiPlay()
-              audioManager?.playSFX('place')
-              updateUI()
-            }
-          }, 1000)
-        } else {
-          const playableTiles = getCurrentPlayerPlayableTiles()
-          if (playableTiles.length > 0) {
-            showHintTooltip('Tienes fichas jugables', 'warning', 2500, document.getElementById('btn-pass'))
-            audioManager?.playSFX('invalid')
-          } else if (gameState.stock.length > 0) {
-            showHintTooltip('Debes robar del pozo primero', 'warning', 2500, document.getElementById('btn-draw'))
-            audioManager?.playSFX('invalid')
-          }
-        }
+        document.querySelectorAll('[data-rule]').forEach((s) => (s.disabled = locked))
+        $('setDifficulty').disabled = locked
+        $('menuDifficulty').disabled = locked
       }
 
-      // Sistema de Tooltips/Globos para Pistas
-      let currentTooltip = null
-      let tooltipTimeout = null
+      function renderHowTo() {
+        const drawText =
+          settings.drawRule === 'untilPlayable'
+            ? 'Si no puedes jugar, robas del pozo de una en una hasta conseguir una ficha jugable. Solo pasas si el pozo se vacía y sigues sin poder jugar.'
+            : 'Si no puedes jugar, robas una sola ficha del pozo; si tampoco sirve, pasas el turno.'
+        const starterText =
+          settings.nextStarter === 'alternate'
+            ? 'En las manos siguientes se alterna quién sale.'
+            : 'En las manos siguientes sale quien ganó la mano anterior.'
+        const blockedText =
+          settings.blockedScoring === 'opponentPoints'
+            ? 'suma los puntos de las fichas del rival'
+            : 'suma solo la diferencia de puntos'
 
-      function showHintTooltip(message, type = 'info', duration = 3000, targetElement = null) {
-        // Ocultar tooltip anterior si existe
-        hideHintTooltip()
-
-        // Crear tooltip
-        const tooltip = document.createElement('div')
-        tooltip.className = `hint-tooltip ${type}`
-
-        // Iconos según el tipo
-        const icons = {
-          info: '💡',
-          error: '❌',
-          warning: '⚠️',
-          success: '✅'
-        }
-
-        tooltip.innerHTML = `
-          <span class="hint-icon">${icons[type] || icons.info}</span>
-          <span>${message}</span>
-          <button class="hint-close" onclick="hideHintTooltip()">✕</button>
-        `
-
-        document.body.appendChild(tooltip)
-        currentTooltip = tooltip
-
-        // Posicionar tooltip
-        const targetEl = targetElement || document.querySelector('.control-buttons')
-        if (targetEl) {
-          const rect = targetEl.getBoundingClientRect()
-          const tooltipRect = tooltip.getBoundingClientRect()
-
-          // Centrar horizontalmente sobre el elemento
-          let left = rect.left + (rect.width / 2) - (tooltipRect.width / 2)
-          let top = rect.top - tooltipRect.height - 16
-
-          // Ajustar si se sale de la pantalla
-          if (left < 10) left = 10
-          if (left + tooltipRect.width > window.innerWidth - 10) {
-            left = window.innerWidth - tooltipRect.width - 10
-          }
-
-          // Si no hay espacio arriba, mostrar abajo
-          if (top < 10) {
-            top = rect.bottom + 16
-            tooltip.classList.add('position-top')
-          }
-
-          tooltip.style.left = `${left}px`
-          tooltip.style.top = `${top}px`
-        } else {
-          // Centrar en pantalla si no hay elemento objetivo
-          tooltip.style.left = '50%'
-          tooltip.style.top = '50%'
-          tooltip.style.transform = 'translate(-50%, -50%)'
-        }
-
-        // Mostrar con animación
-        setTimeout(() => tooltip.classList.add('show'), 10)
-
-        // Reproducir sonido
-        if (audioManager) {
-          if (type === 'error') audioManager.playSFX('invalid')
-          else if (type === 'success') audioManager.playSFX('place')
-          else audioManager.playSFX('click')
-        }
-
-        // Auto-ocultar después de la duración
-        if (duration > 0) {
-          tooltipTimeout = setTimeout(() => hideHintTooltip(), duration)
-        }
+        $('howtoText').innerHTML = `
+          <ul>
+            <li>Se juega con el doble 6: 28 fichas. Cada jugador recibe 7 y quedan 14 en el pozo.</li>
+            <li>En la primera mano sale quien tenga el doble más alto, y lo coloca. Si nadie tiene dobles, sale quien tenga la ficha de más puntos. ${starterText}</li>
+            <li>Solo puedes colocar una ficha si uno de sus números coincide con un extremo de la mesa. Si encaja en los dos, eliges lado. Los dobles se ponen cruzados, sin reglas especiales.</li>
+            <li>Si tienes una ficha jugable, estás obligado a jugarla: no puedes pasar ni robar.</li>
+            <li>${drawText}</li>
+            <li>Quien coloca su última ficha gana la mano y suma los puntos de las fichas que le queden al rival.</li>
+            <li>Si nadie puede jugar y el pozo está vacío, hay cierre: gana quien tenga menos puntos en la mano y ${blockedText}. Si hay empate, nadie suma.</li>
+            <li>Gana la partida quien llegue a ${settings.targetScore} puntos.</li>
+          </ul>`
       }
 
-      function hideHintTooltip() {
-        if (tooltipTimeout) {
-          clearTimeout(tooltipTimeout)
-          tooltipTimeout = null
-        }
-
-        if (currentTooltip) {
-          currentTooltip.classList.remove('show')
-          setTimeout(() => {
-            if (currentTooltip) {
-              currentTooltip.remove()
-              currentTooltip = null
-            }
-          }, 300)
-        }
+      function showMenu() {
+        screen = 'menu'
+        clearTimeout(aiTimer)
+        hideModal()
+        $('passScreen').classList.add('hidden')
+        $('gameContainer').classList.add('hidden')
+        $('menuScreen').classList.remove('hidden')
+        refreshMenu()
       }
 
-      // Hacer hideHintTooltip global para el botón de cerrar
-      window.hideHintTooltip = hideHintTooltip
-
-      // Mostrar pista
-      function handleHint() {
-        const gameState = getGameState()
-        if (!gameState || gameState.currentPlayer !== 'player') {
-          showHintTooltip('No es tu turno', 'warning', 2000)
-          return
+      // ---------- Partida ----------
+      function startMatch(mode) {
+        if (rulesLocked()) {
+          if (!confirm('Hay una partida en curso. ¿La abandonas y empiezas otra?')) return
+          clearGame()
         }
-
-        const playableTiles = getCurrentPlayerPlayableTiles()
-        if (playableTiles.length === 0) {
-          if (gameState.stock.length > 0) {
-            showHintTooltip('No tienes fichas jugables. Debes robar.', 'info', 3000)
-          } else {
-            showHintTooltip('No tienes fichas jugables. Debes pasar.', 'info', 3000)
-          }
-        } else {
-          showHintTooltip(`Tienes ${playableTiles.length} ficha${playableTiles.length > 1 ? 's' : ''} jugable${playableTiles.length > 1 ? 's' : ''}`, 'success', 3000)
-          highlightPlayableTiles()
-
-          setTimeout(() => {
-            document.querySelectorAll('.tile-wrapper').forEach(tile => {
-              tile.classList.remove('highlighted')
-            })
-          }, 3000)
-        }
+        initGame({ mode, rules: rulesFromSettings() })
+        enterGame(true)
       }
 
-      // Iniciar nueva partida conservando puntos y victorias acumulados.
-      // Solo la primera partida de la página empieza con el marcador a cero.
-      function handleNewGame() {
-        startGame(false)
+      function continueMatch() {
+        if (!getGameState()) return
+        enterGame(false)
       }
 
-      function startGame(resetScores) {
-        if (gameInterval) clearInterval(gameInterval)
-        finishedResultShown = false
-
-        if (resetScores && getGameState()) {
-          resetGame()
-        } else if (getGameState()) {
-          restartGame()
-        } else {
-          initGame({
-            tilesPerPlayer: 7,
-            startingPlayer: 'random',
-            enableHints: true
-          })
-        }
-
-        showMessage('¡Nueva partida!', 'success')
+      function enterGame(isNewMatch) {
+        screen = 'game'
+        finishedResultShown = false // al volver a una mano terminada, el cartel se anuncia una vez
+        $('menuScreen').classList.add('hidden')
+        $('gameContainer').classList.remove('hidden')
+        hideModal()
         updateUI()
+        announceOpening()
+        maybeShowPassScreen()
+        maybeScheduleAi()
+      }
 
-        const gameState = getGameState()
-        if (gameState?.currentPlayer === 'opponent') {
-          setTimeout(() => {
-            aiPlay()
-            updateUI()
-          }, 1500)
+      function announceOpening() {
+        const state = getGameState()
+        if (!state || state.board.tiles.length > 0) return
+        const who = names(state)[state.starter]
+        if (state.openingTileId) {
+          const [a, b] = state.openingTileId.split('-')
+          setMessage(
+            a === b
+              ? `Sale ${who} con el doble ${a}.`
+              : `Sale ${who} con el ${a}-${b}, la ficha de más puntos.`
+          )
+        } else {
+          setMessage(`Sale ${who}.`)
         }
-
-        gameInterval = setInterval(updateGameState, 1000)
       }
 
-      // Reiniciar completamente, incluido el marcador acumulado
-      function handleResetGame() {
-        if (confirm('¿Reiniciar todo el juego?')) {
-          startGame(true)
+      function nextHand() {
+        restartGame()
+        finishedResultShown = false
+        hideModal()
+        updateUI()
+        announceOpening()
+        maybeShowPassScreen()
+        maybeScheduleAi()
+      }
+
+      function resetMatch() {
+        resetGame()
+        finishedResultShown = false
+        hideModal()
+        updateUI()
+        announceOpening()
+        maybeShowPassScreen()
+        maybeScheduleAi()
+      }
+
+      document.addEventListener('newGameRequested', () => {
+        if (getGameState()?.matchWinner) resetMatch()
+        else nextHand()
+      })
+      document.addEventListener('resetGameRequested', resetMatch)
+      document.addEventListener('menuRequested', showMenu)
+
+      // ---------- Pasar el teléfono (local) ----------
+      function maybeShowPassScreen() {
+        const state = getGameState()
+        if (!state || state.mode !== 'local' || state.phase !== 'playing') {
+          $('passScreen').classList.add('hidden')
+          return
         }
+        const who = names(state)[state.currentPlayer]
+        $('passTitle').textContent = `Pasa el teléfono a ${who}`
+        $('passText').textContent =
+          'Que el otro jugador no mire. Cuando estés listo, pulsa el botón para ver tus fichas.'
+        $('passScreen').classList.remove('hidden')
       }
 
-      // Cambiar dificultad de IA
-      function handleDifficultyChange(difficulty) {
-        changeAIDifficulty(difficulty)
-        showMessage(`Dificultad cambiada a: ${difficulty === 'easy' ? 'Fácil' : difficulty === 'medium' ? 'Medio' : 'Difícil'}`, 'info')
-      }
-
-      // Actualizar estado del juego
-      function updateGameState() {
-        const gameState = getGameState()
-        if (!gameState) return
-
-        if (gameState.phase === 'playing') {
-          updateUI()
-
-          // Actualizar contadores
-          const playerCount = document.getElementById('playerCount')
-          const opponentCount = document.getElementById('opponentCount')
-          const boardCount = document.getElementById('boardCount')
-          const stockCount = document.getElementById('stockCount')
-          const turnIndicator = document.getElementById('turnIndicator')
-          const roundNumber = document.getElementById('roundNumber')
-
-          if (playerCount) playerCount.textContent = `${gameState.playerHand.length} fichas`
-          if (opponentCount) opponentCount.textContent = `${gameState.opponentHand.length} fichas`
-          if (boardCount) boardCount.textContent = `${gameState.board.tiles.length} fichas`
-          if (stockCount) stockCount.textContent = gameState.stock.length
-          if (roundNumber) roundNumber.textContent = gameState.round || 1
-
-          if (turnIndicator) {
-            turnIndicator.textContent =
-              gameState.currentPlayer === 'player' ? 'Turno: Jugador' : 'Turno: IA'
+      // ---------- Botones del juego ----------
+      function bindGameButtons() {
+        $('btnMenu').addEventListener('click', showMenu)
+        $('btnSound').addEventListener('click', () => {
+          settings.sound = !settings.sound
+          saveSettings()
+          applySound()
+          applySettingsToUI()
+        })
+        $('btnResetMatch').addEventListener('click', () => {
+          if (confirm('¿Reiniciar la partida completa? El marcador volverá a cero.')) {
+            resetMatch()
           }
-        } else if (gameState.phase === 'finished') {
+        })
+        $('btn-draw').addEventListener('click', handleDrawTile)
+        $('btn-pass').addEventListener('click', handlePassTurn)
+        $('btn-hint').addEventListener('click', handleHint)
+        $('btnPassReady').addEventListener('click', () => {
+          $('passScreen').classList.add('hidden')
+          updateUI()
+        })
+        $('modalClose').addEventListener('click', hideModal)
+        window.handleTileClick = handleTileClick
+      }
+
+      function applySound() {
+        if (audioManager) {
+          audioManager.sfxEnabled = settings.sound
+          audioManager.musicEnabled = settings.sound
+          audioManager.saveSettings?.()
+        }
+        const btn = $('btnSound')
+        if (btn) btn.textContent = settings.sound ? '🔊' : '🔇'
+      }
+
+      function isHumanTurn(state) {
+        if (!state || state.phase !== 'playing') return false
+        return state.mode === 'local' || state.currentPlayer === 'player'
+      }
+
+      // Tras una acción humana: actualizar y pasar el turno a quien toque
+      function afterHumanAction(previousPlayer) {
+        updateUI()
+        const state = getGameState()
+        if (!state || state.phase === 'finished') return
+        if (state.mode === 'ai' && state.currentPlayer === 'opponent') {
+          maybeScheduleAi()
+        } else if (state.mode === 'local' && state.currentPlayer !== previousPlayer) {
+          maybeShowPassScreen()
+        }
+      }
+
+      function handleTileClick(tileId) {
+        const state = getGameState()
+        if (!isHumanTurn(state)) {
+          audioManager?.playSFX('invalid')
+          return
+        }
+        const who = state.currentPlayer
+        const playable = getPlayableFor(who).find((p) => p.tile.id === tileId)
+        if (!playable) {
+          setMessage(
+            state.board.tiles.length === 0 && state.openingTileId
+              ? 'La primera ficha tiene que ser la de salida.'
+              : 'Esa ficha no encaja en ningún extremo.'
+          )
+          audioManager?.playSFX('invalid')
+          return
+        }
+
+        audioManager?.playSFX('click')
+        if (playable.sides.length > 1) {
+          showSideSelectionDialog(tileId, who)
+          return
+        }
+        doPlay(who, tileId, playable.sides[0])
+      }
+
+      function doPlay(who, tileId, side) {
+        if (playTile(who, tileId, side)) {
+          audioManager?.playSFX('place')
+          setMessage('')
+          afterHumanAction(who)
+        }
+      }
+
+      function showSideSelectionDialog(tileId, who) {
+        const overlay = document.createElement('div')
+        overlay.className = 'pass-screen'
+        overlay.innerHTML = `
+          <div class="menu-card">
+            <h2 class="menu-title">¿En qué lado?</h2>
+            <p class="menu-welcome">Esa ficha encaja en los dos extremos.</p>
+            <div class="menu-buttons">
+              <button class="menu-btn menu-btn-primary" data-side="left">⬅️ Izquierda</button>
+              <button class="menu-btn menu-btn-primary" data-side="right">Derecha ➡️</button>
+              <button class="menu-btn" data-side="">Cancelar</button>
+            </div>
+          </div>`
+        document.body.appendChild(overlay)
+        overlay.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            overlay.remove()
+            if (btn.dataset.side) doPlay(who, tileId, btn.dataset.side)
+          })
+        })
+      }
+
+      function handleDrawTile() {
+        const state = getGameState()
+        if (!isHumanTurn(state)) return
+        const who = state.currentPlayer
+
+        if (getPlayableFor(who).length > 0) {
+          setMessage('Tienes una ficha jugable: no puedes robar.')
+          audioManager?.playSFX('invalid')
+          return
+        }
+        if (state.stock.length === 0) {
+          setMessage('El pozo está vacío: tienes que pasar.')
+          audioManager?.playSFX('invalid')
+          return
+        }
+
+        const drawn = drawTile(who)
+        if (!drawn) return
+        audioManager?.playSFX('draw')
+
+        const after = getGameState()
+        if (after.phase === 'playing' && after.currentPlayer === who) {
+          setMessage(
+            getPlayableFor(who).length > 0
+              ? 'Has robado y ya puedes jugar.'
+              : 'Sigue sin encajar: roba otra.'
+          )
+        } else if (after.phase === 'playing') {
+          setMessage('Has robado y sigue sin encajar: pasa el turno.')
+          audioManager?.playSFX('pass')
+        }
+        afterHumanAction(who)
+      }
+
+      function handlePassTurn() {
+        const state = getGameState()
+        if (!isHumanTurn(state)) return
+        const who = state.currentPlayer
+
+        if (passTurn(who)) {
+          audioManager?.playSFX('pass')
+          setMessage(`${names(state)[who]} pasa.`)
+          afterHumanAction(who)
+        } else {
+          setMessage(
+            getPlayableFor(who).length > 0
+              ? 'Tienes una ficha jugable: no puedes pasar.'
+              : 'Todavía quedan fichas en el pozo: tienes que robar.'
+          )
+          audioManager?.playSFX('invalid')
+        }
+      }
+
+      function handleHint() {
+        const state = getGameState()
+        if (!isHumanTurn(state)) return
+        const who = state.currentPlayer
+        const playable = getPlayableFor(who)
+        if (playable.length === 0) {
+          setMessage(
+            state.stock.length > 0
+              ? 'Ninguna ficha encaja: roba del pozo.'
+              : 'Ninguna ficha encaja y el pozo está vacío: pasa.'
+          )
+        } else {
+          setMessage(
+            `Tienes ${playable.length} ficha${playable.length > 1 ? 's' : ''} jugable${playable.length > 1 ? 's' : ''}, marcada${playable.length > 1 ? 's' : ''} en verde.`
+          )
+          highlightPlayableTiles()
+        }
+      }
+
+      // ---------- Turno de la máquina ----------
+      function maybeScheduleAi() {
+        clearTimeout(aiTimer)
+        const state = getGameState()
+        if (
+          screen !== 'game' ||
+          !state ||
+          state.mode !== 'ai' ||
+          state.phase !== 'playing' ||
+          state.currentPlayer !== 'opponent'
+        ) {
+          return
+        }
+        aiTimer = setTimeout(() => {
+          const before = getGameState()
+          if (!before || before.phase !== 'playing' || before.currentPlayer !== 'opponent') return
+          const result = aiPlay()
+          if (result?.action === 'play') audioManager?.playSFX('place')
+          else if (result?.action === 'draw') audioManager?.playSFX('draw')
+          else if (result?.action === 'pass') {
+            audioManager?.playSFX('pass')
+            setMessage('La IA pasa.')
+          }
+          updateUI()
+        }, 900)
+      }
+
+      // ---------- Revisión periódica y fin de mano ----------
+      function updateGameState() {
+        if (screen !== 'game') return
+        const state = getGameState()
+        if (!state) return
+
+        if (state.phase === 'playing') {
+          updateUI()
+          return
+        }
+
+        if (state.phase === 'finished') {
           // El temporizador revisa cada segundo: anunciar el resultado solo una vez
           if (finishedResultShown) return
           finishedResultShown = true
+          updateUI()
 
-          // Juego terminado, reproducir sonido apropiado
-          if (gameState.winner === 'player') {
+          const n = names(state)
+          const humanWon =
+            state.mode === 'local' ? state.winner !== 'draw' : state.winner === 'player'
+          if (humanWon) {
             audioManager?.playSFX('win')
-            // Lanzar confetti para victoria del jugador
             setTimeout(() => launchConfetti(4000), 300)
-          } else if (gameState.winner === 'opponent') {
+          } else if (state.winner === 'opponent' && state.mode === 'ai') {
             audioManager?.playSFX('lose')
-          } else if (gameState.isBlocked) {
+          } else if (state.isBlocked) {
             audioManager?.playSFX('blocked')
           }
 
-          // Guardar puntuaciones
-          saveScores(gameState.playerWins, gameState.opponentWins)
-          updateUI()
-
-          // Mostrar modal de resultado con un pequeño delay
           setTimeout(() => {
-            if (gameState.isBlocked) {
-              // Modal de juego bloqueado
-              const playerPoints = gameState.playerHand.reduce((sum, tile) => sum + tile.a + tile.b, 0)
-              const opponentPoints = gameState.opponentHand.reduce((sum, tile) => sum + tile.a + tile.b, 0)
+            const current = getGameState()
+            if (!current || current.phase !== 'finished' || screen !== 'game') return
+            if (current.isBlocked) {
               showBlockedModal({
-                playerPoints,
-                opponentPoints
+                playerPoints: current.playerHand.reduce((s, t) => s + t.a + t.b, 0),
+                opponentPoints: current.opponentHand.reduce((s, t) => s + t.a + t.b, 0),
+                pointsWon: current.lastHandPoints,
+                playerLabel: n.player,
+                opponentLabel: n.opponent,
+                winner: current.winner,
+                matchWinner: current.matchWinner,
+                playerScore: current.playerScore,
+                opponentScore: current.opponentScore
               })
             } else {
-              // Modal de victoria normal
-              showVictoryModal(gameState.winner, {
-                playerScore: gameState.playerWins,
-                opponentScore: gameState.opponentWins
+              showVictoryModal(current.winner, {
+                playerScore: current.playerScore,
+                opponentScore: current.opponentScore,
+                pointsWon: current.lastHandPoints,
+                playerLabel: n.player,
+                opponentLabel: n.opponent,
+                matchWinner: current.matchWinner
               })
             }
           }, 500)
         }
       }
 
-      // Guardar puntuaciones en localStorage
-      function saveScores(playerWins, opponentWins) {
-        try {
-          const scores = {
-            playerWins: playerWins || 0,
-            opponentWins: opponentWins || 0,
-            lastUpdated: new Date().toISOString()
-          }
-          localStorage.setItem('domino_scores', JSON.stringify(scores))
-          console.log('💾 Puntuaciones guardadas')
-        } catch (e) {
-          console.warn('⚠️ Error guardando puntuaciones:', e)
-        }
-      }
-
-      // Cargar puntuaciones desde localStorage
-      function loadScores() {
-        try {
-          const scores = localStorage.getItem('domino_scores')
-          if (scores) {
-            const parsed = JSON.parse(scores)
-            console.log('📊 Puntuaciones cargadas:', parsed)
-            return parsed
-          }
-        } catch (e) {
-          console.warn('⚠️ Error cargando puntuaciones:', e)
-        }
-        return { playerWins: 0, opponentWins: 0 }
-      }
-
-      // Limpiar al salir
       window.addEventListener('beforeunload', () => {
         if (gameInterval) clearInterval(gameInterval)
+        clearTimeout(aiTimer)
       })
 
-      // Exponer funciones para debugging
-      window.dominoGame = {
-        getGameState,
-        handleTileClick,
-        handleDrawTile,
-        handleNewGame,
-        updateUI
-      }
+      // Para depurar desde la consola
+      window.dominoGame = { getGameState, startMatch, showMenu }
     </script>
   </body>
 </html>

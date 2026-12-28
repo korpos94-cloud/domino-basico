@@ -7,10 +7,9 @@
 import { renderTile } from "./render.js";
 import {
   getGameState,
-  getCurrentPlayerPlayableTiles,
+  getPlayableFor,
   getGameStats,
 } from "./game.js";
-import { getPlayableTiles } from "./board.js";
 
 /**
  * Referencias a elementos DOM
@@ -51,6 +50,77 @@ const uiConfig = {
 };
 
 /**
+ * Modo de juego actual: 'ai' (contra la IA) o 'local' (2 jugadores).
+ */
+function getMode(gameState) {
+  return gameState?.mode || gameState?.options?.mode || "ai";
+}
+
+/**
+ * Quién se muestra en la mano inferior: en local, quien tiene el turno
+ * (así cada jugador ve sus fichas al pasar el teléfono); contra la IA,
+ * siempre el jugador humano.
+ */
+function getBottomPlayer(gameState) {
+  if (getMode(gameState) === "local") {
+    return gameState?.currentPlayer === "opponent" ? "opponent" : "player";
+  }
+  return "player";
+}
+
+function getTopPlayer(gameState) {
+  return getBottomPlayer(gameState) === "player" ? "opponent" : "player";
+}
+
+function getHandOf(gameState, who) {
+  if (!gameState) return [];
+  return (who === "opponent" ? gameState.opponentHand : gameState.playerHand) || [];
+}
+
+/**
+ * Etiqueta corta de cada participante según el modo.
+ */
+function getLabel(gameState, who) {
+  if (getMode(gameState) === "local") {
+    return who === "opponent" ? "Jugador 2" : "Jugador 1";
+  }
+  return who === "opponent" ? "IA" : "Tú";
+}
+
+/**
+ * ¿Es turno de un humano que puede actuar con los botones?
+ * En local siempre; contra la IA, solo cuando juega el humano.
+ */
+function isHumanTurn(gameState) {
+  if (!gameState || gameState.phase !== "playing") return false;
+  return getMode(gameState) === "local" || gameState.currentPlayer === "player";
+}
+
+/**
+ * IDs de las fichas jugables de un participante. getPlayableFor puede
+ * devolver entradas {tile, ...} o fichas directamente; se aceptan ambas.
+ */
+function getPlayableIds(who) {
+  let playable = [];
+  try {
+    playable = getPlayableFor(who) || [];
+  } catch (e) {
+    playable = [];
+  }
+  return new Set(
+    playable.map((entry) => entry?.tile?.id ?? entry?.id).filter(Boolean)
+  );
+}
+
+function escapeHTML(text) {
+  return String(text ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/**
  * Inicializa la interfaz de usuario
  * @param {Object} refs - Referencias a elementos DOM
  */
@@ -68,6 +138,7 @@ export function updateUI() {
   const gameState = getGameState();
   if (!gameState) return;
 
+  updateLabels();
   updateBoard();
   updatePlayerHand();
   updateOpponentHand();
@@ -76,11 +147,75 @@ export function updateUI() {
   updateStats();
   updateCurrentPlayerIndicator();
   updateScores();
+  updateButtons();
 
-  // Resaltar fichas jugables si es el turno del jugador
-  if (gameState.currentPlayer === "player" && gameState.phase === "playing") {
+  // Resaltar fichas jugables solo si quien se muestra abajo tiene el turno
+  if (
+    gameState.phase === "playing" &&
+    gameState.currentPlayer === getBottomPlayer(gameState)
+  ) {
     highlightPlayableTiles();
   }
+}
+
+/**
+ * Etiquetas dinámicas según el modo (si los elementos existen en el DOM).
+ * Arriba se muestra la mano contraria a la inferior.
+ */
+function updateLabels() {
+  const gameState = getGameState();
+  if (!gameState) return;
+
+  const mode = getMode(gameState);
+  const bottom = getBottomPlayer(gameState);
+  const top = getTopPlayer(gameState);
+
+  const opponentTitle = document.getElementById("opponentTitle");
+  const playerTitle = document.getElementById("playerTitle");
+  const playerScoreLabel = document.getElementById("playerScoreLabel");
+  const opponentScoreLabel = document.getElementById("opponentScoreLabel");
+  const turnIndicator = document.getElementById("turnIndicator");
+
+  if (mode === "local") {
+    if (opponentTitle) opponentTitle.textContent = getLabel(gameState, top);
+    if (playerTitle) playerTitle.textContent = getLabel(gameState, bottom);
+    if (playerScoreLabel) playerScoreLabel.textContent = "Jugador 1";
+    if (opponentScoreLabel) opponentScoreLabel.textContent = "Jugador 2";
+    if (turnIndicator) {
+      turnIndicator.textContent = `Turno: ${getLabel(gameState, gameState.currentPlayer)}`;
+    }
+  } else {
+    if (opponentTitle) opponentTitle.textContent = "🤖 Oponente (IA)";
+    if (playerTitle) playerTitle.textContent = "👤 Tu mano";
+    if (playerScoreLabel) playerScoreLabel.textContent = "Tus puntos";
+    if (opponentScoreLabel) opponentScoreLabel.textContent = "IA puntos";
+    if (turnIndicator) {
+      turnIndicator.textContent =
+        gameState.currentPlayer === "player" ? "Turno: Tú" : "Turno: IA";
+    }
+  }
+}
+
+/**
+ * Activa/desactiva Robar, Pasar y Pista según lo que se puede hacer ahora.
+ */
+function updateButtons() {
+  const gameState = getGameState();
+  if (!gameState) return;
+
+  const btnDraw = document.getElementById("btn-draw");
+  const btnPass = document.getElementById("btn-pass");
+  const btnHint = document.getElementById("btn-hint");
+  if (!btnDraw && !btnPass && !btnHint) return;
+
+  const humanTurn = isHumanTurn(gameState);
+  const noPlayable =
+    humanTurn && getPlayableIds(gameState.currentPlayer).size === 0;
+  const stockCount = gameState.stock?.length ?? 0;
+
+  if (btnDraw) btnDraw.disabled = !(humanTurn && noPlayable && stockCount > 0);
+  if (btnPass) btnPass.disabled = !(humanTurn && noPlayable && stockCount === 0);
+  if (btnHint) btnHint.disabled = !humanTurn;
 }
 
 /**
@@ -119,22 +254,23 @@ function updateBoard() {
   // Área de scroll para las fichas
   boardHTML += '<div class="board-tiles-scroll board-track">';
 
-  // Renderizar fichas en la mesa
+  // Renderizar fichas en la mesa: los dobles cruzados (verticales),
+  // el resto horizontales. Sin numeritos .tile-info (ocupan sitio).
   board.tiles.forEach((tile, index) => {
     const isFirst = index === 0;
     const isLast = index === board.tiles.length - 1;
     const isNew =
       gameState.lastAction?.includes("played") && (isFirst || isLast);
+    const isDouble = tile.isDouble || tile.a === tile.b;
 
     boardHTML += `
             <div class="tile-wrapper board-tile ${isFirst ? "first" : ""} ${
       isLast ? "last" : ""
-    } ${isNew ? "new-tile" : ""}" data-id="${tile.id}">
+    } ${isNew ? "new-tile" : ""} ${isDouble ? "double-tile" : ""}" data-id="${tile.id}">
                 ${renderTile(tile, {
                   ...uiConfig.tileSizes.board,
-                  orientation: "horizontal",
+                  orientation: isDouble ? "vertical" : "horizontal",
                 })}
-                <div class="tile-info">${tile.a}-${tile.b}</div>
             </div>
         `;
   });
@@ -166,35 +302,40 @@ function updateBoard() {
 }
 
 /**
- * Renderiza la mano del jugador
+ * Renderiza la mano inferior: en local, la de quien tiene el turno;
+ * contra la IA, siempre la del jugador humano.
  */
 function updatePlayerHand() {
   if (!domRefs.playerHand) return;
 
   const gameState = getGameState();
-  const hand = gameState?.playerHand || [];
+  const bottom = getBottomPlayer(gameState);
+  const hand = getHandOf(gameState, bottom);
 
   if (hand.length === 0) {
     domRefs.playerHand.innerHTML = `
             <div class="empty-hand player">
-                <p>¡No tienes fichas!</p>
+                <p>¡No quedan fichas!</p>
                 <p class="hint">Espera tu turno o roba del pozo</p>
             </div>
         `;
     return;
   }
 
+  // Solo se resaltan si es su turno y la mano está en juego
+  const isTheirTurn =
+    gameState?.phase === "playing" && gameState?.currentPlayer === bottom;
+  const playableIds = isTheirTurn ? getPlayableIds(bottom) : new Set();
+
   let handHTML = '<div class="player-hand-tiles">';
 
   hand.forEach((tile) => {
-    const playableInfo = getCurrentPlayerPlayableTiles().find(
-      (p) => p.tile.id === tile.id
-    );
-    const isPlayable = !!playableInfo;
+    const isPlayable = playableIds.has(tile.id);
 
     handHTML += `
-            <div class="tile-wrapper player-tile ${isPlayable ? "tile-playable" : ""}" 
+            <div class="tile-wrapper player-tile ${isPlayable ? "tile-playable" : ""}"
                  data-id="${tile.id}"
+                 data-owner="${bottom}"
                  data-playable="${isPlayable}"
                  onclick="window.handleTileClick('${tile.id}')">
                 ${renderTile(tile, {
@@ -202,7 +343,6 @@ function updatePlayerHand() {
                   color: uiConfig.colors.playerTile,
                   orientation: "vertical",
                 })}
-                <div class="tile-info">${tile.a}-${tile.b}</div>
                 ${isPlayable ? '<div class="playable-indicator"></div>' : ""}
             </div>
         `;
@@ -213,13 +353,23 @@ function updatePlayerHand() {
 }
 
 /**
- * Renderiza la mano del oponente (oculta)
+ * Renderiza la mano superior, boca abajo: la contraria a la inferior
+ * (en local, la de quien espera; contra la IA, la de la IA).
  */
 function updateOpponentHand() {
   if (!domRefs.opponentHand) return;
 
   const gameState = getGameState();
-  const hand = gameState?.opponentHand || [];
+  const hand = getHandOf(gameState, getTopPlayer(gameState));
+
+  if (hand.length === 0) {
+    domRefs.opponentHand.innerHTML = `
+            <div class="empty-hand opponent">
+                <p>Sin fichas</p>
+            </div>
+        `;
+    return;
+  }
 
   let handHTML = '<div class="opponent-hand-tiles">';
 
@@ -316,34 +466,49 @@ function updateMessage() {
   let message = "";
   let messageType = "info";
 
+  const mode = getMode(gameState);
+  const currentLabel = getLabel(gameState, gameState.currentPlayer);
+
   switch (gameState.phase) {
     case "setup":
       message = "Preparando juego...";
       break;
     case "playing":
-      if (gameState.currentPlayer === "player") {
-        const playable = getCurrentPlayerPlayableTiles();
-        if (playable.length > 0) {
-          message = "Tu turno - Selecciona una ficha para jugar";
+      if (isHumanTurn(gameState)) {
+        const prefix =
+          mode === "local" ? `Turno de ${currentLabel}` : "Tu turno";
+        if (getPlayableIds(gameState.currentPlayer).size > 0) {
+          message = `${prefix} - Selecciona una ficha para jugar`;
+        } else if ((gameState.stock?.length ?? 0) > 0) {
+          message = `${prefix} - No hay fichas jugables. Roba del pozo`;
+          messageType = "warning";
         } else {
-          message =
-            "Tu turno - No tienes fichas jugables. Roba del pozo o pasa turno";
+          message = `${prefix} - No hay fichas jugables. Pasa turno`;
           messageType = "warning";
         }
       } else {
-        message = "Turno del oponente...";
+        message = "Turno de la IA...";
       }
       break;
     case "finished":
-      if (gameState.winner === "player") {
-        message = "🎉 ¡Has ganado! 🎉";
-        messageType = "success";
-      } else if (gameState.winner === "opponent") {
-        message = "😔 El oponente ganó. ¡Inténtalo de nuevo!";
-        messageType = "error";
-      } else {
+      if (gameState.winner === "draw" || !gameState.winner) {
         message = "🤝 Empate";
         messageType = "info";
+      } else if (mode === "local") {
+        message = `🎉 ¡${getLabel(gameState, gameState.winner)} ha ganado${
+          gameState.matchWinner ? " la partida" : " la mano"
+        }! 🎉`;
+        messageType = "success";
+      } else if (gameState.winner === "player") {
+        message = `🎉 ¡Has ganado${
+          gameState.matchWinner ? " la partida" : ""
+        }! 🎉`;
+        messageType = "success";
+      } else {
+        message = `😔 La IA ha ganado${
+          gameState.matchWinner ? " la partida" : ""
+        }. ¡Inténtalo de nuevo!`;
+        messageType = "error";
       }
       break;
   }
@@ -359,10 +524,9 @@ function updateMessage() {
  * Actualiza las estadísticas del juego
  */
 function updateStats() {
-  if (!domRefs.stats) return;
-
+  const gameState = getGameState();
   const stats = getGameStats();
-  if (!stats) return;
+  if (!stats && !gameState) return;
 
   // En index.html, domRefs.stats apunta a un contenedor que ya tiene estructura.
   // Solo actualizamos los valores si los elementos existen.
@@ -372,50 +536,97 @@ function updateStats() {
   const opponentTilesEl = document.getElementById('opponentCount');
   const boardTilesEl = document.getElementById('boardCount');
 
-  if (roundEl) roundEl.textContent = stats.round || 1;
-  if (stockEl) stockEl.textContent = stats.stockCount;
-  if (playerTilesEl) playerTilesEl.textContent = `${stats.playerTilesCount} fichas`;
-  if (opponentTilesEl) opponentTilesEl.textContent = `${stats.opponentTilesCount} fichas`;
-  if (boardTilesEl) boardTilesEl.textContent = `${stats.boardCount} fichas`;
+  if (roundEl) roundEl.textContent = stats?.round || gameState?.round || 1;
+  if (stockEl) {
+    stockEl.textContent = stats?.stockCount ?? gameState?.stock?.length ?? 0;
+  }
+  // Los contadores de cabecera siguen a la mano que se ve en cada zona
+  if (playerTilesEl) {
+    const count = gameState
+      ? getHandOf(gameState, getBottomPlayer(gameState)).length
+      : stats.playerTilesCount;
+    playerTilesEl.textContent = `${count} fichas`;
+  }
+  if (opponentTilesEl) {
+    const count = gameState
+      ? getHandOf(gameState, getTopPlayer(gameState)).length
+      : stats.opponentTilesCount;
+    opponentTilesEl.textContent = `${count} fichas`;
+  }
+  if (boardTilesEl) {
+    const count = stats?.boardCount ?? gameState?.board?.tiles?.length ?? 0;
+    boardTilesEl.textContent = `${count} fichas`;
+  }
+
+  updateTargetScoreInfo(stats, gameState);
+}
+
+/**
+ * Muestra la meta de puntos si existe #targetScoreInfo.
+ */
+function updateTargetScoreInfo(stats, gameState) {
+  const targetEl = document.getElementById('targetScoreInfo');
+  if (!targetEl) return;
+
+  const target =
+    stats?.targetScore ??
+    gameState?.options?.rules?.targetScore ??
+    gameState?.targetScore;
+  targetEl.textContent = target != null ? `Meta: ${target}` : "";
 }
 
 /**
  * Actualiza el indicador de turno actual
  */
 function updateCurrentPlayerIndicator() {
-  if (!domRefs.currentPlayer) return;
-
   const gameState = getGameState();
-  const isPlayerTurn = gameState.currentPlayer === "player";
+  if (!gameState) return;
 
-  domRefs.currentPlayer.textContent = isPlayerTurn ? "Turno: Jugador" : "Turno: IA";
-  // No cambiamos la clase si no estamos seguros de que CSS la soporte para este elemento específico
+  const label = getLabel(gameState, gameState.currentPlayer);
+  const text = `Turno: ${label}`;
+
+  if (domRefs.currentPlayer) domRefs.currentPlayer.textContent = text;
+  const turnIndicator = document.getElementById("turnIndicator");
+  if (turnIndicator && turnIndicator !== domRefs.currentPlayer) {
+    turnIndicator.textContent = text;
+  }
 }
 
 /**
  * Actualiza las puntuaciones
  */
 function updateScores() {
+  const gameState = getGameState();
   const stats = getGameStats();
-  if (!stats) return;
+  if (!stats && !gameState) return;
 
-  if (domRefs.playerScore) domRefs.playerScore.textContent = stats.playerScore;
-  if (domRefs.opponentScore)
-    domRefs.opponentScore.textContent = stats.opponentScore;
+  const playerScore = stats?.playerScore ?? gameState?.playerScore ?? 0;
+  const opponentScore = stats?.opponentScore ?? gameState?.opponentScore ?? 0;
+
+  if (domRefs.playerScore) domRefs.playerScore.textContent = playerScore;
+  if (domRefs.opponentScore) domRefs.opponentScore.textContent = opponentScore;
+
+  // Etiquetas del marcador y meta, por si updateScores se llama suelto
+  updateLabels();
+  updateTargetScoreInfo(stats, gameState);
 }
 
 /**
  * Resalta las fichas jugables en la mano del jugador
  */
 export function highlightPlayableTiles() {
-  const playableTiles = getCurrentPlayerPlayableTiles();
+  const gameState = getGameState();
+  const bottom = getBottomPlayer(gameState);
+  const isTheirTurn =
+    gameState?.phase === "playing" && gameState?.currentPlayer === bottom;
+  const playableIds = isTheirTurn ? getPlayableIds(bottom) : new Set();
   const handTiles = domRefs.playerHand?.querySelectorAll(".tile-wrapper");
 
   if (!handTiles) return;
 
   handTiles.forEach((tileElement) => {
     const tileId = tileElement.getAttribute("data-id");
-    const isPlayable = playableTiles.some((p) => p.tile.id === tileId);
+    const isPlayable = playableIds.has(tileId);
 
     if (isPlayable) {
       tileElement.classList.add("tile-playable");
@@ -578,67 +789,207 @@ export function hideModal() {
 }
 
 /**
- * Muestra un modal de victoria
- * @param {string} winner - 'player' o 'opponent'
- * @param {Object} stats - Estadísticas del juego
+ * Etiquetas para los modales: las que traiga stats o, en su defecto,
+ * las del modo actual ('Tú'/'IA' contra la IA, 'Jugador 1'/'Jugador 2'
+ * en local).
  */
-export function showVictoryModal(winner, stats = {}) {
-    const isPlayerWin = winner === 'player';
+function getModalLabels(stats = {}) {
+  const gameState = getGameState();
+  return {
+    playerLabel: stats.playerLabel || getLabel(gameState, "player"),
+    opponentLabel: stats.opponentLabel || getLabel(gameState, "opponent"),
+  };
+}
 
-    const config = {
-        title: isPlayerWin ? '¡Victoria!' : 'Derrota',
-        icon: isPlayerWin ? '🏆' : '😔',
-        type: isPlayerWin ? 'success' : 'error',
-        body: `
-            <div class="modal-icon">${isPlayerWin ? '🎉' : '💔'}</div>
-            <p style="text-align: center; font-size: 1.2rem; font-weight: 600;">
-                ${isPlayerWin
-                    ? '¡Felicitaciones! Has ganado la partida'
-                    : 'La IA ha ganado esta vez'}
-            </p>
-            ${stats.playerScore !== undefined ? `
-                <div style="margin-top: 20px; display: flex; justify-content: space-around;">
-                    <div style="text-align: center;">
-                        <div style="font-size: 2rem; font-weight: 700; color: #3b82f6;">
-                            ${stats.playerScore}
-                        </div>
-                        <div style="font-size: 0.9rem; color: #94a3b8;">Tú</div>
+function scoreboardHTML(stats, labels) {
+  if (stats.playerScore === undefined && stats.opponentScore === undefined) {
+    return "";
+  }
+  return `
+            <div style="margin-top: 20px; display: flex; justify-content: space-around;">
+                <div style="text-align: center;">
+                    <div style="font-size: 2rem; font-weight: 700; color: #3b82f6;">
+                        ${stats.playerScore ?? 0}
                     </div>
-                    <div style="font-size: 2rem; color: #64748b;">-</div>
-                    <div style="text-align: center;">
-                        <div style="font-size: 2rem; font-weight: 700; color: #ef4444;">
-                            ${stats.opponentScore}
-                        </div>
-                        <div style="font-size: 0.9rem; color: #94a3b8;">IA</div>
-                    </div>
+                    <div style="font-size: 0.9rem; color: #94a3b8;">${escapeHTML(labels.playerLabel)}</div>
                 </div>
-            ` : ''}
-        `,
-        buttons: [
-            {
-                text: 'Jugar de nuevo',
-                primary: true,
-                callback: () => {
-                    // El callback se manejará desde index.html
-                    const event = new CustomEvent('newGameRequested');
-                    document.dispatchEvent(event);
-                }
-            }
-        ]
-    };
+                <div style="font-size: 2rem; color: #64748b;">-</div>
+                <div style="text-align: center;">
+                    <div style="font-size: 2rem; font-weight: 700; color: #ef4444;">
+                        ${stats.opponentScore ?? 0}
+                    </div>
+                    <div style="font-size: 0.9rem; color: #94a3b8;">${escapeHTML(labels.opponentLabel)}</div>
+                </div>
+            </div>
+        `;
+}
 
-    showModal(config);
+function dispatchUIEvent(name) {
+  document.dispatchEvent(new CustomEvent(name));
 }
 
 /**
- * Muestra un modal de juego bloqueado
- * @param {Object} stats - Estadísticas del juego
+ * Muestra un modal de fin de mano o de fin de partida.
+ * @param {string} winner - 'player', 'opponent' o 'draw'
+ * @param {Object} stats - {playerScore, opponentScore, pointsWon,
+ *   playerLabel, opponentLabel, matchWinner}
+ */
+export function showVictoryModal(winner, stats = {}) {
+    const gameState = getGameState();
+    const labels = getModalLabels(stats);
+    const matchWinner =
+        stats.matchWinner !== undefined
+            ? stats.matchWinner
+            : gameState?.matchWinner || null;
+    const pointsWon = stats.pointsWon ?? gameState?.lastHandPoints;
+    const winnerLabel =
+        winner === "player"
+            ? labels.playerLabel
+            : winner === "opponent"
+              ? labels.opponentLabel
+              : null;
+    const isDraw = winner === "draw" || !winnerLabel;
+
+    let title;
+    let icon;
+    let type;
+    let headline;
+    let buttons;
+
+    if (isDraw) {
+        title = "Empate";
+        icon = "🤝";
+        type = "info";
+        headline = "Empate: nadie suma puntos en esta mano";
+        buttons = [
+            {
+                text: "Siguiente mano",
+                primary: true,
+                callback: () => dispatchUIEvent("newGameRequested"),
+            },
+            {
+                text: "Volver al menú",
+                primary: false,
+                callback: () => dispatchUIEvent("menuRequested"),
+            },
+        ];
+    } else if (matchWinner) {
+        // Fin de partida: se alcanzó la meta
+        title =
+            winnerLabel === "Tú"
+                ? "🏆 ¡Has ganado la partida!"
+                : winnerLabel === "IA"
+                  ? "🏆 La IA ha ganado la partida"
+                  : `🏆 ${winnerLabel} ha ganado la partida`;
+        icon = "";
+        type = winner === "opponent" && winnerLabel === "IA" ? "error" : "success";
+        headline =
+            winnerLabel === "Tú"
+                ? "¡Felicitaciones! Has ganado la partida"
+                : winnerLabel === "IA"
+                  ? "La IA ha ganado la partida esta vez"
+                  : `${winnerLabel} ha ganado la partida`;
+        buttons = [
+            {
+                text: "Jugar otra partida",
+                primary: true,
+                callback: () => dispatchUIEvent("resetGameRequested"),
+            },
+            {
+                text: "Volver al menú",
+                primary: false,
+                callback: () => dispatchUIEvent("menuRequested"),
+            },
+        ];
+    } else {
+        // Fin de mano: la partida sigue
+        title =
+            winnerLabel === "Tú"
+                ? "¡Has ganado la mano!"
+                : winnerLabel === "IA"
+                  ? "La IA ha ganado la mano"
+                  : `${winnerLabel} ha ganado la mano`;
+        icon = winnerLabel === "IA" ? "😔" : "🏆";
+        type = winnerLabel === "IA" ? "error" : "success";
+        headline =
+            winnerLabel === "Tú"
+                ? "Has ganado esta mano"
+                : winnerLabel === "IA"
+                  ? "La IA ha ganado esta mano"
+                  : `${winnerLabel} ha ganado esta mano`;
+        buttons = [
+            {
+                text: "Siguiente mano",
+                primary: true,
+                callback: () => dispatchUIEvent("newGameRequested"),
+            },
+            {
+                text: "Volver al menú",
+                primary: false,
+                callback: () => dispatchUIEvent("menuRequested"),
+            },
+        ];
+    }
+
+    const pointsLine =
+        !isDraw && pointsWon !== undefined && pointsWon !== null
+            ? `<p style="text-align: center; margin-top: 10px; font-weight: 600;">
+                   +${pointsWon} puntos para ${escapeHTML(winnerLabel)}
+               </p>`
+            : "";
+
+    showModal({
+        title,
+        icon,
+        type,
+        body: `
+            <div class="modal-icon">${isDraw ? "🤝" : winnerLabel === "IA" ? "💔" : "🎉"}</div>
+            <p style="text-align: center; font-size: 1.2rem; font-weight: 600;">
+                ${escapeHTML(headline)}
+            </p>
+            ${pointsLine}
+            ${scoreboardHTML(stats, labels)}
+        `,
+        buttons,
+    });
+}
+
+/**
+ * Muestra un modal de juego bloqueado.
+ * @param {Object} stats - {playerPoints, opponentPoints,
+ *   playerLabel, opponentLabel, winner}
  */
 export function showBlockedModal(stats = {}) {
-    const config = {
-        title: 'Juego Bloqueado',
-        icon: '🔒',
-        type: 'warning',
+    const labels = getModalLabels(stats);
+    const playerPoints = stats.playerPoints ?? stats.playerHandPoints;
+    const opponentPoints = stats.opponentPoints ?? stats.opponentHandPoints;
+    const hasPoints = playerPoints !== undefined && opponentPoints !== undefined;
+
+    let resultLine = "";
+    if (stats.winner === "draw" || (hasPoints && playerPoints === opponentPoints)) {
+        resultLine = `
+                <p style="text-align: center; margin-top: 16px; font-weight: 600; color: #f59e0b;">
+                    🤝 Empate
+                </p>`;
+    } else if (hasPoints) {
+        const playerWins = playerPoints < opponentPoints;
+        const winnerLabel = playerWins ? labels.playerLabel : labels.opponentLabel;
+        const resultText =
+            winnerLabel === "Tú"
+                ? "¡Tú ganas! 🎉"
+                : winnerLabel === "IA"
+                  ? "IA gana 😔"
+                  : `¡${escapeHTML(winnerLabel)} gana! 🎉`;
+        resultLine = `
+                <p style="text-align: center; margin-top: 16px; font-weight: 600; color: ${playerWins ? "#10b981" : "#ef4444"};">
+                    ${resultText}
+                </p>`;
+    }
+
+    showModal({
+        title: "Juego Bloqueado",
+        icon: "🔒",
+        type: "warning",
         body: `
             <div class="modal-icon">🚫</div>
             <p style="text-align: center; font-size: 1.2rem; font-weight: 600;">
@@ -647,38 +998,36 @@ export function showBlockedModal(stats = {}) {
             <p style="text-align: center; margin-top: 10px;">
                 El jugador con menos puntos gana
             </p>
-            ${stats.playerPoints !== undefined && stats.opponentPoints !== undefined ? `
+            ${hasPoints ? `
                 <div style="margin-top: 20px; display: flex; justify-content: space-around;">
                     <div style="text-align: center;">
                         <div style="font-size: 2rem; font-weight: 700; color: #3b82f6;">
-                            ${stats.playerPoints}
+                            ${playerPoints}
                         </div>
-                        <div style="font-size: 0.9rem; color: #94a3b8;">Tus puntos</div>
+                        <div style="font-size: 0.9rem; color: #94a3b8;">${escapeHTML(labels.playerLabel)}</div>
                     </div>
                     <div style="font-size: 2rem; color: #64748b;">vs</div>
                     <div style="text-align: center;">
                         <div style="font-size: 2rem; font-weight: 700; color: #ef4444;">
-                            ${stats.opponentPoints}
+                            ${opponentPoints}
                         </div>
-                        <div style="font-size: 0.9rem; color: #94a3b8;">Puntos IA</div>
+                        <div style="font-size: 0.9rem; color: #94a3b8;">${escapeHTML(labels.opponentLabel)}</div>
                     </div>
                 </div>
-                <p style="text-align: center; margin-top: 16px; font-weight: 600; color: ${stats.playerPoints < stats.opponentPoints ? '#10b981' : '#ef4444'};">
-                    ${stats.playerPoints < stats.opponentPoints ? '¡Tú ganas! 🎉' : 'IA gana 😔'}
-                </p>
-            ` : ''}
+                ${resultLine}
+            ` : resultLine}
         `,
         buttons: [
             {
-                text: 'Nueva partida',
+                text: "Siguiente mano",
                 primary: true,
-                callback: () => {
-                    const event = new CustomEvent('newGameRequested');
-                    document.dispatchEvent(event);
-                }
-            }
-        ]
-    };
-
-    showModal(config);
+                callback: () => dispatchUIEvent("newGameRequested"),
+            },
+            {
+                text: "Volver al menú",
+                primary: false,
+                callback: () => dispatchUIEvent("menuRequested"),
+            },
+        ],
+    });
 }

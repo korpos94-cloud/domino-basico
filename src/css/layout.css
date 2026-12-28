@@ -1194,3 +1194,611 @@
 .hint-tooltip.success.position-top::before {
   border-bottom-color: #00b894;
 }
+
+/* ===========================================
+   OVERRIDES MÓVIL (2026-12-28)
+   La pantalla de juego debe caber en un teléfono típico
+   (360-430 x 640-900) sin bajar: la mesa es la zona flexible
+   que se encoge y hace scroll interno; manos y panel son
+   compactos y de altura fija. Presupuesto a 360x640 aprox.:
+   barra 40 + mano superior ~104 + mano inferior ~139 +
+   panel ~110 (botones + estadísticas) + huecos/padding ~24
+   = ~417; quedan ~223 para la mesa (menos si el panel lleva
+   también dificultad y mensajes, pero la mesa se encoge y
+   hace scroll interno, nunca empuja). A 390x844 la mesa
+   crece con el espacio sobrante.
+   =========================================== */
+
+.game-container {
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.game-container > * {
+  min-height: 0;
+  min-width: 0;
+}
+
+/* --- Barra superior del juego --- */
+.top-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  background: rgba(22, 33, 62, 0.85);
+  border: 2px solid rgba(59, 130, 246, 0.3);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  color: #f8fafc;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.icon-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.6);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.icon-btn:active {
+  background: rgba(59, 130, 246, 0.35);
+}
+
+.icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* --- Manos compactas --- */
+.ai-hand-area,
+.player-hand-area {
+  flex: 0 0 auto;
+  min-height: 0;
+  max-height: none;
+  padding: 6px 8px;
+  gap: 4px;
+}
+
+.ai-hand-area .hand-header,
+.player-hand-area .hand-header {
+  padding-bottom: 3px;
+}
+
+.ai-hand-area .hand-title,
+.player-hand-area .hand-title {
+  font-size: 0.85rem;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.ai-hand-area .hand-count,
+.player-hand-area .hand-count {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+.ai-hand-area .hand-content,
+.player-hand-area .hand-content {
+  flex: 0 0 auto;
+  min-height: 0;
+  padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(59, 130, 246, 0.5) transparent;
+}
+
+.ai-hand-area .hand-content::-webkit-scrollbar,
+.player-hand-area .hand-content::-webkit-scrollbar {
+  height: 4px;
+}
+
+.ai-hand-area .hand-content::-webkit-scrollbar-thumb,
+.player-hand-area .hand-content::-webkit-scrollbar-thumb {
+  background: rgba(59, 130, 246, 0.5);
+  border-radius: 2px;
+}
+
+.empty-hand {
+  padding: 10px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  margin: auto;
+}
+
+.empty-hand .hint {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+/* --- Mesa flexible con scroll interno --- */
+.board-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px 8px;
+  gap: 4px;
+}
+
+.board-area .board-header {
+  flex: 0 0 auto;
+  padding-bottom: 4px;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.board-area .board-title {
+  font-size: 0.95rem;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.board-area .board-stats {
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.board-area .stat-item {
+  font-size: 0.72rem;
+  padding: 3px 7px;
+}
+
+.board-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  padding: 2px;
+  overflow: hidden;
+}
+
+.board-content > #gameBoard {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+}
+
+.board-wrapper {
+  gap: 6px;
+  min-height: 0;
+  min-width: 0;
+}
+
+.board-end-panel {
+  min-width: 40px;
+  padding: 6px 4px;
+  gap: 2px;
+  border-radius: 10px;
+}
+
+.end-label {
+  font-size: 0.55rem;
+  letter-spacing: 0;
+}
+
+.end-value {
+  font-size: 1.3rem;
+  min-width: 24px;
+  line-height: 1.1;
+}
+
+.board-tiles-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  overflow: auto;
+  align-content: flex-start;
+  gap: 4px;
+  padding: 6px 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(59, 130, 246, 0.5) transparent;
+}
+
+.board-tiles-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.board-tiles-scroll::-webkit-scrollbar-thumb {
+  background: rgba(59, 130, 246, 0.5);
+  border-radius: 2px;
+}
+
+.empty-board-message {
+  margin: auto;
+  padding: 12px;
+  gap: 4px;
+}
+
+.empty-icon {
+  font-size: 1.6rem;
+}
+
+.empty-board-message p {
+  font-size: 0.85rem;
+}
+
+/* --- Panel de control compacto --- */
+.control-panel {
+  flex: 0 0 auto;
+  padding: 8px;
+  gap: 8px;
+}
+
+.difficulty-config {
+  padding: 4px 8px;
+  gap: 8px;
+}
+
+.difficulty-label {
+  font-size: 0.8rem;
+}
+
+.difficulty-select {
+  padding: 4px 8px;
+  font-size: 0.8rem;
+}
+
+.control-buttons {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.control-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: none;
+  padding: 9px 4px;
+  font-size: 0.8rem;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.control-btn .btn-text {
+  display: inline;
+}
+
+.control-btn .btn-icon {
+  font-size: 0.95rem;
+}
+
+.game-messages {
+  padding: 6px 8px;
+  min-height: 0;
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
+
+/* Estadísticas: una sola fila de 4 datos pequeños */
+.game-stats {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 6px;
+}
+
+.game-stats .stat-item {
+  padding: 4px 2px;
+  min-width: 0;
+}
+
+.game-stats .stat-label {
+  font-size: 0.58rem;
+  margin-bottom: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.game-stats .stat-value {
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+#targetScoreInfo {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Pantallas bajas: recortar un poco más lo fijo */
+@media (max-height: 700px) {
+  .game-container {
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .top-bar {
+    padding: 2px 6px;
+  }
+
+  .icon-btn {
+    height: 32px;
+    min-width: 32px;
+  }
+
+  .control-panel {
+    padding: 6px;
+    gap: 6px;
+  }
+
+  .control-btn {
+    padding: 7px 4px;
+  }
+}
+
+/* ===========================================
+   PANTALLA DE INICIO / MENÚ
+   =========================================== */
+
+.menu-screen {
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
+  color: #f8fafc;
+  font-family: 'Inter', sans-serif;
+}
+
+.menu-card {
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+  background: rgba(22, 33, 62, 0.88);
+  border: 2px solid rgba(59, 130, 246, 0.35);
+  border-radius: 18px;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+}
+
+.menu-title {
+  font-size: 1.9rem;
+  font-weight: 700;
+  text-align: center;
+  color: #f8fafc;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  margin: 0;
+}
+
+.menu-welcome {
+  text-align: center;
+  color: #cbd5e1;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menu-btn {
+  position: relative;
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid rgba(59, 130, 246, 0.4);
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.65);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  box-sizing: border-box;
+}
+
+.menu-btn:not(.menu-btn-disabled):hover {
+  background: rgba(59, 130, 246, 0.25);
+  transform: translateY(-1px);
+}
+
+.menu-btn:not(.menu-btn-disabled):active {
+  transform: translateY(0);
+}
+
+.menu-btn-primary {
+  background: linear-gradient(135deg, #00b894, #00a085);
+  border-color: rgba(0, 184, 148, 0.6);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 184, 148, 0.4);
+}
+
+.menu-btn-primary:not(.menu-btn-disabled):hover {
+  background: linear-gradient(135deg, #00c9a3, #00b894);
+}
+
+.menu-btn-disabled {
+  background: rgba(100, 116, 139, 0.25);
+  border-color: rgba(100, 116, 139, 0.4);
+  color: #94a3b8;
+  cursor: not-allowed;
+  opacity: 0.65;
+  box-shadow: none;
+}
+
+.menu-badge {
+  position: absolute;
+  top: -8px;
+  right: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #1e293b;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.menu-btn-disabled .menu-badge {
+  background: #64748b;
+  color: #e2e8f0;
+}
+
+/* Ajustes (dificultad, meta, reglas...) */
+.settings-panel,
+.howto-panel {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #e2e8f0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.settings-panel h2,
+.settings-panel h3,
+.howto-panel h2,
+.howto-panel h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: #60a5fa;
+}
+
+.howto-panel p,
+.howto-panel li {
+  color: #cbd5e1;
+}
+
+.howto-panel ul,
+.howto-panel ol {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.setting-row label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.setting-row select {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 55%;
+  padding: 8px 10px;
+  background: rgba(22, 33, 62, 0.95);
+  border: 2px solid rgba(59, 130, 246, 0.4);
+  border-radius: 8px;
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.setting-row select:focus {
+  outline: none;
+  border-color: rgba(59, 130, 246, 0.8);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+}
+
+.setting-row select option {
+  background: #1e293b;
+  color: #f8fafc;
+}
+
+/* Pantalla de paso de teléfono (modo local) */
+.pass-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  height: 100dvh;
+  box-sizing: border-box;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px 20px;
+  text-align: center;
+  background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
+  color: #f8fafc;
+  font-family: 'Inter', sans-serif;
+}
+
+.pass-screen h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.pass-screen p {
+  margin: 0;
+  color: #e2e8f0;
+  font-size: 1rem;
+  line-height: 1.5;
+  max-width: 340px;
+}
+
+.pass-screen .menu-btn {
+  max-width: 320px;
+}
+
+/* Utilidad: ocultar pantallas/elementos */
+.hidden {
+  display: none !important;
+}

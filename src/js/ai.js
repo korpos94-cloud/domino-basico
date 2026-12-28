@@ -257,6 +257,63 @@ function minimaxEvaluate(board, hand, tile, side, depth) {
 }
 
 /**
+ * Selecciona la ficha de salida cuando la mesa está vacía y no hay ficha
+ * de apertura forzada (manos siguientes a la primera).
+ * - easy: aleatoria.
+ * - medium: la de más puntos, prefiriendo dobles (un doble suma 1 punto
+ *   extra en la valoración, así un 5-5 gana a un 6-5 y a un 6-4).
+ * - hard: más puntos + flexibilidad (cuántas fichas de la mano comparten
+ *   algún número con ella, para conservar opciones de respuesta).
+ * @param {Array} hand - Mano de la IA
+ * @returns {Object|null} Ficha elegida o null si la mano está vacía
+ */
+export function selectOpeningMove(hand) {
+    if (!hand || hand.length === 0) {
+        return null;
+    }
+
+    if (currentDifficulty === 'easy') {
+        return hand[Math.floor(Math.random() * hand.length)];
+    }
+
+    let bestTile = null;
+    let bestScore = -Infinity;
+    let bestPoints = -Infinity;
+
+    hand.forEach(tile => {
+        const points = tile.a + tile.b;
+        let score;
+
+        if (currentDifficulty === 'hard') {
+            const flexibility = hand.filter(t =>
+                t.id !== tile.id &&
+                (t.a === tile.a || t.b === tile.a || t.a === tile.b || t.b === tile.b)
+            ).length;
+            score = points + flexibility;
+        } else {
+            // medium (y cualquier valor inesperado)
+            score = points + (tile.a === tile.b ? 1 : 0);
+        }
+
+        // Desempate: primero el doble, después la de más puntos.
+        if (
+            score > bestScore ||
+            (score === bestScore &&
+                tile.a === tile.b && bestTile.a !== bestTile.b) ||
+            (score === bestScore &&
+                (tile.a === tile.b) === (bestTile.a === bestTile.b) &&
+                points > bestPoints)
+        ) {
+            bestTile = tile;
+            bestScore = score;
+            bestPoints = points;
+        }
+    });
+
+    return bestTile;
+}
+
+/**
  * Obtiene un resumen de la estrategia de IA
  * @returns {Object} Información sobre la IA
  */

@@ -385,3 +385,33 @@
     0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
+
+/* ===========================================
+   OVERRIDES MÓVIL (2026-12-28)
+   La mano inferior hace scroll horizontal interno: el hover
+   levanta poco para que la ficha no se recorte contra el
+   borde de la caja, y en pantallas táctiles no hay hover.
+   =========================================== */
+
+.player-hand-area .tile-wrapper:hover {
+  transform: translateY(-4px) scale(1.03);
+}
+
+.player-hand-area .tile-wrapper:active {
+  transform: translateY(-3px) scale(1.02);
+}
+
+@media (hover: none) {
+  .player-hand-area .tile-wrapper:hover {
+    transform: none;
+  }
+
+  .player-hand-area .tile-wrapper:hover::after {
+    animation: none;
+    background: none;
+  }
+
+  .board-track .tile-wrapper:hover {
+    transform: none;
+  }
+}

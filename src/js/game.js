@@ -1,10 +1,12 @@
 /**
- * Sistema principal del juego de dominó
- * Gestiona estado global, turnos y flujo del juego
+ * Sistema principal del juego de dominó (doble 6)
+ * Gestiona estado global, turnos, reglas configurables y flujo del juego.
+ * Sirve igual para modo IA ('ai') y modo local de 2 jugadores ('local'):
+ * las funciones genéricas reciben quién actúa ('player' | 'opponent').
  * @module Game
  */
 
-import { generateTiles, isDouble, rotateTile } from "./tiles.js";
+import { generateTiles, isDouble } from "./tiles.js";
 import {
   initBoard,
   canPlayLeft,
@@ -12,29 +14,38 @@ import {
   placeLeft,
   placeRight,
   getPlayableTiles,
-  isGameBlocked,
-  countRemainingTilesWithValue,
 } from "./board.js";
-import { selectBestMove, setAIDifficulty, getAIDifficulty } from "./ai.js";
+import {
+  selectBestMove,
+  selectOpeningMove,
+  setAIDifficulty,
+  getAIDifficulty,
+} from "./ai.js";
 
 /**
  * Estado global del juego
  * @typedef {Object} GameState
- * @property {string} phase - Fase del juego: 'setup', 'playing', 'finished'
- * @property {string} currentPlayer - 'player' o 'opponent'
- * @property {Array} playerHand - Mano del jugador humano
- * @property {Array} opponentHand - Mano del oponente IA
+ * @property {string} phase - 'playing' | 'finished'
+ * @property {string} currentPlayer - 'player' | 'opponent'
+ * @property {string} starter - Quién salió en esta mano: 'player' | 'opponent'
+ * @property {string|null} openingTileId - Ficha forzada de salida en la primera
+ *   mano (doble más alto, o la de más puntos si no hay dobles); null en las
+ *   manos siguientes, donde quien sale pone la ficha que quiera
+ * @property {Array} playerHand - Mano del jugador 1
+ * @property {Array} opponentHand - Mano del jugador 2 (la IA en modo 'ai')
  * @property {Array} stock - Fichas restantes en el pozo
  * @property {Object} board - Estado de la mesa
  * @property {string} lastAction - Última acción realizada
- * @property {string} winner - Ganador: 'player', 'opponent', 'draw', o null
- * @property {number} playerScore - Puntuación del jugador
- * @property {number} opponentScore - Puntuación del oponente
- * @property {boolean} isBlocked - Si el juego está bloqueado
- * @property {Object} options - Opciones de configuración
- * @property {number} round - Número de ronda actual (nuevo para FASE 2)
- * @property {number} playerWins - Victorias del jugador (nuevo para FASE 2)
- * @property {number} opponentWins - Victorias del oponente (nuevo para FASE 2)
+ * @property {string|null} winner - Ganador de la mano: 'player' | 'opponent' | 'draw' | null
+ * @property {string|null} matchWinner - Ganador de la partida al alcanzar la meta, o null
+ * @property {number} lastHandPoints - Puntos sumados por el ganador en la mano terminada
+ * @property {number} playerScore - Puntos acumulados del jugador 1
+ * @property {number} opponentScore - Puntos acumulados del jugador 2
+ * @property {boolean} isBlocked - Si la mano terminó por cierre (tranca)
+ * @property {Object} options - { tilesPerPlayer, enableHints, mode, rules }
+ * @property {number} round - Número de mano actual
+ * @property {number} playerWins - Manos ganadas por el jugador 1
+ * @property {number} opponentWins - Manos ganadas por el jugador 2
  */
 
 // Estado global del juego
@@ -43,205 +54,523 @@ let gameState = null;
 // Todas las fichas del juego (referencia estática)
 const ALL_TILES = generateTiles();
 
+const PLAYERS = ["player", "opponent"];
+
+function otherPlayer(who) {
+  return who === "player" ? "opponent" : "player";
+}
+
+function handOf(who) {
+  return who === "player" ? gameState.playerHand : gameState.opponentHand;
+}
+
+function tilePoints(tile) {
+  return tile.a + tile.b;
+}
+
+function calculateHandScore(hand) {
+  return hand.reduce((total, tile) => total + tilePoints(tile), 0);
+}
+
 /**
- * Inicializa una nueva partida
- * @param {Object} options - Opciones de configuración
- * @returns {GameState} Estado inicial del juego
+ * Normaliza las opciones de initGame con sus valores por defecto.
+ * mode: 'ai' (defecto) | 'local'
+ * rules.targetScore: 100 (defecto) | 50
+ * rules.drawRule: 'untilPlayable' (defecto) | 'oneAndPass'
+ * rules.nextStarter: 'alternate' (defecto) | 'winner'
+ * rules.blockedScoring: 'opponentPoints' (defecto) | 'difference'
  */
-export function initGame(options = {}) {
-  const {
-    tilesPerPlayer = 7,
-    startingPlayer = "random",
-    enableHints = true,
-    // Nuevas opciones para FASE 2 (preparación)
-    totalRounds = 1,
-    currentRound = 1,
-  } = options;
+function normalizeOptions(options = {}) {
+  const rules = options.rules || {};
+  return {
+    tilesPerPlayer: options.tilesPerPlayer ?? 7,
+    enableHints: options.enableHints ?? true,
+    mode: options.mode === "local" ? "local" : "ai",
+    rules: {
+      targetScore: rules.targetScore === 50 ? 50 : 100,
+      drawRule: rules.drawRule === "oneAndPass" ? "oneAndPass" : "untilPlayable",
+      nextStarter: rules.nextStarter === "winner" ? "winner" : "alternate",
+      blockedScoring:
+        rules.blockedScoring === "difference" ? "difference" : "opponentPoints",
+    },
+  };
+}
 
-  // Mezclar todas las fichas
-  const shuffledTiles = [...ALL_TILES].sort(() => Math.random() - 0.5);
+/**
+ * Decide quién sale en la primera mano y con qué ficha forzada:
+ * quien tenga el doble más alto; si nadie tiene dobles, quien tenga la
+ * ficha de más puntos (desempate determinista: extremo mayor más alto).
+ * Sin azar.
+ */
+function decideFirstOpening(playerHand, opponentHand) {
+  const hands = [
+    ["player", playerHand],
+    ["opponent", opponentHand],
+  ];
 
-  // Repartir fichas
+  let bestDouble = null;
+  for (const [who, hand] of hands) {
+    for (const tile of hand) {
+      if (isDouble(tile) && (!bestDouble || tile.a > bestDouble.tile.a)) {
+        bestDouble = { starter: who, tile };
+      }
+    }
+  }
+  if (bestDouble) {
+    return { starter: bestDouble.starter, openingTileId: bestDouble.tile.id };
+  }
+
+  let best = null;
+  for (const [who, hand] of hands) {
+    for (const tile of hand) {
+      const candidate = {
+        starter: who,
+        tile,
+        points: tilePoints(tile),
+        high: Math.max(tile.a, tile.b),
+        low: Math.min(tile.a, tile.b),
+      };
+      if (
+        !best ||
+        candidate.points > best.points ||
+        (candidate.points === best.points && candidate.high > best.high) ||
+        (candidate.points === best.points &&
+          candidate.high === best.high &&
+          candidate.low > best.low)
+      ) {
+        best = candidate;
+      }
+    }
+  }
+  return { starter: best.starter, openingTileId: best.tile.id };
+}
+
+/**
+ * Reparte una mano nueva y construye el estado.
+ * @param {Object} config
+ * @param {Object} config.options - Opciones ya normalizadas
+ * @param {number} config.round - Número de mano
+ * @param {number} config.playerScore - Puntos acumulados a conservar
+ * @param {number} config.opponentScore
+ * @param {number} config.playerWins - Victorias acumuladas a conservar
+ * @param {number} config.opponentWins
+ * @param {string|null} config.starter - Quién sale; null = primera mano
+ *   (sale el doble más alto con ficha de apertura forzada)
+ */
+function dealHand({
+  options,
+  round,
+  playerScore = 0,
+  opponentScore = 0,
+  playerWins = 0,
+  opponentWins = 0,
+  starter = null,
+  totalRounds = 1,
+}) {
+  // Mezclar una copia de las fichas (Fisher-Yates) para no compartir
+  // objetos entre manos ni con ALL_TILES.
+  const shuffledTiles = ALL_TILES.map((tile) => ({ ...tile }));
+  for (let i = shuffledTiles.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffledTiles[i], shuffledTiles[j]] = [shuffledTiles[j], shuffledTiles[i]];
+  }
+
+  const { tilesPerPlayer } = options;
   const playerHand = shuffledTiles.slice(0, tilesPerPlayer);
   const opponentHand = shuffledTiles.slice(tilesPerPlayer, tilesPerPlayer * 2);
   const stock = shuffledTiles.slice(tilesPerPlayer * 2);
 
-  // Determinar jugador inicial
-  let currentPlayer = startingPlayer;
-  if (startingPlayer === "random") {
-    currentPlayer = Math.random() > 0.5 ? "player" : "opponent";
-  } else if (startingPlayer === "double") {
-    // El jugador con el doble más alto comienza
-    const playerDoubles = playerHand.filter((t) => isDouble(t));
-    const opponentDoubles = opponentHand.filter((t) => isDouble(t));
-
-    const playerHighestDouble =
-      playerDoubles.length > 0
-        ? Math.max(...playerDoubles.map((t) => t.a))
-        : -1;
-    const opponentHighestDouble =
-      opponentDoubles.length > 0
-        ? Math.max(...opponentDoubles.map((t) => t.a))
-        : -1;
-
-    currentPlayer =
-      playerHighestDouble >= opponentHighestDouble ? "player" : "opponent";
+  let openingTileId = null;
+  if (starter === null) {
+    ({ starter, openingTileId } = decideFirstOpening(playerHand, opponentHand));
   }
 
-  // Inicializar estado del juego con estructura para FASE 2
   gameState = {
     phase: "playing",
-    currentPlayer,
+    currentPlayer: starter,
+    starter,
+    openingTileId,
     playerHand,
     opponentHand,
     stock,
     board: initBoard(),
     lastAction: "game_started",
     winner: null,
-    playerScore: 0,
-    opponentScore: 0,
+    matchWinner: null,
+    lastHandPoints: 0,
+    playerScore,
+    opponentScore,
     isBlocked: false,
-    // Para FASE 2 (sistema de rondas)
-    round: currentRound,
-    totalRounds: totalRounds,
-    playerWins: 0,
-    opponentWins: 0,
-    // Opciones
-    options: {
-      tilesPerPlayer,
-      enableHints,
-      totalRounds,
-    },
+    round,
+    totalRounds,
+    playerWins,
+    opponentWins,
+    options,
   };
 
-  console.log("🎮 Juego inicializado:", {
+  console.log("🎮 Mano repartida:", {
+    round,
+    mode: options.mode,
+    starter,
+    openingTileId,
     playerTiles: playerHand.length,
     opponentTiles: opponentHand.length,
     stock: stock.length,
-    startingPlayer: currentPlayer,
-    round: currentRound,
   });
 
   return gameState;
 }
 
 /**
+ * Inicializa una partida nueva: marcador a cero, mano 1 y salida forzada
+ * con el doble más alto (o la ficha de más puntos si no hay dobles).
+ * @param {Object} options - { tilesPerPlayer, enableHints, mode, rules }
+ * @returns {GameState} Estado inicial del juego
+ */
+export function initGame(options = {}) {
+  return dealHand({
+    options: normalizeOptions(options),
+    round: options.currentRound ?? 1,
+    totalRounds: options.totalRounds ?? 1,
+    starter: null,
+  });
+}
+
+/**
+ * Siguiente mano: conserva puntos, victorias, modo y reglas; round + 1.
+ * Quien sale lo decide rules.nextStarter ('alternate': el otro respecto al
+ * starter anterior; 'winner': el ganador de la mano anterior, y si hubo
+ * empate, alterna). Sin ficha de apertura forzada.
+ * @returns {GameState} Nuevo estado del juego
+ */
+export function restartGame() {
+  if (!gameState) return initGame();
+
+  const { options, playerScore, opponentScore, playerWins, opponentWins } =
+    gameState;
+  const previousStarter = gameState.starter;
+  const previousWinner = gameState.winner;
+
+  let starter;
+  if (
+    options.rules.nextStarter === "winner" &&
+    (previousWinner === "player" || previousWinner === "opponent")
+  ) {
+    starter = previousWinner;
+  } else {
+    starter = otherPlayer(previousStarter);
+  }
+
+  return dealHand({
+    options,
+    round: gameState.round + 1,
+    playerScore,
+    opponentScore,
+    playerWins,
+    opponentWins,
+    starter,
+    totalRounds: gameState.totalRounds,
+  });
+}
+
+/**
+ * Reinicia la partida por completo: marcador a cero, mano 1 y salida otra
+ * vez con el doble más alto, conservando modo y reglas.
+ * @returns {GameState} Nuevo estado del juego
+ */
+export function resetGame() {
+  if (!gameState) return initGame();
+
+  return dealHand({
+    options: gameState.options,
+    round: 1,
+    totalRounds: gameState.totalRounds,
+    starter: null,
+  });
+}
+
+/**
+ * Borra el estado del juego (sin partida en curso).
+ */
+export function clearGame() {
+  gameState = null;
+  return null;
+}
+
+/**
  * Obtiene el estado actual del juego
- * @returns {GameState} Estado del juego
+ * @returns {GameState|null} Estado del juego
  */
 export function getGameState() {
   return gameState;
 }
 
 /**
- * Intenta que el jugador coloque una ficha
- * @param {string} tileId - ID de la ficha a colocar
- * @param {string} side - Lado donde colocar: 'left' o 'right'
- * @returns {boolean} True si la jugada fue exitosa
+ * Fichas jugables de un jugador en este momento.
+ * Mesa vacía con apertura forzada: solo esa ficha (y solo la tiene quien
+ * sale). Mesa vacía sin apertura forzada: todas. En caso contrario, las
+ * que encajan en algún extremo.
+ * @param {string} who - 'player' | 'opponent'
+ * @returns {Array} [{ tile, playInfo, sides }]
  */
-export function playerPlay(tileId, side = null) {
-  if (
-    !gameState ||
-    gameState.phase !== "playing" ||
-    gameState.currentPlayer !== "player"
-  ) {
-    console.warn("No es el turno del jugador o el juego no está activo");
-    return false;
+export function getPlayableFor(who) {
+  if (!gameState || !PLAYERS.includes(who)) return [];
+
+  const hand = handOf(who);
+  const playable = getPlayableTiles(gameState.board, hand);
+
+  if (gameState.board.tiles.length === 0 && gameState.openingTileId) {
+    return playable.filter((p) => p.tile.id === gameState.openingTileId);
   }
+  return playable;
+}
 
-  // Buscar la ficha en la mano del jugador
-  const tileIndex = gameState.playerHand.findIndex((t) => t.id === tileId);
-  if (tileIndex === -1) {
-    console.warn("Ficha no encontrada en la mano del jugador:", tileId);
-    return false;
-  }
+/**
+ * Termina la mano: suma los puntos al ganador, cuenta la victoria y marca
+ * matchWinner si alcanza la meta (rules.targetScore).
+ */
+function endHand(winner, points = 0) {
+  if (!gameState || gameState.phase === "finished") return;
 
-  const tile = gameState.playerHand[tileIndex];
+  gameState.phase = "finished";
+  gameState.winner = winner;
+  gameState.lastHandPoints = winner === "draw" ? 0 : points;
+  gameState.lastAction = `game_ended_${winner}`;
 
-  // CORRECCIÓN CRÍTICA: Si la mesa está vacía, colocar automáticamente sin validar lado
-  if (gameState.board.tiles.length === 0) {
-    const playInfo = {
-      tile: tile,
-      side: "left",
-      needsRotate: false,
-      valid: true,
-    };
-
-    const newBoard = placeLeft(gameState.board, playInfo);
-
-    const newPlayerHand = [...gameState.playerHand];
-    newPlayerHand.splice(tileIndex, 1);
-
-    gameState = {
-      ...gameState,
-      playerHand: newPlayerHand,
-      board: newBoard,
-      lastAction: `player_played_${tileId}_first`,
-      currentPlayer: "opponent",
-    };
-
-    // Verificar si el jugador ganó
-    if (newPlayerHand.length === 0) {
-      const opponentScore = calculateHandScore(gameState.opponentHand);
-      endGame("player", opponentScore);
-      return true;
+  if (winner === "player" || winner === "opponent") {
+    if (winner === "player") {
+      gameState.playerScore += points;
+      gameState.playerWins += 1;
+    } else {
+      gameState.opponentScore += points;
+      gameState.opponentWins += 1;
     }
 
-    console.log("✅ Jugador jugó primera ficha:", tileId);
+    const winnerScore =
+      winner === "player" ? gameState.playerScore : gameState.opponentScore;
+    if (winnerScore >= gameState.options.rules.targetScore) {
+      gameState.matchWinner = winner;
+    }
+  }
+
+  console.log(
+    `🏆 Mano terminada. Ganador: ${winner}, puntos sumados: ${gameState.lastHandPoints}` +
+      (gameState.matchWinner ? `, ganador de la partida: ${gameState.matchWinner}` : "")
+  );
+}
+
+/**
+ * Comprueba el cierre (tranca) de forma inmediata: pozo vacío y ninguno de
+ * los dos puede jugar. Gana quien tenga menos puntos en mano y suma según
+ * rules.blockedScoring. Empate a puntos: nadie suma.
+ * @returns {boolean} True si la mano se cerró y terminó
+ */
+function checkBlocked() {
+  if (!gameState || gameState.phase !== "playing") return false;
+  if (gameState.stock.length > 0) return false;
+  if (getPlayableFor("player").length > 0) return false;
+  if (getPlayableFor("opponent").length > 0) return false;
+
+  gameState.isBlocked = true;
+
+  const playerPoints = calculateHandScore(gameState.playerHand);
+  const opponentPoints = calculateHandScore(gameState.opponentHand);
+
+  if (playerPoints === opponentPoints) {
+    endHand("draw", 0);
     return true;
   }
 
-  // Validar jugada en mesa no vacía
-  let playInfo = null;
-  if (side === "left" || side === null) {
-    playInfo = canPlayLeft(gameState.board, tile);
-  }
-  if ((side === "right" || (side === null && !playInfo)) && !playInfo) {
-    playInfo = canPlayRight(gameState.board, tile);
-  }
+  const winner = playerPoints < opponentPoints ? "player" : "opponent";
+  const winnerPoints = Math.min(playerPoints, opponentPoints);
+  const loserPoints = Math.max(playerPoints, opponentPoints);
+  const points =
+    gameState.options.rules.blockedScoring === "difference"
+      ? loserPoints - winnerPoints
+      : loserPoints;
 
-  if (!playInfo) {
-    console.warn("Jugada no válida:", { tileId, side });
-    return false;
-  }
-
-  // Realizar jugada
-  let newBoard;
-  if (playInfo.side === "left") {
-    newBoard = placeLeft(gameState.board, playInfo);
-  } else {
-    newBoard = placeRight(gameState.board, playInfo);
-  }
-
-  // Actualizar estado del juego
-  const newPlayerHand = [...gameState.playerHand];
-  newPlayerHand.splice(tileIndex, 1);
-
-  gameState = {
-    ...gameState,
-    playerHand: newPlayerHand,
-    board: newBoard,
-    lastAction: `player_played_${tileId}_${playInfo.side}`,
-    currentPlayer: "opponent",
-  };
-
-  // Verificar si el jugador ganó
-  if (newPlayerHand.length === 0) {
-    const opponentScore = calculateHandScore(gameState.opponentHand);
-    endGame("player", opponentScore);
-    return true;
-  }
-
-  // Verificar si el juego está bloqueado
-  checkGameBlocked();
-
-  console.log("✅ Jugador jugó ficha:", tileId, "en", playInfo.side);
+  endHand(winner, points);
   return true;
 }
 
 /**
- * Hace que el oponente IA juegue una ficha
- * @returns {Object|null} Información de la jugada realizada
+ * Coloca una ficha de un jugador.
+ * Valida turno, que la ficha esté en su mano, la apertura forzada de la
+ * primera mano y el lado. Al jugar cambia el turno; si se queda sin fichas
+ * gana la mano sumando los puntos de la mano rival. Después comprueba el
+ * cierre inmediatamente.
+ * @param {string} who - 'player' | 'opponent'
+ * @param {string} tileId - ID de la ficha a colocar
+ * @param {string|null} side - 'left' | 'right' | null (automático)
+ * @returns {boolean} True si la jugada fue válida
+ */
+export function playTile(who, tileId, side = null) {
+  if (
+    !gameState ||
+    gameState.phase !== "playing" ||
+    !PLAYERS.includes(who) ||
+    gameState.currentPlayer !== who
+  ) {
+    console.warn("No es el turno de", who, "o el juego no está activo");
+    return false;
+  }
+  if (side !== null && side !== "left" && side !== "right") {
+    console.warn("Lado no válido:", side);
+    return false;
+  }
+
+  const hand = handOf(who);
+  const tileIndex = hand.findIndex((t) => t.id === tileId);
+  if (tileIndex === -1) {
+    console.warn("Ficha no encontrada en la mano de", who, ":", tileId);
+    return false;
+  }
+  const tile = hand[tileIndex];
+
+  let playInfo;
+  let isOpening = false;
+  if (gameState.board.tiles.length === 0) {
+    if (gameState.openingTileId && tileId !== gameState.openingTileId) {
+      console.warn(
+        "La primera mano se abre con la ficha forzada:",
+        gameState.openingTileId
+      );
+      return false;
+    }
+    isOpening = true;
+    playInfo = { tile, side: "left", needsRotate: false, valid: true };
+  } else if (side === "left") {
+    playInfo = canPlayLeft(gameState.board, tile);
+  } else if (side === "right") {
+    playInfo = canPlayRight(gameState.board, tile);
+  } else {
+    playInfo = canPlayLeft(gameState.board, tile) || canPlayRight(gameState.board, tile);
+  }
+
+  if (!playInfo) {
+    console.warn("Jugada no válida:", { who, tileId, side });
+    return false;
+  }
+
+  gameState.board =
+    playInfo.side === "left"
+      ? placeLeft(gameState.board, playInfo)
+      : placeRight(gameState.board, playInfo);
+  hand.splice(tileIndex, 1);
+  gameState.lastAction = isOpening
+    ? `${who}_played_${tileId}_first`
+    : `${who}_played_${tileId}_${playInfo.side}`;
+  gameState.currentPlayer = otherPlayer(who);
+
+  if (hand.length === 0) {
+    endHand(who, calculateHandScore(handOf(otherPlayer(who))));
+    return true;
+  }
+
+  checkBlocked();
+  return true;
+}
+
+/**
+ * Roba UNA ficha del pozo para un jugador.
+ * Prohibido si tiene jugada o si el pozo está vacío (devuelve null).
+ * Si tras robar tiene jugada, sigue su turno. Si no tiene jugada:
+ * 'untilPlayable' sigue su turno mientras quede pozo (debe seguir robando)
+ * y pasa automáticamente si el pozo se vació; 'oneAndPass' pasa turno.
+ * Tras robar comprueba el cierre.
+ * @param {string} who - 'player' | 'opponent'
+ * @returns {Object|null} Ficha robada o null
+ */
+export function drawTile(who) {
+  if (
+    !gameState ||
+    gameState.phase !== "playing" ||
+    !PLAYERS.includes(who) ||
+    gameState.currentPlayer !== who
+  ) {
+    console.warn("No es el turno de", who, "o el juego no está activo");
+    return null;
+  }
+  if (getPlayableFor(who).length > 0) {
+    console.warn(who, "tiene jugada: no puede robar");
+    return null;
+  }
+  if (gameState.stock.length === 0) {
+    console.warn("No hay fichas en el pozo");
+    return null;
+  }
+
+  const drawnTile = gameState.stock.pop();
+  handOf(who).push(drawnTile);
+  gameState.lastAction = `${who}_drew_tile`;
+
+  if (getPlayableFor(who).length === 0) {
+    const { drawRule } = gameState.options.rules;
+    if (drawRule === "oneAndPass" || gameState.stock.length === 0) {
+      gameState.currentPlayer = otherPlayer(who);
+      gameState.lastAction = `${who}_drew_and_passed`;
+    }
+    // Con 'untilPlayable' y pozo con fichas, sigue su turno: debe robar otra.
+  }
+
+  checkBlocked();
+  return drawnTile;
+}
+
+/**
+ * Pasa el turno. Solo si no tiene jugada Y el pozo está vacío.
+ * Al pasar comprueba el cierre.
+ * @param {string} who - 'player' | 'opponent'
+ * @returns {boolean} True si pudo pasar
+ */
+export function passTurn(who) {
+  if (
+    !gameState ||
+    gameState.phase !== "playing" ||
+    !PLAYERS.includes(who) ||
+    gameState.currentPlayer !== who
+  ) {
+    console.warn("No es el turno de", who, "o el juego no está activo");
+    return false;
+  }
+  if (getPlayableFor(who).length > 0) {
+    console.warn(who, "tiene jugada: no puede pasar");
+    return false;
+  }
+  if (gameState.stock.length > 0) {
+    console.warn(who, "debe robar del pozo antes de pasar");
+    return false;
+  }
+
+  gameState.lastAction = `${who}_passed`;
+  gameState.currentPlayer = otherPlayer(who);
+  checkBlocked();
+  return true;
+}
+
+// --- Compatibilidad con la interfaz anterior (jugador 1) ---
+
+export function playerPlay(tileId, side = null) {
+  return playTile("player", tileId, side);
+}
+
+export function playerDrawTile() {
+  return drawTile("player");
+}
+
+export function playerPassTurn() {
+  return passTurn("player");
+}
+
+/**
+ * Hace que la IA (opponent) juegue su turno completo.
+ * Mesa vacía: la ficha de apertura forzada si la hay; si no, la que elija
+ * selectOpeningMove según la dificultad. Con jugada, selectBestMove.
+ * Sin jugada roba según rules.drawRule ('untilPlayable': de una en una
+ * hasta poder jugar o vaciar el pozo, todo dentro de esta llamada;
+ * 'oneAndPass': roba una y si puede juega, si no pasa). Nunca roba ni pasa
+ * teniendo jugada.
+ * @returns {Object|null} { action: 'play'|'draw'|'pass', tile?, side?, drawnCount, winner }
  */
 export function aiPlay() {
   if (
@@ -253,372 +582,103 @@ export function aiPlay() {
     return null;
   }
 
-  // Si la mesa está vacía, colocar primera ficha automáticamente
+  const hand = gameState.opponentHand;
+  let drawnCount = 0;
+  let lastDrawn = null;
+
+  // Sin jugada: robar según la regla (nunca teniendo jugada).
+  while (getPlayableFor("opponent").length === 0) {
+    if (gameState.stock.length === 0) {
+      passTurn("opponent");
+      return { action: "pass", drawnCount, winner: gameState.winner };
+    }
+
+    lastDrawn = drawTile("opponent");
+    if (!lastDrawn) break; // No debería ocurrir; evita bucle infinito.
+    drawnCount += 1;
+
+    if (gameState.phase !== "playing") {
+      // El robo cerró la mano (pozo vacío y nadie puede jugar).
+      return { action: "draw", tile: lastDrawn, drawnCount, winner: gameState.winner };
+    }
+    if (gameState.currentPlayer !== "opponent") {
+      // Robó y pasó: 'oneAndPass', o 'untilPlayable' vaciando el pozo.
+      return { action: "draw", tile: lastDrawn, drawnCount, winner: gameState.winner };
+    }
+    if (gameState.options.rules.drawRule === "oneAndPass") {
+      break; // Robó una y ahora sí tiene jugada: a jugar.
+    }
+    // 'untilPlayable': si aún no tiene jugada, el bucle roba otra.
+  }
+
+  // Tiene jugada: elegir ficha (apertura o jugada normal) y colocarla.
+  let tile;
+  let side = null;
   if (gameState.board.tiles.length === 0) {
-    const tile = gameState.opponentHand[0];
-    const playInfo = {
-      tile: tile,
-      side: "left",
-      needsRotate: false,
-      valid: true,
-    };
-
-    const newBoard = placeLeft(gameState.board, playInfo);
-
-    const newOpponentHand = [...gameState.opponentHand];
-    newOpponentHand.shift();
-
-    gameState = {
-      ...gameState,
-      opponentHand: newOpponentHand,
-      board: newBoard,
-      lastAction: `opponent_played_${tile.id}_first`,
-      currentPlayer: "player",
-    };
-
-    if (newOpponentHand.length === 0) {
-      const playerScore = calculateHandScore(gameState.playerHand);
-      endGame("opponent", playerScore);
-      return { action: "play", tile, side: "left", winner: "opponent" };
-    }
-
-    console.log("🤖 Oponente jugó primera ficha:", tile.id);
-    return { action: "play", tile, side: "left" };
-  }
-
-  // Usar sistema de IA con 3 niveles
-  const bestMove = selectBestMove(gameState.board, gameState.opponentHand);
-
-  if (!bestMove) {
-    // No puede jugar, intentar robar del pozo
-    if (gameState.stock.length > 0) {
-      const drawnTile = drawTileForOpponent();
-      gameState.lastAction = "opponent_drew_tile";
-      
-      // CORRECCIÓN: Después de robar, verificar si puede jugar la ficha robada
-      const playableAfterDraw = getPlayableTiles(
-        gameState.board,
-        gameState.opponentHand
-      );
-      
-      if (playableAfterDraw.length > 0) {
-        // Puede jugar después de robar, mantener su turno
-        console.log("🤖 Oponente robó ficha y puede jugar");
-        // Recursión para jugar inmediatamente
-        return aiPlay();
-      } else {
-        // No puede jugar ni después de robar, pasa turno
-        gameState.currentPlayer = "player";
-        console.log("🤖 Oponente robó ficha pero no puede jugar, pasa turno");
-        return { action: "draw", tile: drawnTile };
-      }
-    } else {
-      // Pasar turno
-      gameState.lastAction = "opponent_passed";
-      gameState.currentPlayer = "player";
-      console.log("🤖 Oponente pasó turno");
-      return { action: "pass" };
-    }
-  }
-
-  // Usar la jugada seleccionada por la IA
-  const tile = bestMove.tile;
-  const side = bestMove.side;
-  const tileIndex = gameState.opponentHand.findIndex((t) => t.id === tile.id);
-
-  let playInfo;
-
-  if (side === "left") {
-    playInfo = canPlayLeft(gameState.board, tile);
+    tile = gameState.openingTileId
+      ? hand.find((t) => t.id === gameState.openingTileId)
+      : selectOpeningMove(hand);
+    side = "left";
   } else {
-    playInfo = canPlayRight(gameState.board, tile);
+    const bestMove = selectBestMove(gameState.board, hand);
+    if (!bestMove) {
+      console.warn("La IA tiene jugada pero selectBestMove no devolvió ninguna");
+      return null;
+    }
+    tile = bestMove.tile;
+    side = bestMove.side;
   }
 
-  // Realizar jugada
-  let newBoard;
-  if (playInfo.side === "left") {
-    newBoard = placeLeft(gameState.board, playInfo);
-  } else {
-    newBoard = placeRight(gameState.board, playInfo);
+  if (!tile || !playTile("opponent", tile.id, side)) {
+    console.warn("La IA no pudo colocar la ficha elegida:", tile?.id);
+    return null;
   }
 
-  // Actualizar estado del juego
-  const newOpponentHand = [...gameState.opponentHand];
-  newOpponentHand.splice(tileIndex, 1);
-
-  gameState = {
-    ...gameState,
-    opponentHand: newOpponentHand,
-    board: newBoard,
-    lastAction: `opponent_played_${tile.id}_${playInfo.side}`,
-    currentPlayer: "player",
+  return {
+    action: "play",
+    tile,
+    side,
+    drawnCount,
+    winner: gameState.winner,
   };
-
-  // Verificar si el oponente ganó
-  if (newOpponentHand.length === 0) {
-    const playerScore = calculateHandScore(gameState.playerHand);
-    endGame("opponent", playerScore);
-    return { action: "play", tile, side: playInfo.side, winner: "opponent" };
-  }
-
-  // Verificar si el juego está bloqueado
-  checkGameBlocked();
-
-  console.log("🤖 Oponente jugó ficha:", tile.id, "en", playInfo.side);
-  return { action: "play", tile, side: playInfo.side };
 }
 
 /**
- * Roba una ficha del pozo para el jugador
- * @returns {Object|null} Ficha robada o null si no hay fichas
- */
-export function playerDrawTile() {
-  if (
-    !gameState ||
-    gameState.phase !== "playing" ||
-    gameState.currentPlayer !== "player"
-  ) {
-    console.warn("No es el turno del jugador o el juego no está activo");
-    return null;
-  }
-
-  if (gameState.stock.length === 0) {
-    console.warn("No hay fichas en el pozo");
-    return null;
-  }
-
-  const drawnTile = gameState.stock.pop();
-  gameState.playerHand.push(drawnTile);
-  gameState.lastAction = "player_drew_tile";
-  
-  // CORRECCIÓN: Después de robar, verificar si puede jugar la ficha robada
-  const playableAfterDraw = getPlayableTiles(
-    gameState.board,
-    gameState.playerHand
-  );
-  
-  if (playableAfterDraw.length > 0) {
-    // Puede jugar después de robar, mantener su turno
-    console.log("🎯 Jugador robó ficha y puede jugar");
-    // No cambiar turno
-  } else {
-    // No puede jugar ni después de robar, pasa turno
-    gameState.currentPlayer = "opponent";
-    console.log("🎯 Jugador robó ficha pero no puede jugar, pasa turno");
-  }
-
-  return drawnTile;
-}
-
-/**
- * Permite al jugador pasar su turno
- * Solo puede pasar si no tiene fichas jugables y el pozo está vacío
- * @returns {boolean} True si pudo pasar el turno exitosamente
- */
-export function playerPassTurn() {
-  if (
-    !gameState ||
-    gameState.phase !== "playing" ||
-    gameState.currentPlayer !== "player"
-  ) {
-    console.warn("No es el turno del jugador o el juego no está activo");
-    return false;
-  }
-
-  // Verificar si tiene fichas jugables
-  const playableTiles = getPlayableTiles(
-    gameState.board,
-    gameState.playerHand
-  );
-
-  if (playableTiles.length > 0) {
-    console.warn("No puedes pasar turno, tienes fichas jugables");
-    return false;
-  }
-
-  // Si hay fichas en el pozo, debe robar primero
-  if (gameState.stock.length > 0) {
-    console.warn("No puedes pasar turno, debes robar del pozo primero");
-    return false;
-  }
-
-  // Pasar turno
-  gameState.lastAction = "player_passed";
-  gameState.currentPlayer = "opponent";
-
-  console.log("🎯 Jugador pasó turno");
-
-  // Verificar si el juego está bloqueado
-  checkGameBlocked();
-
-  return true;
-}
-
-/**
- * Roba una ficha del pozo para el oponente (uso interno)
- * @returns {Object|null} Ficha robada
- */
-function drawTileForOpponent() {
-  if (gameState.stock.length === 0) return null;
-
-  const drawnTile = gameState.stock.pop();
-  gameState.opponentHand.push(drawnTile);
-  return drawnTile;
-}
-
-/**
- * Verifica si el juego está bloqueado y actualiza el estado
- */
-function checkGameBlocked() {
-  const blocked = isGameBlocked(
-    gameState.board,
-    gameState.playerHand,
-    gameState.opponentHand,
-    gameState.stock
-  );
-
-  if (blocked && !gameState.isBlocked) {
-    gameState.isBlocked = true;
-    gameState.lastAction = "game_blocked";
-
-    // Determinar ganador por menor puntuación
-    const playerScore = calculateHandScore(gameState.playerHand);
-    const opponentScore = calculateHandScore(gameState.opponentHand);
-
-    if (playerScore < opponentScore) {
-      const scoreDifference = opponentScore - playerScore;
-      endGame("player", scoreDifference);
-    } else if (opponentScore < playerScore) {
-      const scoreDifference = playerScore - opponentScore;
-      endGame("opponent", scoreDifference);
-    } else {
-      endGame("draw", 0);
-    }
-  }
-}
-
-/**
- * Calcula la puntuación de una mano
- * @param {Array} hand - Mano del jugador
- * @returns {number} Puntuación total
- */
-function calculateHandScore(hand) {
-  return hand.reduce((total, tile) => total + tile.a + tile.b, 0);
-}
-
-/**
- * Finaliza el juego
- * @param {string} winner - Ganador: 'player', 'opponent', 'draw'
- * @param {number} score - Puntuación a sumar al ganador
- */
-function endGame(winner, score = 0) {
-  gameState.phase = "finished";
-  gameState.winner = winner;
-  gameState.lastAction = `game_ended_${winner}`;
-
-  if (winner === "player") {
-    gameState.playerScore += score;
-    gameState.playerWins += 1;
-  } else if (winner === "opponent") {
-    gameState.opponentScore += score;
-    gameState.opponentWins += 1;
-  }
-
-  console.log(`🏆 Juego terminado. Ganador: ${winner}, Puntos: ${score}`);
-}
-
-/**
- * Obtiene fichas jugables para el jugador actual
- * @returns {Array} Fichas jugables con información de jugada
+ * Fichas jugables de quien tiene el turno
+ * @returns {Array} [{ tile, playInfo, sides }]
  */
 export function getCurrentPlayerPlayableTiles() {
   if (!gameState || gameState.phase !== "playing") return [];
-
-  if (gameState.currentPlayer === "player") {
-    return getPlayableTiles(gameState.board, gameState.playerHand);
-  } else {
-    return getPlayableTiles(gameState.board, gameState.opponentHand);
-  }
-}
-
-/**
- * Reinicia el juego manteniendo las puntuaciones
- * @returns {GameState} Nuevo estado del juego
- */
-export function restartGame() {
-  const options = gameState?.options || {};
-  const playerScore = gameState?.playerScore || 0;
-  const opponentScore = gameState?.opponentScore || 0;
-  const playerWins = gameState?.playerWins || 0;
-  const opponentWins = gameState?.opponentWins || 0;
-  const round = (gameState?.round || 0) + 1;
-
-  initGame({
-    ...options,
-    currentRound: round,
-  });
-
-  if (gameState) {
-    gameState.playerScore = playerScore;
-    gameState.opponentScore = opponentScore;
-    gameState.playerWins = playerWins;
-    gameState.opponentWins = opponentWins;
-  }
-
-  return gameState;
-}
-
-/**
- * Reinicia completamente el juego (puntuaciones a cero)
- * @returns {GameState} Nuevo estado del juego
- */
-export function resetGame() {
-  const options = gameState?.options || {};
-
-  initGame({
-    ...options,
-    currentRound: 1,
-  });
-
-  if (gameState) {
-    gameState.playerScore = 0;
-    gameState.opponentScore = 0;
-    gameState.playerWins = 0;
-    gameState.opponentWins = 0;
-  }
-
-  return gameState;
+  return getPlayableFor(gameState.currentPlayer);
 }
 
 /**
  * Obtiene estadísticas del juego
- * @returns {Object} Estadísticas
+ * @returns {Object|null} Estadísticas
  */
 export function getGameStats() {
   if (!gameState) return null;
 
-  const playerPlayable = getPlayableTiles(
-    gameState.board,
-    gameState.playerHand
-  );
-  const opponentPlayable = getPlayableTiles(
-    gameState.board,
-    gameState.opponentHand
-  );
-
   return {
     phase: gameState.phase,
     currentPlayer: gameState.currentPlayer,
+    starter: gameState.starter,
+    openingTileId: gameState.openingTileId,
+    mode: gameState.options.mode,
+    targetScore: gameState.options.rules.targetScore,
+    rules: { ...gameState.options.rules },
     playerTilesCount: gameState.playerHand.length,
     opponentTilesCount: gameState.opponentHand.length,
     stockCount: gameState.stock.length,
     boardCount: gameState.board.tiles.length,
-    playerPlayableTiles: playerPlayable.length,
-    opponentPlayableTiles: opponentPlayable.length,
+    playerPlayableTiles: getPlayableFor("player").length,
+    opponentPlayableTiles: getPlayableFor("opponent").length,
     playerScore: gameState.playerScore,
     opponentScore: gameState.opponentScore,
     isBlocked: gameState.isBlocked,
     winner: gameState.winner,
+    matchWinner: gameState.matchWinner,
+    lastHandPoints: gameState.lastHandPoints,
     round: gameState.round,
     totalRounds: gameState.totalRounds,
     playerWins: gameState.playerWins,
