@@ -167,6 +167,29 @@
           </div>
 
           <div class="setting-row">
+            <label for="setColorblind">Ayuda para daltonismo</label>
+            <input type="checkbox" id="setColorblind" />
+          </div>
+
+          <div class="setting-row">
+            <label for="setTileStyle">Aspecto de las fichas</label>
+            <select id="setTileStyle">
+              <option value="clasicas" selected>Clásicas (solo puntos)</option>
+              <option value="puntos-numero">Puntos y número</option>
+              <option value="solo-numeros">Solo números</option>
+            </select>
+          </div>
+
+          <div class="setting-row hidden" id="tileNumberSizeRow">
+            <label for="setTileNumberSize">Tamaño del número</label>
+            <select id="setTileNumberSize">
+              <option value="0.85">Normal</option>
+              <option value="1" selected>Grande</option>
+              <option value="1.25">Muy grande</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
             <label for="setTheme">Tema</label>
             <select id="setTheme">
               <option value="clasico" selected>Clásico</option>
@@ -258,7 +281,7 @@
             <span class="stat-label">Mano</span>
             <span class="stat-value" id="roundNumber">1</span>
           </div>
-          <div class="stat-item">
+          <div class="stat-item" id="stockStat">
             <span class="stat-label">Pozo</span>
             <span class="stat-value" id="stockCount">14</span>
           </div>
@@ -310,7 +333,7 @@
         playTile,
         drawTile,
         passTurn,
-        aiPlay,
+        aiPlayStep,
         getGameState,
         getPlayableFor,
         restartGame,
@@ -327,7 +350,11 @@
         showVictoryModal,
         showBlockedModal,
         setBoardView,
-        setPendingEndSelection
+        setPendingEndSelection,
+        animatePlacementFlight,
+        animateDrawFlight,
+        setColorblindAid,
+        setTileStyle
       } from './src/js/ui.js'
       import { initAudio } from './src/js/audio.js'
       import { initConfetti, launchConfetti } from './src/js/confetti.js'
@@ -346,7 +373,10 @@
         difficulty: 'medium',
         sound: true,
         boardView: 'full',
-        theme: 'clasico'
+        theme: 'clasico',
+        colorblind: false,
+        tileStyle: 'clasicas',
+        tileNumberSize: 1
       }
 
       // Acceder a localStorage puede lanzar (cookies bloqueadas o el
@@ -376,13 +406,16 @@
             blockedScoring: ['opponentPoints', 'difference'],
             difficulty: ['easy', 'medium', 'hard'],
             boardView: ['full', 'large'],
-            theme: ['clasico', 'madera', 'oscuro']
+            theme: ['clasico', 'madera', 'oscuro'],
+            tileStyle: ['clasicas', 'puntos-numero', 'solo-numeros'],
+            tileNumberSize: [0.85, 1, 1.25]
           }
           const clean = { ...DEFAULT_SETTINGS }
           for (const [key, allowed] of Object.entries(valid)) {
             if (allowed.includes(saved[key])) clean[key] = saved[key]
           }
           if (typeof saved.sound === 'boolean') clean.sound = saved.sound
+          if (typeof saved.colorblind === 'boolean') clean.colorblind = saved.colorblind
           return clean
         } catch {
           return { ...DEFAULT_SETTINGS }
@@ -402,6 +435,12 @@
       let audioManager = null
       let gameInterval = null
       let aiTimer = null
+      // Secuencia del turno de la máquina paso a paso: el número
+      // invalida pasos viejos si se va al menú o se reinicia en
+      // mitad de un robo, y el contador lleva las fichas robadas
+      // seguidas para el mensaje y para acortar la pausa.
+      let aiSequence = 0
+      let aiDrawnThisTurn = 0
       // Evita repetir sonido, confeti y modal en cada revisión del temporizador
       let finishedResultShown = false
       // Ficha elegida que encaja en los dos extremos, a la espera de
@@ -626,6 +665,24 @@
         $('setTheme').addEventListener('change', (e) => {
           applyTheme(e.target.value)
         })
+
+        // Ayuda para daltonismo: solo cambia cómo se ve (símbolos
+        // además de color), así que también se puede cambiar en
+        // mitad de la partida.
+        $('setColorblind').addEventListener('change', (e) => {
+          applyColorblind(e.target.checked)
+        })
+
+        // Aspecto de las fichas: ajuste aparte de la ayuda para
+        // daltonismo, también solo visual y cambiable en mitad de
+        // partida. El tamaño del número solo se enseña con
+        // «Solo números».
+        $('setTileStyle').addEventListener('change', (e) => {
+          applyTileStyle(e.target.value, settings.tileNumberSize)
+        })
+        $('setTileNumberSize').addEventListener('change', (e) => {
+          applyTileStyle(settings.tileStyle, Number(e.target.value))
+        })
       }
 
       // Pone el tema elegido y lo guarda. El tema manda desde el
@@ -650,6 +707,46 @@
         if (meta) meta.setAttribute('content', colors[settings.theme] || colors.clasico)
       }
 
+      // Activa o apaga la ayuda para daltonismo y la guarda. El
+      // atributo data-colorblind del <html> manda en el CSS de
+      // símbolos que sustituyen al color. El número de las fichas
+      // ya no va aquí: es el ajuste «Aspecto de las fichas».
+      function applyColorblind(on) {
+        settings.colorblind = !!on
+        document.documentElement.dataset.colorblind = settings.colorblind
+          ? 'on'
+          : 'off'
+        setColorblindAid(settings.colorblind)
+        saveSettings()
+        const box = $('setColorblind')
+        if (box) box.checked = settings.colorblind
+        updateUI()
+      }
+
+      // Pone el aspecto de las fichas y el tamaño del número
+      // grande, y los guarda. setTileStyle hace que mesa y mano
+      // se redibujen con el aspecto elegido; la lista admite
+      // aspectos futuros sin rehacer el ajuste.
+      function applyTileStyle(style, numberSize) {
+        settings.tileStyle = ['clasicas', 'puntos-numero', 'solo-numeros'].includes(style)
+          ? style
+          : 'clasicas'
+        settings.tileNumberSize = [0.85, 1, 1.25].includes(Number(numberSize))
+          ? Number(numberSize)
+          : 1
+        setTileStyle(settings.tileStyle, settings.tileNumberSize)
+        saveSettings()
+        const select = $('setTileStyle')
+        if (select) select.value = settings.tileStyle
+        const sizeSelect = $('setTileNumberSize')
+        if (sizeSelect) sizeSelect.value = String(settings.tileNumberSize)
+        const sizeRow = $('tileNumberSizeRow')
+        if (sizeRow) {
+          sizeRow.classList.toggle('hidden', settings.tileStyle !== 'solo-numeros')
+        }
+        updateUI()
+      }
+
       function applySettingsToUI() {
         $('setTargetScore').value = String(settings.targetScore)
         $('setDrawRule').value = settings.drawRule
@@ -658,6 +755,18 @@
         $('setDifficulty').value = settings.difficulty
         $('menuDifficulty').value = settings.difficulty
         $('setSound').checked = settings.sound
+        $('setColorblind').checked = settings.colorblind
+        document.documentElement.dataset.colorblind = settings.colorblind
+          ? 'on'
+          : 'off'
+        setColorblindAid(settings.colorblind)
+        $('setTileStyle').value = settings.tileStyle
+        $('setTileNumberSize').value = String(settings.tileNumberSize)
+        $('tileNumberSizeRow').classList.toggle(
+          'hidden',
+          settings.tileStyle !== 'solo-numeros'
+        )
+        setTileStyle(settings.tileStyle, settings.tileNumberSize)
         $('setBoardView').value = settings.boardView
         setBoardView(settings.boardView)
         document.documentElement.dataset.theme = settings.theme
@@ -686,7 +795,7 @@
         }
         $('btnAbandon').classList.toggle('hidden', !locked)
         $('settingsLockNote').textContent = locked
-          ? 'Hay una partida en curso: las reglas están bloqueadas. Para cambiarlas, abandona la partida y empieza otra. El sonido, la vista de la mesa y el tema sí puedes cambiarlos.'
+          ? 'Hay una partida en curso: las reglas están bloqueadas. Para cambiarlas, abandona la partida y empieza otra. El sonido, la vista de la mesa, el tema, la ayuda para daltonismo y el aspecto de las fichas sí puedes cambiarlos.'
           : 'Las reglas se aplican a la próxima partida que empieces.'
 
         document.querySelectorAll('[data-rule]').forEach((s) => (s.disabled = locked))
@@ -720,6 +829,8 @@
             <li>La cadena se coloca en serpiente desde el centro de la mesa, girando en los bordes como en una mesa de verdad. Los dos extremos libres brillan: si una ficha encaja en los dos, tócala y luego toca el extremo iluminado donde quieres ponerla.</li>
             <li>En Ajustes puedes elegir la vista de la mesa: «Mesa completa» encoge las fichas para ver toda la cadena y «Fichas grandes» las mantiene legibles y desplaza la vista. Se puede cambiar en mitad de la partida, también con el botón de la mesa.</li>
             <li>En Ajustes también puedes elegir el tema: «Clásico», «Madera y marfil» u «Oscuro moderno». Solo cambia los colores, se puede cambiar en mitad de la partida y queda guardado.</li>
+            <li>En Ajustes, la «Ayuda para daltonismo» marca los extremos con símbolos (● y ▲) y las fichas jugables con ✓, para no depender solo del color. Se puede cambiar en mitad de la partida.</li>
+            <li>En Ajustes, el «Aspecto de las fichas» deja elegir entre «Clásicas» (solo puntos), «Puntos y número» (el número en la esquina de cada mitad) y «Solo números» (número grande en cada mitad, sin puntos, con tamaño ajustable), para quien le cuesta contar los puntos. También se puede cambiar en mitad de la partida.</li>
             <li>La partida se guarda sola en este teléfono después de cada jugada: si cierras el juego, al volver puedes continuarla desde el menú. En 1 contra 1 local, al continuar se pasa primero el teléfono a quien tiene el turno.</li>
             <li>Gana la partida quien llegue a ${settings.targetScore} puntos.</li>
           </ul>`
@@ -728,8 +839,7 @@
       function showMenu() {
         cancelPendingEnd(false)
         screen = 'menu'
-        clearTimeout(aiTimer)
-        aiTimer = null
+        cancelAiSequence()
         hideModal()
         $('passScreen').classList.add('hidden')
         $('gameContainer').classList.add('hidden')
@@ -917,6 +1027,27 @@
         return state.mode === 'local' || state.currentPlayer === 'player'
       }
 
+      // Rectángulo en pantalla de un elemento, copiado para poder
+      // animar el vuelo de una ficha desde ahí aunque la pantalla
+      // se redibuje entre medias.
+      function rectOf(el) {
+        const r = el?.getBoundingClientRect?.()
+        if (!r || !r.width || !r.height) return null
+        return { left: r.left, top: r.top, width: r.width, height: r.height }
+      }
+
+      // De dónde sale volando la ficha robada: el contador del pozo.
+      function stockRect() {
+        return rectOf($('stockStat')) || rectOf($('btn-draw'))
+      }
+
+      function cancelAiSequence() {
+        aiSequence += 1
+        clearTimeout(aiTimer)
+        aiTimer = null
+        aiDrawnThisTurn = 0
+      }
+
       // Tras una acción humana: actualizar y pasar el turno a quien toque
       function afterHumanAction(previousPlayer) {
         persistSavedGame()
@@ -978,7 +1109,9 @@
           pendingEnd = { tileId, who }
           setPendingEndSelection(pendingEnd)
           setMessage(
-            'Esa ficha encaja en los dos extremos: toca el extremo iluminado donde quieres ponerla.'
+            settings.colorblind
+              ? 'Esa ficha encaja en los dos extremos: toca el extremo ● o el ▲ donde quieres ponerla.'
+              : 'Esa ficha encaja en los dos extremos: toca el extremo iluminado donde quieres ponerla.'
           )
           updateUI()
           return
@@ -1009,10 +1142,18 @@
       }
 
       function doPlay(who, tileId, side) {
+        // Sitio de la ficha en tu mano antes de colocarla, para que
+        // se la vea llegar volando a su hueco de la cadena.
+        const fromRect = rectOf(
+          $('playerHand')?.querySelector(`.player-tile[data-id="${tileId}"]`)
+        )
         if (playTile(who, tileId, side)) {
           audioManager?.playSFX('place')
           setMessage('')
           afterHumanAction(who)
+          if (getGameState()?.mode === 'ai') {
+            animatePlacementFlight(tileId, fromRect)
+          }
         }
       }
 
@@ -1035,6 +1176,7 @@
           return
         }
 
+        const fromRect = stockRect()
         const drawn = drawTile(who)
         if (!drawn) return
         audioManager?.playSFX('draw')
@@ -1051,6 +1193,12 @@
           audioManager?.playSFX('pass')
         }
         afterHumanAction(who)
+        // La ficha se ve venir del pozo a tu mano. En local no: si
+        // al robar pasó el turno, manda la pantalla de pasar el
+        // teléfono y no hay que enseñar la ficha robada.
+        if (getGameState()?.mode === 'ai') {
+          animateDrawFlight(who, fromRect, drawn.id)
+        }
       }
 
       function handlePassTurn() {
@@ -1091,15 +1239,42 @@
           )
         } else {
           setMessage(
-            `Tienes ${playable.length} ficha${playable.length > 1 ? 's' : ''} jugable${playable.length > 1 ? 's' : ''}, marcada${playable.length > 1 ? 's' : ''} en verde.`
+            settings.colorblind
+              ? `Tienes ${playable.length} ficha${playable.length > 1 ? 's' : ''} jugable${playable.length > 1 ? 's' : ''}, marcada${playable.length > 1 ? 's' : ''} con ✓.`
+              : `Tienes ${playable.length} ficha${playable.length > 1 ? 's' : ''} jugable${playable.length > 1 ? 's' : ''}, marcada${playable.length > 1 ? 's' : ''} en verde.`
           )
           highlightPlayableTiles()
         }
       }
 
       // ---------- Turno de la máquina ----------
+      // Paso a paso, como un jugador humano: si no puede jugar roba
+      // UNA ficha, se ve crecer su mano y bajar el pozo, espera una
+      // pausa breve y repite hasta poder jugar o vaciar el pozo.
+      // Antes robaba todas de golpe dentro de una sola llamada y
+      // resultaba confuso (Petru, 2026-12-28). Tras cada paso se
+      // guarda la partida: si se cierra en mitad del robo, al
+      // continuar la máquina sigue desde ahí, con el estado coherente.
+      function aiReducedMotion() {
+        try {
+          return !!window.matchMedia?.('(prefers-reduced-motion: reduce)')
+            ?.matches
+        } catch {
+          return false
+        }
+      }
+
+      // Pausa antes del siguiente paso: la primera, de pensar; entre
+      // robos se acorta si roba muchas seguidas, sin bajar del vuelo
+      // de la ficha. Con menos movimiento, todo más corto y sin vuelo.
+      function aiStepDelay() {
+        if (aiReducedMotion()) return aiDrawnThisTurn === 0 ? 300 : 200
+        if (aiDrawnThisTurn === 0) return 750
+        return Math.max(500, 720 - aiDrawnThisTurn * 70)
+      }
+
       function maybeScheduleAi() {
-        clearTimeout(aiTimer)
+        cancelAiSequence()
         const state = getGameState()
         if (
           screen !== 'game' ||
@@ -1110,25 +1285,87 @@
         ) {
           return
         }
-        aiTimer = setTimeout(() => {
-          aiTimer = null
-          const before = getGameState()
-          if (!before || before.phase !== 'playing' || before.currentPlayer !== 'opponent') return
-          const result = aiPlay()
-          if (result?.action === 'play') {
-            audioManager?.playSFX('place')
-            setMessage('')
-          } else if (result?.action === 'draw') {
-            audioManager?.playSFX('draw')
-            setMessage('')
-          }
-          else if (result?.action === 'pass') {
+        if (getPlayableFor('opponent').length === 0 && state.stock.length > 0) {
+          setMessage('La máquina no puede jugar: roba del pozo…')
+        }
+        scheduleAiStep(aiSequence)
+      }
+
+      function scheduleAiStep(sequence) {
+        clearTimeout(aiTimer)
+        aiTimer = setTimeout(() => runAiStep(sequence), aiStepDelay())
+      }
+
+      function runAiStep(sequence) {
+        if (sequence !== aiSequence) return
+        aiTimer = null
+        const before = getGameState()
+        if (
+          screen !== 'game' ||
+          !before ||
+          before.mode !== 'ai' ||
+          before.phase !== 'playing' ||
+          before.currentPlayer !== 'opponent'
+        ) {
+          return
+        }
+        // Orígenes de vuelo antes de actuar: su mano si va a colocar,
+        // el pozo si va a robar.
+        const handRect = rectOf($('opponentHand'))
+        const pozoRect = stockRect()
+        const result = aiPlayStep()
+        if (!result) return
+
+        if (result.action === 'draw') {
+          aiDrawnThisTurn += 1
+          audioManager?.playSFX('draw')
+          const after = getGameState()
+          if (after.phase !== 'playing') {
+            setMessage('La máquina roba la última ficha del pozo.')
+          } else if (after.currentPlayer !== 'opponent') {
+            setMessage(
+              'La máquina roba una ficha y sigue sin poder jugar: pasa.'
+            )
             audioManager?.playSFX('pass')
-            setMessage('La IA pasa.')
+          } else if (getPlayableFor('opponent').length > 0) {
+            setMessage(
+              aiDrawnThisTurn > 1
+                ? `La máquina roba otra ficha (lleva ${aiDrawnThisTurn}) y ya puede jugar.`
+                : 'La máquina roba una ficha y ya puede jugar.'
+            )
+          } else {
+            setMessage(
+              aiDrawnThisTurn > 1
+                ? `Sigue sin encajar: la máquina roba otra ficha… (lleva ${aiDrawnThisTurn})`
+                : 'La máquina roba una ficha del pozo…'
+            )
           }
           persistSavedGame()
           updateUI()
-        }, 900)
+          animateDrawFlight(
+            'opponent',
+            pozoRect,
+            null,
+            aiReducedMotion() ? 0 : Math.max(320, 450 - aiDrawnThisTurn * 35)
+          )
+          if (result.continuesTurn) scheduleAiStep(sequence)
+          else aiDrawnThisTurn = 0
+          return
+        }
+
+        if (result.action === 'play') {
+          audioManager?.playSFX('place')
+          setMessage('')
+          persistSavedGame()
+          updateUI()
+          animatePlacementFlight(result.tile?.id, handRect)
+        } else if (result.action === 'pass') {
+          audioManager?.playSFX('pass')
+          setMessage('La máquina no puede jugar y el pozo está vacío: pasa.')
+          persistSavedGame()
+          updateUI()
+        }
+        aiDrawnThisTurn = 0
       }
 
       // ---------- Revisión periódica y fin de mano ----------

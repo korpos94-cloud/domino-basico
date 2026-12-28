@@ -17,7 +17,14 @@ const defaultOptions = {
     borderRadius: 8,
     orientation: 'vertical',
     highlight: false,
-    highlightColor: 'var(--playable)'
+    highlightColor: 'var(--playable)',
+    // Aspecto de la ficha: 'clasicas' (solo puntos),
+    // 'puntos-numero' (puntos + número en la esquina) o
+    // 'solo-numeros' (número grande en cada mitad, sin puntos).
+    // La lista admite aspectos futuros sin tocar a quien dibuja.
+    tileStyle: 'clasicas',
+    // Escala del número grande de 'solo-numeros' (1 = normal).
+    numberScale: 1
 };
 
 /**
@@ -124,6 +131,47 @@ export function renderTile(tile, userOptions = {}) {
     const firstValue = tile.orientation === options.orientation ? tile.a : tile.b;
     const secondValue = tile.orientation === options.orientation ? tile.b : tile.a;
     
+    // Aspecto de la ficha (ajuste «Aspecto de las fichas», aparte
+    // de la ayuda para daltonismo):
+    // - 'puntos-numero': número de cada mitad en una esquina, en un
+    //   circulito con contraste propio (fondo de ficha y borde/letra
+    //   del color de los puntos), legible en los tres temas.
+    // - 'solo-numeros': número grande centrado en cada mitad y sin
+    //   puntos, para quien le cuesta contarlos. El número se dibuja
+    //   siempre derecho en las coordenadas de la ficha (la ficha
+    //   girada de la mesa se dibuja ya en su orientación, no se
+    //   rota el dibujo), así nunca queda del revés. Su tamaño va
+    //   con la escala elegida y con tope para no salirse de la
+    //   mitad ni tapar el borde de la ficha.
+    const tileStyle = ['clasicas', 'puntos-numero', 'solo-numeros'].includes(options.tileStyle)
+        ? options.tileStyle
+        : 'clasicas';
+    const numberBadge = (value, cx, cy) => {
+        if (tileStyle !== 'puntos-numero') return '';
+        const r = Math.max(5, Math.min(width, height) * 0.17);
+        return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${options.color}" stroke="${options.dotColor}" stroke-width="1.2" />` +
+            `<text x="${cx}" y="${cy}" fill="${options.dotColor}" font-size="${r * 1.3}" font-weight="700" font-family="system-ui, sans-serif" text-anchor="middle" dominant-baseline="central">${value}</text>`;
+    };
+    const badgeR = Math.max(5, Math.min(width, height) * 0.17);
+    const bigNumber = (value, half) => {
+        if (tileStyle !== 'solo-numeros') return '';
+        const scale = Math.min(1.35, Math.max(0.7, Number(options.numberScale) || 1));
+        const halfMin = Math.min(half.width, half.height);
+        const fontSize = Math.min(halfMin * 0.8, halfMin * 0.58 * scale);
+        const cx = half.x + half.width / 2;
+        const cy = half.y + half.height / 2;
+        return `<text class="tile-big-number" x="${cx}" y="${cy}" fill="${options.dotColor}" font-size="${fontSize.toFixed(1)}" font-weight="800" font-family="system-ui, sans-serif" text-anchor="middle" dominant-baseline="central">${value}</text>`;
+    };
+    const numbers =
+        numberBadge(firstValue, badgeR + 1, badgeR + 1) +
+        numberBadge(secondValue, width - badgeR - 1, height - badgeR - 1) +
+        bigNumber(firstValue, firstHalf) +
+        bigNumber(secondValue, secondHalf);
+    const dots = tileStyle === 'solo-numeros'
+        ? ''
+        : generateDots(firstValue, firstHalf, options) +
+          generateDots(secondValue, secondHalf, options);
+
     // Generar línea divisoria
     const dividerLine = isVertical 
         ? `<line x1="${options.borderWidth}" y1="${halfHeight}" x2="${width - options.borderWidth}" y2="${halfHeight}" stroke="${options.borderColor}" stroke-width="${options.borderWidth}" />`
@@ -148,11 +196,9 @@ export function renderTile(tile, userOptions = {}) {
     <!-- Línea divisoria -->
     ${dividerLine}
     
-    <!-- Puntos del primer extremo -->
-    ${generateDots(firstValue, firstHalf, options)}
-    
-    <!-- Puntos del segundo extremo -->
-    ${generateDots(secondValue, secondHalf, options)}
+    <!-- Puntos (salvo en «Solo números») y números según el aspecto -->
+    ${dots}
+    ${numbers}
 </svg>`;
     
     return svg;

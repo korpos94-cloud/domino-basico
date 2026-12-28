@@ -2790,3 +2790,181 @@ input[type="checkbox"]:focus-visible {
     transition: none;
   }
 }
+
+/* --- Vuelos de ficha: del pozo a la mano y de la mano a la mesa ---
+   Copia temporal que crea ui.js (flyTileTo) y retira al llegar.
+   No recibe toques: tocar durante la animación sigue funcionando
+   sobre la pantalla real de debajo. */
+.tile-flight {
+  position: fixed;
+  z-index: 999;
+  margin: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
+  will-change: transform, opacity;
+}
+
+.tile-flight .domino-tile,
+.tile-flight svg {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  display: block;
+}
+
+/* La ficha recién robada por la máquina entra igual que la tuya. */
+.ai-hand-area .tile-wrapper.drawn {
+  animation: tileDrawnSoft 0.32s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile-flight {
+    display: none;
+  }
+
+  .ai-hand-area .tile-wrapper.drawn {
+    animation: none;
+  }
+}
+
+/* --- Ayuda para daltonismo ---
+   Nada importante se distingue solo por color: extremos con
+   símbolo y borde distinto (● continuo / ▲ discontinuo), fichas
+   jugables con ✓ y levantadas, turno y marcador con símbolo y
+   texto, y botones apagados en gris con borde discontinuo.
+   Los distintivos van en blanco y negro a propósito: contrastan
+   igual en los tres temas (clásico, madera y oscuro). */
+.end-marker {
+  display: none;
+}
+
+html[data-colorblind="on"] .end-marker {
+  position: absolute;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: #ffffff;
+  color: #111111;
+  border: 2px solid #111111;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+html[data-colorblind="on"] .snake-tile .end-marker {
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+html[data-colorblind="on"] .board-end-target .end-marker {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+html[data-colorblind="on"] .end-marker-left {
+  border-radius: 50%;
+}
+
+html[data-colorblind="on"] .end-marker-right {
+  border-radius: 3px;
+}
+
+html[data-colorblind="on"] .snake-tile.board-end-tile[data-end="left"] .domino-tile {
+  box-shadow: 0 0 0 3px #ffffff, 0 0 0 5px #111111;
+}
+
+html[data-colorblind="on"] .snake-tile.board-end-tile[data-end="right"] .domino-tile {
+  outline: 3px dashed #ffffff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #111111;
+}
+
+html[data-colorblind="on"] .board-end-target[data-end="left"] {
+  border: 3px solid #ffffff;
+  outline: 2px solid #111111;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+html[data-colorblind="on"] .board-end-target[data-end="right"] {
+  border: 3px dashed #ffffff;
+  outline: 2px solid #111111;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+/* Fichas jugables: ✓ en distintivo blanco y negro, borde doble
+   blanco/negro y un poco levantadas. La elegida, borde doble. */
+.playable-indicator {
+  color: transparent;
+  font-size: 0;
+}
+
+html[data-colorblind="on"] .playable-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  top: 2px;
+  right: 2px;
+  background: #111111;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  animation: none;
+}
+
+html[data-colorblind="on"] .player-hand-area .tile-playable {
+  transform: translateY(-4px);
+}
+
+html[data-colorblind="on"] .tile-playable .domino-tile {
+  box-shadow: 0 0 0 3px #111111, 0 0 0 5px #ffffff;
+}
+
+html[data-colorblind="on"] .tile-selected .domino-tile {
+  outline: 4px double #ffffff;
+  outline-offset: 2px;
+}
+
+/* Turno, mensaje y marcador: símbolo y texto, no solo color. */
+html[data-colorblind="on"] #turnIndicator {
+  border: 2px solid var(--text-soft);
+  font-weight: 800;
+}
+
+html[data-colorblind="on"] #turnIndicator::before {
+  content: "▶ ";
+}
+
+html[data-colorblind="on"] .game-message:not(:empty) {
+  border: 2px solid var(--text-soft);
+  font-weight: 700;
+}
+
+html[data-colorblind="on"] .player-score .stat-value,
+html[data-colorblind="on"] .opponent-score .stat-value {
+  color: var(--text-primary);
+}
+
+html[data-colorblind="on"] #playerScoreLabel::before {
+  content: "● ";
+}
+
+html[data-colorblind="on"] #opponentScoreLabel::before {
+  content: "▲ ";
+}
+
+/* Botones apagados: gris y borde discontinuo, no solo más tenues. */
+html[data-colorblind="on"] .control-btn:disabled {
+  filter: grayscale(1);
+  border: 2px dashed var(--text-muted);
+  opacity: 0.55;
+}

@@ -578,16 +578,19 @@ export function playerPassTurn() {
 }
 
 /**
- * Hace que la IA (opponent) juegue su turno completo.
- * Mesa vacía: la ficha de apertura forzada si la hay; si no, la que elija
- * selectOpeningMove según la dificultad. Con jugada, selectBestMove.
- * Sin jugada roba según rules.drawRule ('untilPlayable': de una en una
- * hasta poder jugar o vaciar el pozo, todo dentro de esta llamada;
- * 'oneAndPass': roba una y si puede juega, si no pasa). Nunca roba ni pasa
+ * Hace UNA sola acción visible del turno de la máquina: robar una
+ * ficha, pasar o colocar una ficha. La interfaz la llama paso a paso
+ * con una pausa entre robos, para que se vea robar de una en una como
+ * un jugador humano, en vez de robar varias de golpe dentro de una
+ * sola llamada (petición de Petru, 2026-12-28).
+ * Sin jugada roba según rules.drawRule ('untilPlayable': una cada vez
+ * hasta poder jugar o vaciar el pozo; 'oneAndPass': roba una y si
+ * puede juega en el paso siguiente, si no pasa). Nunca roba ni pasa
  * teniendo jugada.
- * @returns {Object|null} { action: 'play'|'draw'|'pass', tile?, side?, drawnCount, winner }
+ * @returns {Object|null} { action: 'play'|'draw'|'pass', tile?, side?,
+ *   drawnCount: 0|1, continuesTurn, winner }
  */
-export function aiPlay() {
+export function aiPlayStep() {
   if (
     !gameState ||
     gameState.phase !== "playing" ||
@@ -598,32 +601,29 @@ export function aiPlay() {
   }
 
   const hand = gameState.opponentHand;
-  let drawnCount = 0;
-  let lastDrawn = null;
+  const continuesTurn = () =>
+    gameState.phase === "playing" && gameState.currentPlayer === "opponent";
 
-  // Sin jugada: robar según la regla (nunca teniendo jugada).
-  while (getPlayableFor("opponent").length === 0) {
+  // Sin jugada: robar UNA ficha o pasar si el pozo está vacío.
+  if (getPlayableFor("opponent").length === 0) {
     if (gameState.stock.length === 0) {
       passTurn("opponent");
-      return { action: "pass", drawnCount, winner: gameState.winner };
+      return {
+        action: "pass",
+        drawnCount: 0,
+        continuesTurn: continuesTurn(),
+        winner: gameState.winner,
+      };
     }
-
-    lastDrawn = drawTile("opponent");
-    if (!lastDrawn) break; // No debería ocurrir; evita bucle infinito.
-    drawnCount += 1;
-
-    if (gameState.phase !== "playing") {
-      // El robo cerró la mano (pozo vacío y nadie puede jugar).
-      return { action: "draw", tile: lastDrawn, drawnCount, winner: gameState.winner };
-    }
-    if (gameState.currentPlayer !== "opponent") {
-      // Robó y pasó: 'oneAndPass', o 'untilPlayable' vaciando el pozo.
-      return { action: "draw", tile: lastDrawn, drawnCount, winner: gameState.winner };
-    }
-    if (gameState.options.rules.drawRule === "oneAndPass") {
-      break; // Robó una y ahora sí tiene jugada: a jugar.
-    }
-    // 'untilPlayable': si aún no tiene jugada, el bucle roba otra.
+    const drawnTile = drawTile("opponent");
+    if (!drawnTile) return null;
+    return {
+      action: "draw",
+      tile: drawnTile,
+      drawnCount: 1,
+      continuesTurn: continuesTurn(),
+      winner: gameState.winner,
+    };
   }
 
   // Tiene jugada: elegir ficha (apertura o jugada normal) y colocarla.
@@ -653,9 +653,37 @@ export function aiPlay() {
     action: "play",
     tile,
     side,
-    drawnCount,
+    drawnCount: 0,
+    continuesTurn: continuesTurn(),
     winner: gameState.winner,
   };
+}
+
+/**
+ * Hace que la IA (opponent) juegue su turno completo de una vez,
+ * encadenando los pasos de aiPlayStep sin pausas. La pantalla ya no
+ * lo usa (prefiere los pasos visibles), pero queda para las pruebas
+ * y simulaciones de partidas completas.
+ * @returns {Object|null} { action: 'play'|'draw'|'pass', tile?, side?, drawnCount, winner }
+ */
+export function aiPlay() {
+  let drawnCount = 0;
+  let lastDrawn = null;
+  // Tope de seguridad: en una mano nunca hacen falta tantos pasos
+  // (como mucho se roba todo el pozo y se coloca una ficha).
+  for (let step = 0; step < 40; step++) {
+    const result = aiPlayStep();
+    if (!result) return null;
+    if (result.action === "draw") {
+      drawnCount += 1;
+      lastDrawn = result.tile;
+      if (result.continuesTurn) continue;
+      return { action: "draw", tile: lastDrawn, drawnCount, winner: result.winner };
+    }
+    return { ...result, drawnCount };
+  }
+  console.warn("La IA superó el tope de pasos de su turno");
+  return null;
 }
 
 /**

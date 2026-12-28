@@ -3,11 +3,12 @@
    Cache First, Network Fallback Strategy
    ======================================== */
 
-// v18: arreglo de la mesa en serpiente y de la mano (la cadena se
-// veía separada y cortada en el teléfono). Antes v17: temas,
-// guardado, pulido y auditoría. Cada versión se precarga entera
-// para que el teléfono no mezcle archivos de dos versiones.
-const CACHE_NAME = 'domino-cache-v18';
+// v19: la máquina roba de una en una con pausa y mensaje, y las
+// fichas vuelan del pozo a la mano y de la mano a la mesa. Antes
+// v18: arreglo de la mesa en serpiente y de la mano. Cada versión
+// se precarga entera para que el teléfono no mezcle archivos de
+// dos versiones.
+const CACHE_NAME = 'domino-cache-v19';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

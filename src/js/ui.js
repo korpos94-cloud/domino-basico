@@ -40,6 +40,51 @@ export function getBoardView() {
  */
 let pendingEndSelection = null;
 
+/**
+ * Ayuda para daltonismo: solo lo que sustituye al color (símbolos
+ * ●/▲ en los extremos, ✓ en las jugables, bordes continuo y
+ * discontinuo). Solo cambia cómo se ve; lo guarda index.html en
+ * los ajustes y nos lo pasa con setColorblindAid(). Los
+ * marcadores de extremo van siempre en el dibujo y el CSS los
+ * enseña solo con la ayuda activada (html[data-colorblind="on"]),
+ * así cambiarla en mitad de partida es instantáneo.
+ */
+let colorblindAid = false;
+
+export function setColorblindAid(on) {
+  colorblindAid = !!on;
+}
+
+export function getColorblindAid() {
+  return colorblindAid;
+}
+
+/**
+ * Aspecto de las fichas, ajuste aparte de la ayuda para
+ * daltonismo: 'clasicas' (solo puntos), 'puntos-numero' (puntos
+ * con el número en la esquina) o 'solo-numeros' (número grande
+ * en cada mitad, sin puntos, para quien le cuesta contarlos),
+ * con la escala del número grande. La lista admite aspectos
+ * futuros (estrellas, corazones, puntos más grandes) sin
+ * rehacerla. Solo cambia cómo se ve; lo guarda index.html y
+ * nos lo pasa con setTileStyle(). Nunca se aplica boca abajo.
+ */
+const TILE_STYLES = ["clasicas", "puntos-numero", "solo-numeros"];
+let tileStyle = "clasicas";
+let tileNumberScale = 1;
+
+export function setTileStyle(style, numberScale) {
+  tileStyle = TILE_STYLES.includes(style) ? style : "clasicas";
+  const scale = Number(numberScale);
+  tileNumberScale = Number.isFinite(scale)
+    ? Math.min(1.35, Math.max(0.7, scale))
+    : 1;
+}
+
+export function getTileStyle() {
+  return { style: tileStyle, numberScale: tileNumberScale };
+}
+
 export function setPendingEndSelection(selection) {
   pendingEndSelection = selection || null;
 }
@@ -58,6 +103,7 @@ let lastBoardScrollKey = "";
 // de entrada se repetiría en cada redibujado y parecería un parpadeo.
 let lastAnimatedPlacementKey = "";
 let lastAnimatedDrawKey = "";
+let lastAnimatedOpponentDrawKey = "";
 
 /**
  * Referencias a elementos DOM
@@ -187,6 +233,122 @@ export function initUI(refs) {
   });
 }
 
+
+/**
+ * ¿El teléfono pide menos movimiento? Entonces no hay vuelos: la
+ * ficha aparece ya en su sitio, como con el resto de animaciones.
+ */
+function reducedMotion() {
+  try {
+    return !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Hace volar una copia de la ficha destino desde un rectángulo de
+ * origen (el pozo o la mano de quien coloca) hasta su sitio real,
+ * que queda oculto hasta que la copia llega. Es solo dibujo: el
+ * estado del juego ya está actualizado y guardado antes de animar,
+ * así que tocar durante el vuelo o cerrar el juego no rompe nada;
+ * la copia no recibe toques (pointer-events: none en el CSS) y se
+ * retira sola al terminar, también si la animación se cancela.
+ * @returns {boolean} True si el vuelo empezó
+ */
+function flyTileTo(toElement, fromRect, duration = 430) {
+  if (!toElement || !fromRect || reducedMotion()) return false;
+  if (typeof document === "undefined" || !document.body) return false;
+  const toRect = toElement.getBoundingClientRect?.();
+  if (!toRect || toRect.width === 0 || toRect.height === 0) return false;
+  if (!fromRect.width || !fromRect.height) return false;
+
+  const clone = document.createElement("div");
+  clone.className = "tile-flight";
+  clone.innerHTML = toElement.innerHTML;
+  clone.style.left = `${toRect.left}px`;
+  clone.style.top = `${toRect.top}px`;
+  clone.style.width = `${toRect.width}px`;
+  clone.style.height = `${toRect.height}px`;
+  document.body.appendChild(clone);
+
+  const dx = fromRect.left + fromRect.width / 2 - (toRect.left + toRect.width / 2);
+  const dy = fromRect.top + fromRect.height / 2 - (toRect.top + toRect.height / 2);
+  const scaleX = Math.min(1.6, Math.max(0.45, fromRect.width / toRect.width));
+  const scaleY = Math.min(1.6, Math.max(0.45, fromRect.height / toRect.height));
+
+  toElement.style.visibility = "hidden";
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    clone.remove();
+    // Si la pantalla se redibujó durante el vuelo, este elemento ya
+    // no está en el documento y revelar no hace nada: la ficha nueva
+    // ya se ve en su sitio.
+    toElement.style.visibility = "";
+  };
+
+  try {
+    const animation = clone.animate(
+      [
+        {
+          transform: `translate(${dx}px, ${dy}px) scale(${scaleX}, ${scaleY}) rotate(-4deg)`,
+          opacity: 0.92,
+        },
+        {
+          transform: `translate(${dx / 2}px, ${dy / 2 - 16}px) scale(${(scaleX + 1) / 2}, ${(scaleY + 1) / 2}) rotate(2deg)`,
+          opacity: 1,
+          offset: 0.55,
+        },
+        { transform: "translate(0, 0) scale(1, 1) rotate(0deg)", opacity: 1 },
+      ],
+      { duration, easing: "cubic-bezier(0.22, 0.9, 0.32, 1)" }
+    );
+    animation.onfinish = finish;
+    animation.oncancel = finish;
+  } catch {
+    finish();
+    return false;
+  }
+  // Red de seguridad: pase lo que pase, la copia se retira y la
+  // ficha real se revela.
+  setTimeout(finish, duration + 120);
+  return true;
+}
+
+/**
+ * Vuelo de la ficha recién colocada desde la mano de quien la puso
+ * (rectángulo capturado antes de colocarla) hasta su hueco en la
+ * cadena. Vale en vertical y horizontal y en las dos vistas: el
+ * destino se busca ya dibujado, con la mesa desplazada si hacía falta.
+ */
+export function animatePlacementFlight(tileId, fromRect, duration) {
+  if (!domRefs.board || !tileId) return false;
+  const toElement = domRefs.board.querySelector(
+    `.snake-tile[data-id="${tileId}"]`
+  );
+  return flyTileTo(toElement, fromRect, duration);
+}
+
+/**
+ * Vuelo de la ficha robada desde el pozo hasta la mano de quien
+ * roba: a la última ficha de abajo si robas tú (boca arriba) o a la
+ * última de arriba si roba la máquina (boca abajo, sin enseñarla).
+ */
+export function animateDrawFlight(who, fromRect, tileId = null, duration) {
+  let toElement = null;
+  if (who === "opponent") {
+    const backs = domRefs.opponentHand?.querySelectorAll(".opponent-tile");
+    toElement = backs?.length ? backs[backs.length - 1] : null;
+  } else if (tileId) {
+    toElement = domRefs.playerHand?.querySelector(
+      `.player-tile[data-id="${tileId}"]`
+    );
+  }
+  return flyTileTo(toElement, fromRect, duration);
+}
+
 /**
  * Actualiza toda la interfaz de usuario
  */
@@ -301,6 +463,7 @@ function updateBoard() {
     // aunque coincida con la de la mano anterior.
     lastAnimatedPlacementKey = "";
     lastAnimatedDrawKey = "";
+    lastAnimatedOpponentDrawKey = "";
     return;
   }
 
@@ -431,13 +594,19 @@ function updateBoard() {
                     width: unit,
                     height: unit * 2,
                     orientation: p.orientation,
+                    tileStyle,
+                    numberScale: tileNumberScale,
                     borderWidth: Math.max(1, unit * 0.06),
                     borderRadius: Math.max(2, unit * 0.18),
                     // La ficha llena su hueco exacto, en línea por
                     // la misma razón que la posición absoluta.
                     style: "width:100%;height:100%;max-width:none;display:block",
                   }
-                )}
+                )}${
+                  isEnd
+                    ? `<span class="end-marker end-marker-${p.end}" aria-hidden="true">${p.end === "left" ? "●" : "▲"}</span>`
+                    : ""
+                }
             </div>`;
   });
 
@@ -448,7 +617,7 @@ function updateBoard() {
             <button type="button" class="board-end-target" data-end="${side}"
                     aria-label="Colocar en el extremo ${side === "left" ? "izquierdo" : "derecho"}"
                     onclick="window.handleEndClick && window.handleEndClick('${side}')"
-                    style="${pos(slot)}"></button>`;
+                    style="${pos(slot)}"><span class="end-marker end-marker-${side}" aria-hidden="true">${side === "left" ? "●" : "▲"}</span></button>`;
   });
 
   const boardHTML = `
@@ -584,13 +753,15 @@ function updatePlayerHand() {
                  style="flex:0 0 auto;width:${size.width}px;height:${size.height}px;margin-right:${index === hand.length - 1 ? 0 : size.gap}px"
                  onclick="window.handleTileClick('${tile.id}')">
                 ${renderTile(tile, {
+                  tileStyle,
+                    numberScale: tileNumberScale,
                   width: size.width,
                   height: size.height,
                   color: uiConfig.colors.playerTile,
                   orientation: "vertical",
                   style: "width:100%;height:100%;max-width:none;display:block",
                 })}
-                ${isPlayable ? '<div class="playable-indicator"></div>' : ""}
+                ${isPlayable ? '<div class="playable-indicator" aria-hidden="true">✓</div>' : ""}
             </div>
         `;
   });
@@ -624,12 +795,29 @@ function updateOpponentHand() {
     hand.length,
     landscape ? 20 : 32
   );
+
+  // Si quien está arriba acaba de robar (la máquina, de una en una),
+  // su ficha nueva entra deslizándose una sola vez, igual que la
+  // tuya. El vuelo desde el pozo lo añade index.html encima.
+  const top = getTopPlayer(gameState);
+  const lastAction = gameState.lastAction || "";
+  const topDrew =
+    (top === "opponent" && lastAction.startsWith("opponent_drew")) ||
+    (top === "player" && lastAction.startsWith("player_drew"));
+  const opponentDrawKey = topDrew
+    ? `${gameState.round ?? 1}|${top}|${gameState.stock?.length ?? 0}|${hand.length}`
+    : "";
+  const animateOpponentDraw =
+    topDrew && opponentDrawKey !== lastAnimatedOpponentDrawKey;
+  if (animateOpponentDraw) lastAnimatedOpponentDrawKey = opponentDrawKey;
+
   let handHTML = `<div class="opponent-hand-tiles" style="${handRowStyle()}">`;
 
   // Mostrar fichas boca abajo
   hand.forEach((tile, index) => {
+    const isDrawn = animateOpponentDraw && index === hand.length - 1;
     handHTML += `
-            <div class="tile-wrapper opponent-tile"
+            <div class="tile-wrapper opponent-tile ${isDrawn ? "drawn" : ""}"
                  style="flex:0 0 auto;width:${size.width}px;height:${size.height}px;margin-right:${index === hand.length - 1 ? 0 : size.gap}px">
                 ${renderTile(
                   {
@@ -914,6 +1102,7 @@ export function highlightPlayableTiles() {
       if (!tileElement.querySelector(".playable-indicator")) {
         const indicator = document.createElement("div");
         indicator.className = "playable-indicator";
+        indicator.textContent = "✓";
         tileElement.appendChild(indicator);
       }
     } else {
