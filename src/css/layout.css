@@ -3950,3 +3950,137 @@ html[data-colorblind="on"] .last-tile-frame::after {
 .howto-chevron { font-size: 1rem; line-height: 1; }
 .howto-body { padding: 10px 12px 12px; }
 .howto-body .legend-list { color: var(--text-muted); }
+
+/* --- Arrastrar fichas desde la mano (0.26.6) ---
+   La ficha sigue al dedo en una copia fija un poco más grande
+   y con sombra; la original queda atenuada en su sitio. Sin
+   scroll ni selección de texto mientras se arrastra: las
+   fichas de la mano no desplazan la página. */
+.player-hand-area .player-tile {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.player-hand-area .player-tile.tile-playable {
+  cursor: grab;
+}
+body.tile-dragging {
+  touch-action: none;
+  overscroll-behavior: none;
+}
+body.tile-dragging .player-hand-area .player-tile.tile-playable {
+  cursor: grabbing;
+}
+.player-hand-area .player-tile.tile-drag-source {
+  opacity: 0.35;
+}
+.tile-drag-clone {
+  position: fixed;
+  z-index: 1000;
+  margin: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45));
+  will-change: transform;
+}
+.tile-drag-clone .domino-tile,
+.tile-drag-clone svg {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  display: block;
+}
+.tile-drag-clone .playable-indicator {
+  display: none;
+}
+/* Hueco marcado en cuanto la ficha entra en su zona de
+   soltado: más claro, más grande a la vista y con borde
+   grueso, también con la ayuda para daltonismo. */
+.board-end-target.drag-over {
+  background: rgba(var(--accent-rgb), 0.45);
+  border-width: 4px;
+  filter: brightness(1.35);
+  animation: none;
+  transform: scale(1.06);
+}
+.board-end-target[data-end="left"].drag-over {
+  background: rgba(var(--success-rgb), 0.45);
+}
+.board-end-target[data-end="right"].drag-over {
+  background: rgba(var(--danger-rgb), 0.45);
+}
+html[data-colorblind="on"] .board-end-target.drag-over {
+  background: rgba(255, 255, 255, 0.5);
+  outline-width: 4px;
+}
+.snake-tile.end-choosable.drag-over .domino-tile {
+  filter: brightness(1.4);
+  animation: none;
+}
+/* Mesa vacía: toda la mesa es zona de soltado para la salida. */
+body.tile-dragging .empty-board-message {
+  outline: 3px dashed rgba(var(--accent-rgb), 0.8);
+  outline-offset: 10px;
+  border-radius: 12px;
+}
+body.tile-dragging .empty-board-message.drag-over {
+  background: rgba(var(--accent-rgb), 0.22);
+  outline-style: solid;
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-end-target.drag-over {
+    transform: none;
+  }
+}
+
+/* Marcador de parejas completo en vertical (0.26.6): en las
+   capturas reales «Rivales» se cortaba por la derecha sin cifra.
+   En vertical estrecho manda el marcador: la información de la
+   partida se recoge, el turno se encoge con puntos suspensivos
+   y la cifra de cada pareja se ve siempre entera. */
+@media (orientation: portrait) and (max-width: 560px) {
+  .top-bar {
+    gap: 4px;
+    padding: 3px 5px;
+  }
+  .top-bar .icon-btn {
+    min-width: 30px;
+    height: 32px;
+    padding: 0 5px;
+    font-size: 0.82rem;
+  }
+  .match-info {
+    display: none;
+  }
+  .turn-chip {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+    padding: 3px 6px;
+    font-size: 0.72rem;
+  }
+  .score-chip {
+    flex: 0 0 auto;
+    gap: 4px;
+    padding: 3px 7px;
+    font-size: 0.76rem;
+  }
+  .score-chip .stat-value {
+    font-size: 0.95rem;
+  }
+}
+@media (orientation: portrait) and (max-width: 380px) {
+  .score-chip {
+    gap: 3px;
+    padding: 2px 6px;
+    font-size: 0.7rem;
+  }
+  .score-chip .stat-value {
+    font-size: 0.88rem;
+  }
+  .turn-chip {
+    font-size: 0.68rem;
+    padding: 2px 5px;
+  }
+}

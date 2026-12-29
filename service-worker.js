@@ -45,6 +45,7 @@ const ASSETS_TO_CACHE = [
   './src/js/tiles.js',
   './src/js/render.js',
   './src/js/ui.js',
+  './src/js/drag.js',
   './src/js/snake-layout.js',
   './src/js/ai.js',
   './src/js/audio.js',

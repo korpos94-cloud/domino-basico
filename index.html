@@ -403,6 +403,8 @@
         showBlockedModal,
         setBoardView,
         setPendingEndSelection,
+        setDragSelection,
+        updateBoardOnly,
         animatePlacementFlight,
         animateDrawFlight,
         setColorblindAid,
@@ -411,6 +413,7 @@
         setDrawStreak
       } from './src/js/ui.js'
       import { initAudio } from './src/js/audio.js'
+      import { pickBoardHalfTarget } from './src/js/drag.js'
       import { initConfetti, launchConfetti, stopConfetti } from './src/js/confetti.js'
       import {
         saveGame,
@@ -522,6 +525,12 @@
       // Ficha elegida que encaja en los dos extremos, a la espera de
       // que se toque el extremo deseado: {tileId, who} o null
       let pendingEnd = null
+      // Arrastre de ficha desde la mano (0.26.6): puntero que lo
+      // lleva, ficha y lados donde encaja, copia que sigue al
+      // dedo y extremo marcado. Un toque normal no arrastra:
+      // hace falta mover el dedo unos píxeles.
+      let dragState = null
+      let suppressClickUntil = 0
       // Robos seguidos del humano en este turno, para la frase del
       // botón grande de robar. Hasta cuándo dura el barajado, para
       // que la máquina no juegue en mitad de la animación.
@@ -1771,6 +1780,7 @@
         window.handleTileClick = handleTileClick
         window.handleDrawClick = handleDrawTile
         window.handleEndClick = handleEndClick
+        bindTileDrag()
       }
 
       // Cambia la vista de la mesa y la guarda. Vale en mitad de la
@@ -1859,6 +1869,215 @@
           setMessage('')
           updateUI()
         }
+      }
+
+
+      // ---------- Arrastrar fichas desde la mano (0.26.6) ----------
+      // Tocar sigue valiendo igual; arrastrar es el gesto natural
+      // en el móvil. Solo fichas jugables en tu turno, con un
+      // umbral de movimiento para que un toque normal nunca se
+      // convierta en arrastre accidental. Zona de soltado
+      // (src/js/drag.js, idea de Petru): cada mitad de la mesa.
+      // Si encaja en un solo extremo vale cualquier punto de la
+      // mesa; si encaja en los dos, mitad izquierda/derecha, y
+      // si ambos extremos quedan visualmente en la misma mitad
+      // manda el más cercano al dedo. Soltar sobre la mano o
+      // fuera de la mesa devuelve la ficha.
+      function reducedMotionDrag() {
+        try {
+          return !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+        } catch {
+          return false
+        }
+      }
+
+      function dragTargets() {
+        return [...document.querySelectorAll('.board-end-target')].map((el) => {
+          const r = el.getBoundingClientRect()
+          return {
+            side: el.dataset.end,
+            left: r.left,
+            top: r.top,
+            width: r.width,
+            height: r.height,
+            el
+          }
+        })
+      }
+
+      function markDragTarget(side) {
+        document
+          .querySelectorAll('.board-end-target, .snake-tile.end-choosable, .empty-board-message')
+          .forEach((el) => {
+            const elSide = el.dataset?.end || (el.classList.contains('empty-board-message') ? 'left' : null)
+            el.classList.toggle('drag-over', !!side && elSide === side)
+          })
+      }
+
+      function moveDragClone(e) {
+        if (!dragState?.clone) return
+        const x = e.clientX - dragState.grabX
+        const y = e.clientY - dragState.grabY - 14
+        dragState.clone.style.transform = `translate(${x}px, ${y}px)`
+        dragState.point = { x: e.clientX, y: e.clientY }
+        const boardEl = $('gameBoard')
+        const r = boardEl?.getBoundingClientRect()
+        const boardRect = r
+          ? { left: r.left, top: r.top, width: r.width, height: r.height }
+          : null
+        const side = pickBoardHalfTarget(
+          dragState.point,
+          boardRect,
+          dragState.sides,
+          dragTargets()
+        )
+        dragState.targetSide = side
+        markDragTarget(side)
+      }
+
+      function cleanupDrag() {
+        if (!dragState) return
+        dragState.clone?.remove()
+        dragState.sourceEl?.classList.remove('tile-drag-source')
+        document.body.classList.remove('tile-dragging')
+        markDragTarget(null)
+        setDragSelection(null)
+        dragState = null
+      }
+
+      function cancelDrag(returnHome = true) {
+        if (!dragState) return
+        const { clone, sourceRect, active } = dragState
+        suppressClickUntil = Date.now() + 350
+        if (!active || !clone || !returnHome || reducedMotionDrag()) {
+          cleanupDrag()
+          updateBoardOnly()
+          return
+        }
+        // Vuelta suave a su sitio en la mano, sin castigo. La
+        // copia vive en la esquina 0,0 y se mueve por transform,
+        // así que volver es traducirla al centro de su hueco.
+        clone.style.transition = 'transform 0.18s ease-out'
+        const backX = sourceRect.left + sourceRect.width / 2 - clone.offsetWidth / 2
+        const backY = sourceRect.top + sourceRect.height / 2 - clone.offsetHeight / 2
+        clone.style.transform = `translate(${backX}px, ${backY}px)`
+        const state = dragState
+        setTimeout(() => {
+          if (dragState === state) {
+            cleanupDrag()
+            updateBoardOnly()
+          }
+        }, 190)
+      }
+
+      function startDrag(e) {
+        const d = dragState
+        if (!d || d.active) return
+        d.active = true
+        cancelPendingEnd(false)
+        setMessage('')
+        audioManager?.playSFX('click')
+        const scale = 1.08
+        const clone = document.createElement('div')
+        clone.className = 'tile-drag-clone'
+        clone.setAttribute('aria-hidden', 'true')
+        clone.innerHTML = d.sourceEl.innerHTML
+        clone.style.left = '0'
+        clone.style.top = '0'
+        clone.style.width = `${d.sourceRect.width * scale}px`
+        clone.style.height = `${d.sourceRect.height * scale}px`
+        d.grabX = (e.clientX - d.sourceRect.left) * scale
+        d.grabY = (e.clientY - d.sourceRect.top) * scale
+        d.clone = clone
+        document.body.appendChild(clone)
+        d.sourceEl.classList.add('tile-drag-source')
+        document.body.classList.add('tile-dragging')
+        // Huecos fantasma de los extremos donde encaja, sin
+        // redibujar la mano: la ficha original sigue en su sitio.
+        setDragSelection({ tileId: d.tileId, who: d.who, sides: d.sides })
+        updateBoardOnly()
+        moveDragClone(e)
+      }
+
+      function bindTileDrag() {
+        const hand = $('playerHand')
+        if (!hand) return
+        hand.addEventListener('pointerdown', (e) => {
+          if (dragState) {
+            // Segundo toque en mitad del arrastre: cancelar seguro.
+            cancelDrag(true)
+            return
+          }
+          if (e.button !== undefined && e.button !== 0) return
+          const tileEl = e.target.closest('.player-tile')
+          if (!tileEl) return
+          const state = getGameState()
+          if (!isHumanTurn(state)) return
+          const who = state.currentPlayer
+          const tileId = tileEl.dataset.id
+          const playable = getPlayableFor(who).find((p) => p.tile.id === tileId)
+          if (!playable) return // el toque normal ya avisa de que no encaja
+          dragState = {
+            pointerId: e.pointerId,
+            tileId,
+            who,
+            sides: [...playable.sides],
+            sourceEl: tileEl,
+            sourceRect: rectOf(tileEl),
+            startX: e.clientX,
+            startY: e.clientY,
+            active: false,
+            clone: null,
+            targetSide: null,
+            point: { x: e.clientX, y: e.clientY }
+          }
+        })
+        window.addEventListener(
+          'pointermove',
+          (e) => {
+            if (!dragState || e.pointerId !== dragState.pointerId) return
+            if (!dragState.active) {
+              if (Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) < 9) return
+              startDrag(e)
+            } else {
+              moveDragClone(e)
+            }
+            e.preventDefault()
+          },
+          { passive: false }
+        )
+        window.addEventListener('pointerup', (e) => {
+          if (!dragState || e.pointerId !== dragState.pointerId) return
+          if (!dragState.active) {
+            dragState = null // toque normal: manda el click de siempre
+            return
+          }
+          const { who, tileId, targetSide } = dragState
+          suppressClickUntil = Date.now() + 350
+          cleanupDrag()
+          if (targetSide) {
+            const playable = getPlayableFor(who).find((p) => p.tile.id === tileId)
+            if (playable?.sides.includes(targetSide)) {
+              doPlay(who, tileId, targetSide)
+              return
+            }
+          }
+          updateBoardOnly()
+        })
+        window.addEventListener('pointercancel', (e) => {
+          if (dragState && e.pointerId === dragState.pointerId) cancelDrag(true)
+        })
+        window.addEventListener('blur', () => cancelDrag(false))
+        document.addEventListener(
+          'click',
+          (e) => {
+            if (Date.now() < suppressClickUntil) {
+              e.preventDefault()
+              e.stopPropagation()
+            }
+          },
+          true
+        )
       }
 
       function handleTileClick(tileId) {

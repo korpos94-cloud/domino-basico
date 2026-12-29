@@ -42,6 +42,28 @@ export function getBoardView() {
 let pendingEndSelection = null;
 
 /**
+ * Ficha que se está arrastrando desde la mano (0.26.6):
+ * {tileId, who, sides} o null. Mientras dura el arrastre se
+ * dibujan los huecos fantasma de los extremos donde encaja,
+ * igual que al elegir lado tocando, para soltar sobre ellos.
+ * Lo maneja index.html con eventos de puntero.
+ */
+let dragSelection = null;
+
+export function setDragSelection(selection) {
+  dragSelection = selection || null;
+}
+
+export function getDragSelection() {
+  return dragSelection;
+}
+
+/** Redibuja solo la mesa (huecos del arrastre sin tocar la mano). */
+export function updateBoardOnly() {
+  updateBoard();
+}
+
+/**
  * Robos seguidos del humano en este turno (0 = aún no ha robado).
  * Lo lleva index.html y aquí decide la frase del botón grande de
  * robar: la primera, la segunda y luego frases rotando.
@@ -704,13 +726,22 @@ function updateBoard() {
   const openingIndex = openingIndexOf(board);
   const { placements, bounds } = layoutSnake(board.tiles, openingIndex, cols);
 
-  // Huecos fantasma en los extremos, solo mientras se elige lado.
+  // Huecos fantasma en los extremos: mientras se elige lado
+  // tocando (los dos) o mientras se arrastra una ficha (solo
+  // los extremos donde esa ficha encaja).
   const pending = pendingEndSelection;
-  const pendingTile = pending
-    ? getHandOf(gameState, pending.who).find((t) => t.id === pending.tileId)
+  const dragging = dragSelection;
+  const selection = pending || dragging;
+  const pendingTile = selection
+    ? getHandOf(gameState, selection.who).find((t) => t.id === selection.tileId)
     : null;
+  const ghostSides = pending
+    ? ["left", "right"]
+    : dragging?.sides?.length
+      ? dragging.sides
+      : [];
   const ghostSlots = pendingTile
-    ? ["left", "right"].map((side) => ({
+    ? ghostSides.map((side) => ({
         side,
         slot: nextSlot(
           board.tiles,
@@ -1024,8 +1055,9 @@ function updatePlayerHand() {
   hand.forEach((tile, index) => {
     const isPlayable = playableIds.has(tile.id);
     const isSelected =
-      pendingEndSelection?.tileId === tile.id &&
-      pendingEndSelection?.who === bottom;
+      (pendingEndSelection?.tileId === tile.id &&
+        pendingEndSelection?.who === bottom) ||
+      (dragSelection?.tileId === tile.id && dragSelection?.who === bottom);
     const isDrawn = animateDraw && tile.id === drawnTileId;
 
     handHTML += `

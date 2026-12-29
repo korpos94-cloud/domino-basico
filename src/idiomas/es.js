@@ -123,7 +123,7 @@ export default {
     "como.salida":
       "En la primera mano sale quien tenga el doble más alto, y lo coloca. Si nadie tiene dobles, sale quien tenga la ficha de más puntos. {salidaSiguientes} En esas manos siguientes, quien sale puede abrir con la ficha que quiera: no tiene que ser un doble.",
     "como.colocar":
-      "Solo puedes colocar una ficha si uno de sus números coincide con un extremo de la mesa. Si encaja en los dos, eliges lado. Los dobles se ponen cruzados, sin reglas especiales.",
+      "Solo puedes colocar una ficha si uno de sus números coincide con un extremo de la mesa. Puedes tocarla o arrastrarla con el dedo hasta la mesa: si encaja en un solo extremo vale soltarla en cualquier punto de la mesa, y si encaja en los dos, la mitad izquierda la pone en el extremo izquierdo y la mitad derecha en el derecho. Soltarla fuera de la mesa la devuelve a tu mano. Los dobles se ponen cruzados, sin reglas especiales.",
     "como.obligadoJugar":
       "Si tienes una ficha jugable, estás obligado a jugarla: no puedes pasar ni robar.",
     "como.dominar":
@@ -131,7 +131,7 @@ export default {
     "como.cierre":
       "Si nadie puede jugar y el pozo está vacío, hay cierre: gana quien tenga menos puntos en la mano y {puntuacionCierre}. Si hay empate, nadie suma.",
     "como.serpiente":
-      "La cadena se coloca en serpiente desde el centro de la mesa, girando en los bordes como en una mesa de verdad. Los dos extremos libres brillan: si una ficha encaja en los dos, tócala y luego toca el extremo iluminado donde quieres ponerla.",
+      "La cadena se coloca en serpiente desde el centro de la mesa, girando en los bordes como en una mesa de verdad. Los dos extremos libres brillan: si una ficha encaja en los dos, arrástrala a la mitad de la mesa del extremo que quieras, o tócala y luego toca el extremo iluminado.",
     "como.vistaMesa":
       "En Ajustes puedes elegir la vista de la mesa: «Mesa completa» encoge las fichas para ver toda la cadena y «Fichas grandes» las mantiene legibles y desplaza la vista. Se puede cambiar en mitad de la partida, también con el botón de la mesa.",
     "como.tema":

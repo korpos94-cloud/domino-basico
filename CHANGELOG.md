@@ -19,6 +19,23 @@ en cada subida.
 
 ## Versiones
 
+### 0.26.6 — 29 de diciembre de 2026
+
+Arrastrar fichas, petición de Petru antes de publicar en
+itch.io: una ficha jugable se puede arrastrar con el dedo o el
+ratón desde la mano hasta la mesa, un poco más grande y con
+sombra, y tocar sigue valiendo igual como alternativa. La zona
+de soltado es cada mitad de la mesa, como pidió Petru: si la
+ficha encaja en un solo extremo vale soltarla en cualquier
+punto de la mesa; si encaja en los dos, la mitad izquierda la
+pone en el extremo izquierdo y la derecha en el derecho, con
+el extremo iluminándose al cruzar el dedo la mitad. Si por la
+serpiente ambos extremos quedan visualmente en la misma mitad,
+manda el más cercano al dedo. Soltar sobre la mano o fuera de
+la mesa devuelve la ficha a su sitio sin castigo. Además, el
+marcador de parejas en vertical ya no se corta por la derecha:
+«Tu pareja» y «Rivales» se ven enteros con su cifra.
+
 ### 0.26.5 — 29 de diciembre de 2026
 
 Dos ideas de Petru para que la información no pese. En Ajustes,
