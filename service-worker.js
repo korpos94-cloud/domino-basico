@@ -40,6 +40,7 @@ const ASSETS_TO_CACHE = [
   './src/idiomas/pt.js',
   './src/idiomas/it.js',
   './src/js/version.js',
+  './src/js/navidad-fondo.js',
   './src/js/i18n.js',
   './src/js/reglas.js',
   './src/js/game.js',

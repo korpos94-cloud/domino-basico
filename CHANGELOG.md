@@ -19,6 +19,17 @@ en cada subida.
 
 ## Versiones
 
+### 0.29.2 — 29 de diciembre de 2026
+
+Menú del tema Navidad inspirado en las referencias que generó
+Petru: el bastón de caramelo es el marco de cada botón
+—franjas rojas y blancas en diagonal— con nieve posada encima,
+acebo en una esquina, bola colgando en la otra y lazo rojo;
+botones principales con centro rojo y el online deshabilitado
+con escarcha. Centro verde oscuro liso para que el texto se
+lea perfecto y tamaño de toque intacto. Solo cambia el tema
+Navidad; el resto de temas queda como estaba.
+
 ### 0.29.1 — 29 de diciembre de 2026
 
 Refuerzo del tema oculto tras probarlo Petru en su móvil: la

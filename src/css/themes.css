@@ -458,41 +458,100 @@
 }
 :root[data-theme='navidad'] .menu-title::before { content: '❄ '; color: #ffffff; }
 :root[data-theme='navidad'] .menu-title::after { content: ' 🎄'; }
-:root[data-theme='navidad'] .menu-btn {
-  border-color: #d4af37;
-  background: linear-gradient(135deg, rgba(20,83,45,0.94), rgba(10,42,24,0.94));
-  box-shadow: inset 0 0 0 1px rgba(255,224,138,0.35), 0 4px 14px rgba(0,0,0,0.32);
+/* Menú navideño (0.29.2), inspirado en las referencias que
+   generó Petru: el bastón de caramelo es el relleno/marco del
+   botón —franjas rojas y blancas en diagonal—, con nieve
+   posada encima, acebo en una esquina y bola colgando en la
+   otra. El centro queda verde oscuro liso para que el texto
+   se lea perfecto; tamaño de toque intacto. */
+:root[data-theme='navidad'] .menu-card .menu-btn {
+  position: relative;
+  border: 6px solid transparent;
+  border-radius: 16px;
+  color: #fffaf0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='40' viewBox='0 0 54 40'%3E%3Cg fill='%232f9e5f' stroke='%23b7e4c7' stroke-opacity='.5'%3E%3Cellipse cx='16' cy='24' rx='16' ry='7' transform='rotate(-30 16 24)'/%3E%3Cellipse cx='34' cy='16' rx='16' ry='7' transform='rotate(22 34 16)'/%3E%3C/g%3E%3Ccircle cx='24' cy='28' r='5.5' fill='%23e03131'/%3E%3Ccircle cx='34' cy='31' r='4.5' fill='%23ff6b6b'/%3E%3Ccircle cx='29' cy='21' r='4' fill='%23c81e1e'/%3E%3C/svg%3E") left 2px bottom 1px / 46px 34px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='46' viewBox='0 0 34 46'%3E%3Cpath d='M17 0 v9' stroke='%23ffe08a' stroke-width='2'/%3E%3Crect x='12' y='9' width='10' height='6' rx='1.5' fill='%23f2c94c'/%3E%3Ccircle cx='17' cy='29' r='13' fill='%23e03131' stroke='%23ffe08a' stroke-width='1.6'/%3E%3Cpath d='M6 24 Q17 32 28 24' fill='none' stroke='%23ffe08a' stroke-width='2'/%3E%3Ccircle cx='12' cy='23' r='2.6' fill='%23ffffff' fill-opacity='.9'/%3E%3C/svg%3E") right 6px top 0 / 28px 38px no-repeat,
+    linear-gradient(160deg, rgba(24,101,54,0.97), rgba(10,42,24,0.97)) padding-box,
+    repeating-linear-gradient(45deg, #d62626 0 9px, #fff8e7 9px 18px) border-box;
+  box-shadow: inset 0 0 0 1px rgba(212,175,55,0.65), 0 5px 16px rgba(0,0,0,0.38);
+  text-shadow: 0 1px 3px rgba(0,0,0,0.6);
 }
-:root[data-theme='navidad'] .menu-btn-primary {
-  background: linear-gradient(135deg, #c81e1e, #7f1d1d);
-  color: #fff8e7;
-}
-:root[data-theme='navidad'] .menu-btn::before {
-  content: '❄';
-  position: absolute;
-  left: 9px;
-  top: 5px;
-  font-size: 0.72rem;
-  line-height: 1;
-  color: rgba(255,255,255,0.82);
-  text-shadow: 0 1px 3px rgba(0,0,0,0.55);
-  pointer-events: none;
-}
-:root[data-theme='navidad'] .menu-btn::after {
+/* Nieve posada sobre el borde superior de cada botón. */
+:root[data-theme='navidad'] .menu-card .menu-btn::before {
   content: '';
   position: absolute;
-  right: 9px;
-  top: 6px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
+  left: 14px;
+  right: 14px;
+  top: -9px;
+  height: 13px;
+  border-radius: 50% 50% 46% 54% / 90% 90% 30% 30%;
   background:
-    radial-gradient(circle at 35% 30%, rgba(255,255,255,0.95) 0 2px, transparent 3px),
-    radial-gradient(circle, #e03131 0 58%, #8f1616 72%, #f2c94c 76%, transparent 80%);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.45);
+    radial-gradient(ellipse 34px 10px at 12% 62%, #ffffff 96%, transparent),
+    radial-gradient(ellipse 52px 12px at 38% 55%, #ffffff 96%, transparent),
+    radial-gradient(ellipse 44px 11px at 66% 60%, #ffffff 96%, transparent),
+    radial-gradient(ellipse 30px 9px at 90% 64%, #ffffff 96%, transparent);
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,0.28));
   pointer-events: none;
 }
-:root[data-theme='navidad'] .menu-btn-primary::before { content: '🎁'; font-size: 0.78rem; }
+/* Lazo rojo en la esquina inferior derecha, alternando lado. */
+:root[data-theme='navidad'] .menu-card .menu-btn::after {
+  content: '🎀';
+  position: absolute;
+  right: 7px;
+  bottom: 2px;
+  font-size: 0.95rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5));
+  pointer-events: none;
+}
+:root[data-theme='navidad'] .menu-card .menu-btn:nth-of-type(even)::after {
+  right: auto;
+  left: 7px;
+}
+/* Principal: centro rojo, marco de caramelo más ancho. */
+:root[data-theme='navidad'] .menu-card .menu-btn-primary {
+  border-width: 7px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='40' viewBox='0 0 54 40'%3E%3Cg fill='%232f9e5f' stroke='%23b7e4c7' stroke-opacity='.5'%3E%3Cellipse cx='16' cy='24' rx='16' ry='7' transform='rotate(-30 16 24)'/%3E%3Cellipse cx='34' cy='16' rx='16' ry='7' transform='rotate(22 34 16)'/%3E%3C/g%3E%3Ccircle cx='24' cy='28' r='5.5' fill='%23ffe08a'/%3E%3Ccircle cx='34' cy='31' r='4.5' fill='%23ffffff'/%3E%3C/svg%3E") left 2px bottom 1px / 46px 34px no-repeat,
+    linear-gradient(160deg, rgba(200,30,30,0.97), rgba(127,29,29,0.97)) padding-box,
+    repeating-linear-gradient(45deg, #fff8e7 0 9px, #d62626 9px 18px) border-box;
+  color: #fff8e7;
+}
+/* Online (deshabilitado): escarcha grisácea, como la referencia. */
+:root[data-theme='navidad'] .menu-card .menu-btn-disabled {
+  background:
+    linear-gradient(160deg, rgba(148,184,178,0.55), rgba(74,110,104,0.55)) padding-box,
+    repeating-linear-gradient(45deg, rgba(214,38,38,0.55) 0 9px, rgba(255,248,231,0.7) 9px 18px) border-box;
+}
+/* Marco del menú: guirnalda de pino y acebo en las esquinas
+   superiores y filo dorado interior, como la referencia. */
+:root[data-theme='navidad'] .menu-card {
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 2px rgba(212,175,55,0.75), inset 0 0 0 5px rgba(143,22,22,0.55), 0 10px 30px rgba(0,0,0,0.45);
+}
+:root[data-theme='navidad'] .menu-card::before {
+  content: '🌿🍒';
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  font-size: 1.5rem;
+  transform: rotate(-18deg);
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5));
+  pointer-events: none;
+  z-index: 2;
+}
+:root[data-theme='navidad'] .menu-card::after {
+  content: '🍒🌿';
+  position: absolute;
+  right: 8px;
+  top: 4px;
+  font-size: 1.5rem;
+  transform: rotate(18deg) scaleX(-1);
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5));
+  pointer-events: none;
+  z-index: 2;
+}
 :root[data-theme='navidad'] .control-btn {
   border: 2px solid rgba(212,175,55,0.9);
   box-shadow: inset 0 0 0 1px rgba(255,248,231,0.28), 0 4px 14px rgba(0,0,0,0.32);
@@ -585,4 +644,15 @@
   border-radius: 8px; border: 1px solid var(--border-color);
   background: var(--surface-bg); color: var(--text-primary);
   text-transform: uppercase;
+}
+
+/* Lienzo de fondo del menú navideño: detrás de todo el
+   contenido, sin capturar toques. */
+:root[data-theme='navidad'] .menu-card .navidad-fondo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
 }
