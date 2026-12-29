@@ -825,7 +825,7 @@ for (const modo of ["ai", "block", "pairs"]) {
   jugarManoNueva(modo);
 }
 
-// --- Barajado nuevo y marco de última ficha (0.26.1) ---
+// --- Barajado nuevo y marco de última ficha (0.26.2) ---
 // Petru: fichas transparentes con bordes neón y mano ya repartida;
 // y la estrella no le convence: marco suave, pulso y ajuste.
 const temasCSS = leer("src/css/themes.css");
@@ -880,8 +880,8 @@ const sw = leer("service-worker.js");
 ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
 ok(sw.includes("'domino-cache-b' + globalThis.CACHE_BUILD_JUEGO"), "caché formada con el contador interno");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = '0\.26\.1';/.test(versionJS), "versión visible 0.26.1");
-ok(/var CACHE_BUILD = 29;/.test(versionJS), "contador de caché subido");
+ok(/var VERSION = '0\.26\.2';/.test(versionJS), "versión visible 0.26.2");
+ok(/var CACHE_BUILD = 30;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 for (const ruta of [
   "./src/idiomas/es.js",
@@ -897,6 +897,18 @@ for (const ruta of [
   ok(sw.includes(`'${ruta}'`), `precache incluye ${ruta}`);
 }
 ok(!sw.includes("pruebas-terreno"), "las pruebas no entran en la precache");
+
+
+// --- Correcciones 0.26.2 (vídeo de Petru) ---
+ok(!html.includes("confirm("), "sin confirm nativo del navegador");
+ok(!html.includes("alert("), "sin alert nativo del navegador");
+ok(html.includes("askConfirm"), "ventana de confirmación propia");
+ok(html.includes("shuffleStartedAt"), "gracia anti-salto del barajado");
+ok(html.includes("requestAnimationFrame(() => requestAnimationFrame(begin))"), "barajado arranca tras pintar la pantalla");
+ok(html.includes("menu.siguienteManoDetalle"), "continuar tras fin de mano dice siguiente mano");
+ok(html.includes("stopConfetti()"), "confeti se para al volver al menú");
+ok(leer("src/js/ui.js").includes("fichasText"), "singular 1 ficha");
+ok(leer("src/css/layout.css").includes(".shuffle-label"), "rótulo de barajando");
 
 // --- Sintaxis de todos los JS y del script de index.html ---
 const archivosJS = ["service-worker.js"];

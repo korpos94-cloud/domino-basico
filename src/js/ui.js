@@ -601,6 +601,11 @@ function updateButtons() {
   }
 }
 
+// «1 ficha» en singular; el resto, «{n} fichas».
+function fichasText(n) {
+  return n === 1 ? t("juego.fichaUna") : t("juego.fichas", { n });
+}
+
 /**
  * Renderiza la mesa de juego en serpiente: la ficha de salida en el
  * centro, la cadena crece a los dos lados y gira en los bordes como
@@ -639,7 +644,7 @@ function updateBoard() {
   // Unas 6 fichas por fila en vertical y unas 9 en horizontal:
   // en apaisado, envolver un poco antes aprovecha el alto de la
   // mesa y permite fichas claramente mayores que con 10 por fila.
-  const cols = landscape ? 18 : 12;
+  const cols = landscape ? 16 : 12;
   const openingIndex = openingIndexOf(board);
   const { placements, bounds } = layoutSnake(board.tiles, openingIndex, cols);
 
@@ -675,12 +680,12 @@ function updateBoard() {
   const unitsH = drawBounds.maxY - drawBounds.minY;
 
   // Tamaño de media ficha en píxeles según la vista elegida.
-  const pad = landscape ? 6 : 8;
+  const pad = landscape ? 4 : 8;
   // Tope de tamaño de media ficha: con pocas fichas la mesa se ve
   // grande; con muchas, «Mesa completa» encoge por debajo del tope
   // para que quepa la cadena entera sin cortes. En horizontal la
   // mesa compacta deja sitio para un tope algo mayor.
-  const largeUnit = landscape ? 38 : 34;
+  const largeUnit = landscape ? 46 : 34;
   let unit;
   if (boardView === "large") {
     unit = largeUnit;
@@ -922,7 +927,7 @@ function updatePlayerHand() {
   const size = handTileSize(
     domRefs.playerHand,
     hand.length,
-    landscapePhone ? (window.innerHeight <= 340 ? 27 : 31) : 56
+    landscapePhone ? (window.innerHeight <= 340 ? 24 : 27) : 56
   );
   let handHTML = `<div class="player-hand-tiles" style="${handRowStyle(true)}">`;
 
@@ -982,7 +987,7 @@ function updateOpponentHand() {
   const size = handTileSize(
     domRefs.opponentHand,
     hand.length,
-    landscapePhone ? (window.innerHeight <= 340 ? 12 : 14) : 26
+    landscapePhone ? (window.innerHeight <= 340 ? 11 : 12) : 26
   );
 
   // Si quien está arriba acaba de robar (la máquina, de una en una),
@@ -1063,7 +1068,7 @@ function updatePairsRivals() {
           <span class="seat-dot" aria-hidden="true"></span>
           <span class="pairs-rival-name">${isTurn ? "▶ " : ""}${escapeHTML(label)}</span>
           <span class="pairs-rival-backs" aria-hidden="true">${backs}</span>
-          <span class="pairs-rival-count">${escapeHTML(t("juego.fichas", { n: hand.length }))}</span>
+          <span class="pairs-rival-count">${escapeHTML(fichasText(hand.length))}</span>
         </div>`;
     })
     .join("");
@@ -1212,17 +1217,17 @@ function updateStats() {
     const count = gameState
       ? getHandOf(gameState, getBottomPlayer(gameState)).length
       : stats.playerTilesCount;
-    playerTilesEl.textContent = t("juego.fichas", { n: count });
+    playerTilesEl.textContent = fichasText(count);
   }
   if (opponentTilesEl) {
     const count = gameState
       ? getHandOf(gameState, getTopPlayer(gameState)).length
       : stats.opponentTilesCount;
-    opponentTilesEl.textContent = t("juego.fichas", { n: count });
+    opponentTilesEl.textContent = fichasText(count);
   }
   if (boardTilesEl) {
     const count = stats?.boardCount ?? gameState?.board?.tiles?.length ?? 0;
-    boardTilesEl.textContent = t("juego.fichas", { n: count });
+    boardTilesEl.textContent = fichasText(count);
   }
 
   updateTargetScoreInfo(stats, gameState);

@@ -379,6 +379,7 @@
         updateUI,
         highlightPlayableTiles,
         hideModal,
+        showModal,
         showVictoryModal,
         showBlockedModal,
         setBoardView,
@@ -391,7 +392,7 @@
         setDrawStreak
       } from './src/js/ui.js'
       import { initAudio } from './src/js/audio.js'
-      import { initConfetti, launchConfetti } from './src/js/confetti.js'
+      import { initConfetti, launchConfetti, stopConfetti } from './src/js/confetti.js'
       import {
         saveGame,
         loadSavedGame,
@@ -516,6 +517,8 @@
       let shuffleToken = 0
       let shuffleTimers = []
       let shuffleDone = null
+      let shuffleStartedAt = 0
+      let confettiLaunchedForHand = -1
 
       const $ = (id) => document.getElementById(id)
 
@@ -669,6 +672,24 @@
         if (!announceTurnMessage(actionText)) setMessage(actionText)
       }
 
+      // Ventana de confirmación propia del juego (0.26.2): nada de
+      // confirm nativo del navegador con el dominio en el título.
+      // Botones grandes, Escape/clic fuera/✕ cancelan y el foco va
+      // a Cancelar para no abandonar por un toque accidental.
+      function askConfirm({ title, text, confirmText, onConfirm }) {
+        showModal({
+          title,
+          icon: '🏳️',
+          type: 'warning',
+          body: `<p>${text}</p>`,
+          buttons: [
+            { text: t('confirmar.cancelar'), callback: () => {} },
+            { text: confirmText, primary: true, callback: onConfirm }
+          ]
+        })
+        document.querySelector('#modalFooter .btn-secondary')?.focus()
+      }
+
       // Guarda la partida en curso en el teléfono tras cada acción,
       // para poder continuarla si se cierra el juego. Si la partida ya
       // se ganó, saveGame borra el guardado en vez de guardar.
@@ -756,9 +777,17 @@
         // dificultad está bloqueada durante la partida y antes el atajo
         // la cambiaba aunque luego se cancelara el abandono (tanda 4).
         if (rulesLocked()) {
-          if (!confirm(t('confirmar.abandonarYEmpezarOtra'))) return
-          clearGame()
-          clearSavedGame(safeStorage())
+          askConfirm({
+            title: t('confirmar.tituloAbandonar'),
+            text: t('confirmar.abandonarYEmpezarOtra'),
+            confirmText: t('confirmar.abandonarBoton'),
+            onConfirm: () => {
+              clearGame()
+              clearSavedGame(safeStorage())
+              applyShortcutParams()
+            }
+          })
+          return
         }
         const difficulty = params.get('difficulty')
         if (['easy', 'medium', 'hard'].includes(difficulty)) {
@@ -797,11 +826,16 @@
           }
         })
         $('btnAbandon').addEventListener('click', () => {
-          if (confirm(t('confirmar.abandonar'))) {
-            clearGame()
-            clearSavedGame(safeStorage())
-            refreshMenu()
-          }
+          askConfirm({
+            title: t('confirmar.tituloAbandonar'),
+            text: t('confirmar.abandonar'),
+            confirmText: t('confirmar.abandonarBoton'),
+            onConfirm: () => {
+              clearGame()
+              clearSavedGame(safeStorage())
+              refreshMenu()
+            }
+          })
         })
 
         // Dificultad desde el menú y desde Ajustes (sincronizadas)
@@ -1018,13 +1052,18 @@
         $('btnContinue').classList.toggle('hidden', !continuable)
         if (continuable) {
           const n = names(state)
-          $('btnContinue').textContent = t('menu.continuarDetalle', {
-            mano: state.round,
+          $('btnContinue').textContent = t(
+            state.phase === 'finished'
+              ? 'menu.siguienteManoDetalle'
+              : 'menu.continuarDetalle',
+            {
+            mano: state.phase === 'finished' ? state.round + 1 : state.round,
             jugador: n.sidePlayer || n.player,
             puntosJugador: state.playerScore,
             oponente: n.sideOpponent || n.opponent,
             puntosOponente: state.opponentScore
-          })
+            }
+          )
         }
         $('btnAbandon').classList.toggle('hidden', !locked)
         $('settingsLockNote').textContent = locked
@@ -1079,6 +1118,7 @@
       function showMenu() {
         cancelPendingEnd(false)
         cancelShuffle()
+        stopConfetti()
         screen = 'menu'
         cancelAiSequence()
         hideModal()
@@ -1092,9 +1132,17 @@
       function startMatch(mode) {
         cancelPendingEnd(false)
         if (rulesLocked()) {
-          if (!confirm(t('confirmar.abandonarYEmpezarOtra'))) return
-          clearGame()
-          clearSavedGame(safeStorage())
+          askConfirm({
+            title: t('confirmar.tituloAbandonar'),
+            text: t('confirmar.abandonarYEmpezarOtra'),
+            confirmText: t('confirmar.abandonarBoton'),
+            onConfirm: () => {
+              clearGame()
+              clearSavedGame(safeStorage())
+              startMatch(mode)
+            }
+          })
+          return
         }
         initGame({ mode, rules: rulesFromSettings() })
         finishedResultShown = false
@@ -1103,7 +1151,15 @@
       }
 
       function continueMatch() {
-        if (!getGameState()) return
+        const state = getGameState()
+        if (!state) return
+        // Mano terminada: continuar es ir a la siguiente mano
+        // (con su barajado), no reabrir la mano acabada.
+        if (state.phase === 'finished' && !state.matchWinner) {
+          enterGame(false)
+          nextHand()
+          return
+        }
         enterGame(false)
       }
 
@@ -1241,6 +1297,11 @@
         overlay.classList.remove('hidden')
         $('shuffleLive').textContent = t('robo.barajando')
         shufflingUntil = Date.now() + 1650
+        shuffleStartedAt = Date.now()
+        const label = document.createElement('div')
+        label.className = 'shuffle-label'
+        label.textContent = t('robo.barajando')
+        overlay.appendChild(label)
 
         const place = (x, y, rot, scale = 1, opacity = 1) => ({
           transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${scale})`,
@@ -1292,6 +1353,7 @@
           setTimeout(() => {
             if (token !== shuffleToken) return
             $('shuffleLive').textContent = t('robo.repartiendo')
+            overlay.querySelector('.shuffle-label')?.remove()
             tiles.forEach((tile, i) => {
               const dest = destinations[i]
               const from = JSON.parse(tile.dataset.gather)
@@ -1340,7 +1402,24 @@
           announceOpening()
           maybeScheduleAi()
         }
-        if (!startShuffle(after)) after()
+        if (!shuffleWanted()) {
+          after()
+          return
+        }
+        // Arrancar en el siguiente fotograma: la pantalla de juego
+        // acaba de mostrarse y el navegador aún no la ha pintado;
+        // empezando en el mismo toque que abrió la partida, el
+        // barajado podía no llegar a verse (Petru, 0.26.1). Si la
+        // mesa aún mide cero, se reintenta unos fotogramas.
+        let tries = 0
+        const begin = () => {
+          if (screen !== 'game') return
+          if (startShuffle(after)) return
+          tries += 1
+          if (tries < 12) requestAnimationFrame(begin)
+          else after()
+        }
+        requestAnimationFrame(() => requestAnimationFrame(begin))
       }
 
       function enterGame(isNewMatch) {
@@ -1460,18 +1539,26 @@
           applySettingsToUI()
         })
         $('btnResetMatch').addEventListener('click', () => {
-          if (confirm(t('confirmar.reiniciar'))) {
-            resetMatch(!!getGameState()?.matchWinner)
-          }
+          askConfirm({
+            title: t('confirmar.tituloReiniciar'),
+            text: t('confirmar.reiniciar'),
+            confirmText: t('confirmar.reiniciarBoton'),
+            onConfirm: () => resetMatch(!!getGameState()?.matchWinner)
+          })
         })
         $('btnSurrender').addEventListener('click', () => {
-          if (confirm(t('confirmar.rendirse'))) {
-            cancelPendingEnd(false)
-            cancelAiSequence()
-            clearGame()
-            clearSavedGame(safeStorage())
-            showMenu()
-          }
+          askConfirm({
+            title: t('confirmar.tituloRendirse'),
+            text: t('confirmar.rendirse'),
+            confirmText: t('confirmar.rendirseBoton'),
+            onConfirm: () => {
+              cancelPendingEnd(false)
+              cancelAiSequence()
+              clearGame()
+              clearSavedGame(safeStorage())
+              showMenu()
+            }
+          })
         })
         $('btn-draw').addEventListener('click', handleDrawTile)
         $('btn-pass').addEventListener('click', handlePassTurn)
@@ -1482,9 +1569,13 @@
           updateUI()
           if (shufflePending) {
             shufflePending = false
-            if (!startShuffle(() => announceTurnMessage())) {
-              announceTurnMessage()
-            }
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => {
+                if (!startShuffle(() => announceTurnMessage())) {
+                  announceTurnMessage()
+                }
+              })
+            )
           } else {
             announceTurnMessage()
           }
@@ -1494,13 +1585,13 @@
           applyBoardView(settings.boardView === 'large' ? 'full' : 'large')
         })
         // Tocar la pantalla salta el barajado y el reparto.
-        $('gameContainer').addEventListener(
-          'pointerdown',
-          () => {
-            if (shuffleDone) finishShuffle(shuffleToken)
-          },
-          true
-        )
+        $('shuffleOverlay').addEventListener('pointerdown', () => {
+          // Gracia inicial: el toque que abrió la partida (o un
+          // doble toque) no debe saltarse el barajado sin verlo.
+          if (shuffleDone && Date.now() - shuffleStartedAt > 600) {
+            finishShuffle(shuffleToken)
+          }
+        })
         // Tocar fuera de la mano y de los extremos cancela la
         // elección de lado (tocar otra ficha la cambia o la juega).
         $('gameContainer').addEventListener('click', (e) => {
@@ -2049,7 +2140,6 @@
             isLocalMode(state) ? state.winner !== 'draw' : state.winner === 'player'
           if (humanWon) {
             audioManager?.playSFX('win')
-            setTimeout(() => { if (screen === 'game') launchConfetti(4000) }, 300)
           } else if (state.winner === 'opponent' && !isLocalMode(state)) {
             audioManager?.playSFX('lose')
           } else if (state.isBlocked) {
@@ -2064,6 +2154,14 @@
       function showEndModal() {
             const current = getGameState()
             if (!current || current.phase !== 'finished' || screen !== 'game') return
+            // Confeti con el panel de fin de mano ya en pantalla,
+            // una sola vez por mano, nunca tardío sobre el menú.
+            const humanWonModal =
+              isLocalMode(current) ? current.winner !== 'draw' : current.winner === 'player'
+            if (humanWonModal && confettiLaunchedForHand !== current.round) {
+              confettiLaunchedForHand = current.round
+              launchConfetti(2600)
+            }
             const n = names(current)
             const sidePoints = (seatsOfSide) =>
               seatsOfSide.reduce(

@@ -19,6 +19,23 @@ en cada subida.
 
 ## Versiones
 
+### 0.26.2 — 29 de diciembre de 2026
+
+Correcciones de la prueba en vídeo de Petru antes de itch.io. El
+barajado, activado en Ajustes, no se veía al empezar la mano:
+ahora arranca en el fotograma siguiente a mostrarse la pantalla
+de juego, con rótulo «Barajando las fichas…», y el toque que
+abrió la partida ya no puede saltárselo sin verlo. En horizontal
+la mesa es más protagonista: tiras de manos y columna lateral más
+compactas y cadena que envuelve antes, con fichas mayores.
+Rendirse, abandonar y reiniciar usan ventana propia del juego, no
+la del navegador. Además: opciones de Ajustes legibles enteras,
+un solo aviso de turno sin fantasmas solapados, «Continuar»
+tras terminar una mano lleva a la siguiente mano y lo dice,
+confeti con el panel de fin de mano y no sobre el menú, y
+«1 ficha» en singular. Las fichas resumidas de los rivales en
+parejas siguen pequeñas, como le gusta a Petru.
+
 ### 0.26.1 — 29 de diciembre de 2026
 
 Corrección visual del barajado, que se veía raro: fichas

@@ -3758,3 +3758,79 @@ html[data-colorblind="on"] .last-tile-frame::after {
 .hand-title[data-seat="player"]::before { background: var(--seat-player); }
 .hand-title[data-seat="partner"]::before { background: var(--seat-partner); }
 .hand-title[data-seat="opponent"]::before { background: var(--seat-opponent); }
+
+/* --- Correcciones 0.26.2 (vídeo de prueba de Petru) --- */
+/* Ajustes: la opción elegida se lee entera. En pantallas
+   estrechas la etiqueta va encima y el selector a todo el
+   ancho; antes «Se alterna la salid…» quedaba cortado. */
+.setting-row select {
+  max-width: none;
+  text-overflow: clip;
+}
+@media (max-width: 560px) {
+  .setting-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .setting-row label { flex: none; }
+  .setting-row select {
+    flex: none;
+    width: 100%;
+    min-height: 44px;
+  }
+  .setting-row input[type="checkbox"] {
+    align-self: flex-start;
+    width: 26px;
+    height: 26px;
+  }
+}
+/* Mensaje de turno: un solo aviso limpio, sin animación de
+   entrada que dejaba el anterior como fantasma solapado. */
+.board-area .game-message,
+.board-area .game-message.message-in {
+  animation: none;
+  opacity: 1;
+}
+/* Rótulo del barajado: se ve que está barajando. */
+.shuffle-label {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 31;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(var(--overlay-rgb), 0.88);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  pointer-events: none;
+  white-space: nowrap;
+}
+/* Horizontal: mesa protagonista de verdad. Columna lateral y
+   tiras de manos más bajas/estrechas; el alto ganado va a la
+   cadena, que además envuelve antes (16 medias fichas por
+   fila en ui.js) para que cada ficha sea mayor. Las fichas
+   resumidas de Rival 1 y 2 no se tocan: a Petru le gustan
+   pequeñas. */
+@media (orientation: landscape) and (max-width: 1000px) and (max-height: 600px) {
+  .game-container {
+    grid-template-columns: minmax(0, 1fr) 88px;
+    gap: 2px;
+  }
+  .top-bar { min-height: 26px; }
+  .ai-hand-area,
+  .player-hand-area {
+    padding: 1px 6px;
+    gap: 4px;
+  }
+  .ai-hand-area .hand-header,
+  .player-hand-area .hand-header {
+    flex-basis: 72px;
+  }
+  .player-hand-area .hand-content { overflow: visible; }
+  .board-area { padding: 1px; }
+  .control-panel { padding: 3px; }
+  .control-btn { min-height: 38px; }
+}

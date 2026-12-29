@@ -20,6 +20,8 @@ export default {
     "menu.continuar": "Continuar partida",
     "menu.continuarDetalle":
       "▶️ Continuar partida (mano {mano} · {jugador} {puntosJugador} – {oponente} {puntosOponente})",
+    "menu.siguienteManoDetalle":
+      "▶️ Siguiente mano (mano {mano} · {jugador} {puntosJugador} – {oponente} {puntosOponente})",
     "menu.jugadorContraMaquina": "Jugador contra máquina",
     "menu.dificultadMaquina": "Dificultad de la máquina",
     "menu.local": "1 contra 1 local",
@@ -134,6 +136,7 @@ export default {
     "juego.reiniciar": "Reiniciar",
     "juego.reiniciarTitulo": "Reiniciar la partida completa a cero",
     "juego.fichas": "{n} fichas",
+    "juego.fichaUna": "1 ficha",
     "juego.turno": "Turno: {quien}",
     "juego.meta": "Meta: {meta}",
     "juego.cambiarVistaTitulo": "Cambiar la vista de la mesa",
@@ -190,6 +193,13 @@ export default {
       "¿Rendirse? Abandonas esta partida y se perderá el marcador.",
     "confirmar.reiniciar":
       "¿Reiniciar la partida completa? El marcador volverá a cero.",
+    "confirmar.cancelar": "Cancelar",
+    "confirmar.tituloRendirse": "¿Rendirse?",
+    "confirmar.rendirseBoton": "Sí, rendirme",
+    "confirmar.tituloAbandonar": "¿Abandonar la partida?",
+    "confirmar.abandonarBoton": "Sí, abandonar",
+    "confirmar.tituloReiniciar": "¿Reiniciar la partida?",
+    "confirmar.reiniciarBoton": "Sí, reiniciar",
 
     "salida.conDoble": "Sale {quien} con el doble {valor}.",
     "salida.conMasPuntos":

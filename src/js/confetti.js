@@ -261,3 +261,11 @@ export function confettiBurst() {
     const manager = getConfettiManager();
     manager.burst();
 }
+
+/**
+ * Detiene el confeti al momento (al volver al menú no debe
+ * seguir cayendo sobre él).
+ */
+export function stopConfetti() {
+    getConfettiManager().stop();
+}
