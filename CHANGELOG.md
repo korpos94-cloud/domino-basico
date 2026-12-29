@@ -19,6 +19,22 @@ en cada subida.
 
 ## Versiones
 
+### 0.29.1 — 29 de diciembre de 2026
+
+Refuerzo del tema oculto tras probarlo Petru en su móvil: la
+decoración pasa a ser la capa de fondo de toda la mesa y del
+menú —marco de luces de colores, copos, acebo, árbol, reno,
+bolas y guirnaldas dibujados por código con opacidad suave— y
+las fichas van encima tapando los dibujos donde caigan, sin
+cambiar el tamaño ni la geometría de la mesa. Fichas marfil
+con borde rojo grueso y divisoria dorada; reversos rojos con
+dibujos pequeños en vez del rombo, mayormente regalo y bola
+de Navidad, algún árbol y el bastón de caramelo solo en
+pocas fichas sueltas y repartido por la decoración. Menú y
+botones rojo/verde/dorado, con copo y bola sutiles en las
+esquinas de los botones, y nieve suave que respeta «menos
+movimiento».
+
 ### 0.29.0 — 29 de diciembre de 2026
 
 Tema oculto desbloqueable con código desde «Funciones

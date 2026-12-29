@@ -308,9 +308,12 @@
    Mesa verde oscuro entera, decoración solo en bordes y menú:
    la zona jugable no se encoge (decisión de Petru, 0.27.1). */
 :root[data-theme='navidad'] {
-  --bg-gradient: linear-gradient(135deg, #0b2e1a 0%, #123f26 100%);
-  --board-bg: #0f3d22;
-  --board-bg-soft: rgba(15, 61, 34, 0.55);
+  --bg-gradient:
+    radial-gradient(circle at 12% 8%, rgba(185, 28, 28, 0.38), transparent 34%),
+    radial-gradient(circle at 88% 92%, rgba(212, 175, 55, 0.28), transparent 36%),
+    linear-gradient(135deg, #071f12 0%, #0d3b21 58%, #3d0d12 130%);
+  --board-bg: #0d4726;
+  --board-bg-soft: rgba(13, 71, 38, 0.72);
   --card-bg: #0a2a18;
   --card-rgb: 10, 42, 24;
   --surface-bg: #0f3520;
@@ -348,16 +351,16 @@
   --danger-soft-rgb: 252, 165, 165;
   --warning: #e8c96a;
   --warning-rgb: 232, 201, 106;
-  --tile-bg: #fffaf0;
-  --tile-bg-soft: #fdf3e0;
-  --tile-border: #b8860b;
-  --tile-pip: #7f1d1d;
-  --tile-divider: #d4af37;
-  --tile-shadow: rgba(0, 0, 0, 0.45);
-  --tile-back: linear-gradient(150deg, #b91c1c, #7f1d1d);
-  --tile-back-border: #d4af37;
-  --tile-back-panel: linear-gradient(150deg, #14532d, #0b2e1a);
-  --tile-back-dot: #e8c96a;
+  --tile-bg: #fff8e7;
+  --tile-bg-soft: #fff3d6;
+  --tile-border: #b91c1c;
+  --tile-pip: #8f1616;
+  --tile-divider: #c99700;
+  --tile-shadow: rgba(0, 0, 0, 0.5);
+  --tile-back: linear-gradient(150deg, #d62626, #7f1d1d);
+  --tile-back-border: #f2c94c;
+  --tile-back-panel: linear-gradient(160deg, #c81e1e 0%, #8f1616 58%, #641010 100%);
+  --tile-back-dot: #ffe08a;
   --seat-player: #e8c96a;
   --seat-partner: #7dd3fc;
   --seat-rival1: #fca5a5;
@@ -369,7 +372,7 @@
   --end-right-rgb: 248, 113, 113;
   --playable: #d4af37;
   --playable-rgb: 212, 175, 55;
-  --mat-bg: #0f3d22;
+  --mat-bg: #0d4726;
   --mat-pattern: none;
   --mat-pattern-size: auto;
   --mat-border: #7a1f1f;
@@ -381,33 +384,195 @@
   --radius-card: 16px;
   --radius-btn: 10px;
 }
-/* Acebo en los bordes de la mesa y del menú: puntos rojos y
-   hojas verdes dibujados con gradientes, fuera de la cadena. */
+/* Navidad por capas (0.29.1): la decoración es el fondo de
+   TODA la mesa y del menú —luces en el marco, copos, acebo,
+   árbol, reno, bolas y guirnalda dibujados por código— y las
+   fichas y textos van en la capa superior, tapando los dibujos
+   donde caigan. No se reserva ni un píxel: tamaño y geometría
+   de la mesa quedan intactos. La opacidad es suave para que
+   la cadena y los puntos se lean perfectos encima. */
 :root[data-theme='navidad'] .board-area {
-  box-shadow: inset 0 0 0 3px #7a1f1f, inset 0 0 0 6px #d4af37;
+  border: 3px solid #d4af37;
+  outline: 2px solid #8f1616;
+  outline-offset: -6px;
+  box-shadow: inset 0 0 0 2px rgba(255, 224, 138, 0.55), 0 8px 24px rgba(0,0,0,0.4);
 }
+:root[data-theme='navidad'] .board-area::before {
+  background-color: var(--mat-bg);
+  background-image:
+    radial-gradient(circle, #ffe08a 0 3px, rgba(255,224,138,0.35) 5px, transparent 8px),
+    radial-gradient(circle, #ff6b6b 0 3px, rgba(255,107,107,0.32) 5px, transparent 8px),
+    radial-gradient(circle, #7dd3fc 0 3px, rgba(125,211,252,0.3) 5px, transparent 8px),
+    radial-gradient(circle, #ffe08a 0 3px, rgba(255,224,138,0.35) 5px, transparent 8px),
+    radial-gradient(circle, #ff6b6b 0 3px, rgba(255,107,107,0.32) 5px, transparent 8px),
+    radial-gradient(circle, #7dd3fc 0 3px, rgba(125,211,252,0.3) 5px, transparent 8px),
+    radial-gradient(circle, #ffe08a 0 3px, rgba(255,224,138,0.35) 5px, transparent 8px),
+    radial-gradient(circle, #ff6b6b 0 3px, rgba(255,107,107,0.32) 5px, transparent 8px),
+    radial-gradient(circle, #7dd3fc 0 3px, rgba(125,211,252,0.3) 5px, transparent 8px),
+    radial-gradient(circle, #ffe08a 0 3px, rgba(255,224,138,0.35) 5px, transparent 8px),
+    radial-gradient(circle, #ff6b6b 0 3px, rgba(255,107,107,0.32) 5px, transparent 8px),
+    radial-gradient(circle, #7dd3fc 0 3px, rgba(125,211,252,0.3) 5px, transparent 8px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 18 Q55 48 110 18 T220 18' stroke='%23f2c94c' stroke-opacity='.34' stroke-width='2'/%3E%3Ccircle cx='28' cy='31' r='4' fill='%23ff6b6b' fill-opacity='.5' stroke='none'/%3E%3Ccircle cx='82' cy='31' r='4' fill='%237dd3fc' fill-opacity='.45' stroke='none'/%3E%3Ccircle cx='138' cy='31' r='4' fill='%23ffe08a' fill-opacity='.55' stroke='none'/%3E%3Ccircle cx='192' cy='31' r='4' fill='%23ff6b6b' fill-opacity='.5' stroke='none'/%3E%3Cpath d='M42 58 L62 96 H50 L70 128 H14 L34 96 H22 Z' fill='%232f9e5f' fill-opacity='.42' stroke='%23b7e4c7' stroke-opacity='.35'/%3E%3Cpath d='M42 44 l3 7 7 1 -5 5 1 7 -6-3 -6 3 1-7 -5-5 7-1Z' fill='%23ffe08a' fill-opacity='.72' stroke='none'/%3E%3Crect x='37' y='128' width='10' height='12' fill='%238a5a33' fill-opacity='.55' stroke='none'/%3E%3Cg stroke='%23ffffff' stroke-opacity='.58' stroke-width='3'%3E%3Cpath d='M158 48 V92 M139 59 L177 81 M177 59 L139 81 M158 48 l-7 8 M158 48 l7 8 M158 92 l-7-8 M158 92 l7-8'/%3E%3C/g%3E%3Ccircle cx='184' cy='132' r='17' fill='%23e03131' fill-opacity='.62' stroke='%23ffe08a' stroke-opacity='.5' stroke-width='2'/%3E%3Cpath d='M172 124 Q184 116 196 124 M174 142 Q184 150 194 142' stroke='%23ffe08a' stroke-opacity='.55' stroke-width='2'/%3E%3Crect x='178' y='108' width='12' height='8' fill='%23f2c94c' fill-opacity='.6' stroke='none'/%3E%3Cg fill='%232f9e5f' fill-opacity='.5' stroke='%23b7e4c7' stroke-opacity='.32'%3E%3Cellipse cx='48' cy='174' rx='22' ry='9' transform='rotate(-28 48 174)'/%3E%3Cellipse cx='76' cy='166' rx='22' ry='9' transform='rotate(24 76 166)'/%3E%3C/g%3E%3Ccircle cx='58' cy='184' r='7' fill='%23e03131' fill-opacity='.62' stroke='none'/%3E%3Ccircle cx='72' cy='190' r='6' fill='%23ff6b6b' fill-opacity='.62' stroke='none'/%3E%3Ccircle cx='66' cy='176' r='5' fill='%23c81e1e' fill-opacity='.66' stroke='none'/%3E%3Cg stroke='%23d8a066' stroke-opacity='.58' stroke-width='3'%3E%3Cpath d='M132 150 q-16-18-28-20 M126 140 q-14-4-20-16 M140 150 q16-18 28-20 M146 140 q14-4 20-16'/%3E%3C/g%3E%3Cellipse cx='136' cy='176' rx='20' ry='24' fill='%23b07a45' fill-opacity='.42' stroke='%23e8c39a' stroke-opacity='.35'/%3E%3Ccircle cx='128' cy='168' r='3' fill='%23fff8e7' fill-opacity='.75' stroke='none'/%3E%3Ccircle cx='144' cy='168' r='3' fill='%23fff8e7' fill-opacity='.75' stroke='none'/%3E%3Ccircle cx='136' cy='184' r='6' fill='%23e03131' fill-opacity='.72' stroke='none'/%3E%3Cg transform='translate(104 92) rotate(18)'%3E%3Cpath d='M12 42 V14 a8 8 0 1 0-16 0' fill='none' stroke='%23fff8e7' stroke-opacity='.62' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M8 36 l8-5 M8 25 l8-5 M2 8 l7 5' stroke='%23e03131' stroke-opacity='.66' stroke-width='3.5' stroke-linecap='round'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  background-size:
+    54px 16px, 54px 16px, 54px 16px,
+    54px 16px, 54px 16px, 54px 16px,
+    16px 54px, 16px 54px, 16px 54px,
+    16px 54px, 16px 54px, 16px 54px,
+    220px 220px;
+  background-position:
+    0 0, 18px 0, 36px 0,
+    0 100%, 18px 100%, 36px 100%,
+    0 0, 0 18px, 0 36px,
+    100% 0, 100% 18px, 100% 36px,
+    center;
+  background-repeat:
+    repeat-x, repeat-x, repeat-x,
+    repeat-x, repeat-x, repeat-x,
+    repeat-y, repeat-y, repeat-y,
+    repeat-y, repeat-y, repeat-y,
+    repeat;
+  box-shadow: inset 0 0 42px rgba(0,0,0,0.34);
+}
+/* Menú y paneles: misma capa de fondo, textos y botones encima. */
 :root[data-theme='navidad'] .menu-card,
 :root[data-theme='navidad'] .settings-panel {
+  position: relative;
+  overflow: hidden;
   border: 2px solid #d4af37;
-  box-shadow: 0 0 0 2px #7a1f1f, 0 10px 30px rgba(0,0,0,0.45);
+  box-shadow: 0 0 0 2px #8f1616, 0 10px 30px rgba(0,0,0,0.45);
+  background:
+    radial-gradient(circle, #ffe08a 0 3px, rgba(255,224,138,0.35) 5px, transparent 8px) 0 0 / 54px 16px repeat-x,
+    radial-gradient(circle, #ff6b6b 0 3px, rgba(255,107,107,0.32) 5px, transparent 8px) 18px 0 / 54px 16px repeat-x,
+    radial-gradient(circle, #7dd3fc 0 3px, rgba(125,211,252,0.3) 5px, transparent 8px) 36px 0 / 54px 16px repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M42 58 L62 96 H50 L70 128 H14 L34 96 H22 Z' fill='%232f9e5f' fill-opacity='.34' stroke='%23b7e4c7' stroke-opacity='.28'/%3E%3Cpath d='M42 44 l3 7 7 1 -5 5 1 7 -6-3 -6 3 1-7 -5-5 7-1Z' fill='%23ffe08a' fill-opacity='.62' stroke='none'/%3E%3Cg stroke='%23ffffff' stroke-opacity='.5' stroke-width='3'%3E%3Cpath d='M158 48 V92 M139 59 L177 81 M177 59 L139 81'/%3E%3C/g%3E%3Ccircle cx='184' cy='132' r='17' fill='%23e03131' fill-opacity='.52' stroke='%23ffe08a' stroke-opacity='.42' stroke-width='2'/%3E%3Cg fill='%232f9e5f' fill-opacity='.42' stroke='%23b7e4c7' stroke-opacity='.26'%3E%3Cellipse cx='48' cy='174' rx='22' ry='9' transform='rotate(-28 48 174)'/%3E%3Cellipse cx='76' cy='166' rx='22' ry='9' transform='rotate(24 76 166)'/%3E%3C/g%3E%3Ccircle cx='60' cy='184' r='7' fill='%23e03131' fill-opacity='.54' stroke='none'/%3E%3Ccircle cx='73' cy='190' r='6' fill='%23ff6b6b' fill-opacity='.54' stroke='none'/%3E%3Cg stroke='%23d8a066' stroke-opacity='.5' stroke-width='3'%3E%3Cpath d='M132 150 q-16-18-28-20 M140 150 q16-18 28-20'/%3E%3C/g%3E%3Cellipse cx='136' cy='176' rx='20' ry='24' fill='%23b07a45' fill-opacity='.34' stroke='%23e8c39a' stroke-opacity='.3'/%3E%3Ccircle cx='136' cy='184' r='6' fill='%23e03131' fill-opacity='.64' stroke='none'/%3E%3Cg transform='translate(104 92) rotate(18)'%3E%3Cpath d='M12 42 V14 a8 8 0 1 0-16 0' fill='none' stroke='%23fff8e7' stroke-opacity='.62' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M8 36 l8-5 M8 25 l8-5 M2 8 l7 5' stroke='%23e03131' stroke-opacity='.66' stroke-width='3.5' stroke-linecap='round'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center / 220px 220px repeat,
+    linear-gradient(160deg, rgba(10,42,24,0.96), rgba(61,13,18,0.94));
 }
-/* Nieve suave solo en el fondo del menú; nunca sobre la mesa
-   y nunca con menos movimiento. */
+:root[data-theme='navidad'] .menu-card > *,
+:root[data-theme='navidad'] .settings-panel > * {
+  position: relative;
+  z-index: 1;
+}
+:root[data-theme='navidad'] .menu-title {
+  color: #fff8e7;
+  text-shadow: 0 2px 0 #8f1616, 0 4px 14px rgba(0,0,0,0.55);
+}
+:root[data-theme='navidad'] .menu-title::before { content: '❄ '; color: #ffffff; }
+:root[data-theme='navidad'] .menu-title::after { content: ' 🎄'; }
+:root[data-theme='navidad'] .menu-btn {
+  border-color: #d4af37;
+  background: linear-gradient(135deg, rgba(20,83,45,0.94), rgba(10,42,24,0.94));
+  box-shadow: inset 0 0 0 1px rgba(255,224,138,0.35), 0 4px 14px rgba(0,0,0,0.32);
+}
+:root[data-theme='navidad'] .menu-btn-primary {
+  background: linear-gradient(135deg, #c81e1e, #7f1d1d);
+  color: #fff8e7;
+}
+:root[data-theme='navidad'] .menu-btn::before {
+  content: '❄';
+  position: absolute;
+  left: 9px;
+  top: 5px;
+  font-size: 0.72rem;
+  line-height: 1;
+  color: rgba(255,255,255,0.82);
+  text-shadow: 0 1px 3px rgba(0,0,0,0.55);
+  pointer-events: none;
+}
+:root[data-theme='navidad'] .menu-btn::after {
+  content: '';
+  position: absolute;
+  right: 9px;
+  top: 6px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255,255,255,0.95) 0 2px, transparent 3px),
+    radial-gradient(circle, #e03131 0 58%, #8f1616 72%, #f2c94c 76%, transparent 80%);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.45);
+  pointer-events: none;
+}
+:root[data-theme='navidad'] .menu-btn-primary::before { content: '🎁'; font-size: 0.78rem; }
+:root[data-theme='navidad'] .control-btn {
+  border: 2px solid rgba(212,175,55,0.9);
+  box-shadow: inset 0 0 0 1px rgba(255,248,231,0.28), 0 4px 14px rgba(0,0,0,0.32);
+}
+:root[data-theme='navidad'] .btn-hint { background: linear-gradient(135deg, #1f9d55, #14532d); }
+:root[data-theme='navidad'] .btn-undo { background: linear-gradient(135deg, #d4af37, #9a7200); color: #2b1d00; }
+:root[data-theme='navidad'] .btn-reset { background: linear-gradient(135deg, #fff8e7, #e8dcc0); color: #641010; }
+:root[data-theme='navidad'] .btn-surrender { background: linear-gradient(135deg, #c81e1e, #7f1d1d); color: #fff8e7; }
+/* Fichas: marfil con borde rojo grueso y divisoria dorada. */
+:root[data-theme='navidad'] .domino-tile > rect:not([fill-opacity]) {
+  stroke: #b91c1c;
+  stroke-width: 4;
+}
+:root[data-theme='navidad'] .domino-tile > line {
+  stroke: #c99700;
+  stroke-width: 3.5;
+}
+:root[data-theme='navidad'] .domino-tile {
+  filter: drop-shadow(0 4px 7px rgba(0,0,0,0.48)) drop-shadow(0 0 3px rgba(212,175,55,0.45));
+}
+/* Reversos: panel rojo con dibujos navideños pequeños que se
+   alternan —bastón de caramelo, regalo, bola y árbol— en vez
+   del rombo, dibujados por código y legibles en pequeño. */
+:root[data-theme='navidad'] .shuffle-tile,
+:root[data-theme='navidad'] .opponent-tile .tile-back {
+  border: 2px solid #f2c94c;
+  box-shadow: inset 0 0 0 2px rgba(255,248,231,0.55), 0 5px 12px rgba(0,0,0,0.45);
+}
+:root[data-theme='navidad'] .shuffle-tile::before,
+:root[data-theme='navidad'] .opponent-tile .tile-back::before {
+  inset: 13% 17%;
+  border-radius: 0;
+  background-color: transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  clip-path: none;
+  box-shadow: none;
+}
+/* Regalo verde con lazo y cinta dorados. */
+:root[data-theme='navidad'] .shuffle-tile:nth-child(odd)::before,
+:root[data-theme='navidad'] .opponent-tile:nth-child(odd) .tile-back::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 90'%3E%3Cellipse cx='24' cy='18' rx='13' ry='8' fill='none' stroke='%23ffe08a' stroke-width='6' transform='rotate(-28 24 18)'/%3E%3Cellipse cx='46' cy='18' rx='13' ry='8' fill='none' stroke='%23ffe08a' stroke-width='6' transform='rotate(28 46 18)'/%3E%3Crect x='8' y='30' width='54' height='14' rx='3' fill='%232f9e5f' stroke='%23fff8e7' stroke-width='3'/%3E%3Crect x='13' y='44' width='44' height='38' rx='3' fill='%231f7a45' stroke='%23fff8e7' stroke-width='3'/%3E%3Crect x='30' y='30' width='10' height='52' fill='%23f2c94c'/%3E%3C/svg%3E");
+}
+/* Bola verde con caperuza y brillo dorados. */
+:root[data-theme='navidad'] .shuffle-tile:nth-child(even)::before,
+:root[data-theme='navidad'] .opponent-tile:nth-child(even) .tile-back::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 90'%3E%3Cpath d='M35 4 v10' stroke='%23ffe08a' stroke-width='4' stroke-linecap='round'/%3E%3Crect x='27' y='14' width='16' height='10' rx='2' fill='%23f2c94c'/%3E%3Ccircle cx='35' cy='55' r='29' fill='%232f9e5f' stroke='%23fff8e7' stroke-width='3'/%3E%3Cpath d='M12 45 Q35 60 58 45 M14 68 Q35 82 56 68' fill='none' stroke='%23ffe08a' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='42' r='5' fill='%23ffffff' fill-opacity='.85'/%3E%3C/svg%3E");
+}
+/* Árbol verde con estrella y bolas. */
+:root[data-theme='navidad'] .shuffle-tile:nth-child(4n)::before,
+:root[data-theme='navidad'] .opponent-tile:nth-child(4n) .tile-back::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 90'%3E%3Cpath d='M35 8 l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1Z' fill='%23ffe08a'/%3E%3Cpath d='M35 24 L52 52 H43 L58 76 H12 L27 52 H18Z' fill='%232f9e5f' stroke='%23fff8e7' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='29' cy='52' r='4' fill='%23ff6b6b'/%3E%3Ccircle cx='43' cy='64' r='4' fill='%237dd3fc'/%3E%3Ccircle cx='32' cy='70' r='4' fill='%23ffe08a'/%3E%3Crect x='30' y='76' width='10' height='9' fill='%238a5a33'/%3E%3C/svg%3E");
+}
+/* Bastón de caramelo: solo en pocas fichas sueltas. */
+:root[data-theme='navidad'] .shuffle-tile:nth-child(11n+5)::before,
+:root[data-theme='navidad'] .opponent-tile:nth-child(7n) .tile-back::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 90'%3E%3Cpath d='M38 84 V30 a14 14 0 1 0-28 0' fill='none' stroke='%23fff8e7' stroke-width='13' stroke-linecap='round'/%3E%3Cpath d='M31 76 l14-8 M31 58 l14-8 M31 40 l14-8 M24 20 l12 8 M12 28 l10 9' stroke='%23d62626' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+:root[data-theme='navidad'] .shuffle-tile::after,
+:root[data-theme='navidad'] .opponent-tile .tile-back::after {
+  content: none;
+}
+/* Nieve suave cayendo sobre el fondo; nunca con menos movimiento. */
 :root[data-theme='navidad'] body::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
   background-image:
-    radial-gradient(circle, rgba(255,255,255,0.7) 1.5px, transparent 2px),
-    radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1.6px);
-  background-size: 90px 90px, 60px 60px;
-  animation: navidad-nieve 14s linear infinite;
+    radial-gradient(circle, rgba(255,255,255,0.92) 2px, transparent 2.8px),
+    radial-gradient(circle, rgba(255,255,255,0.72) 1.5px, transparent 2.2px),
+    radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1.7px);
+  background-size: 110px 110px, 72px 72px, 46px 46px;
+  animation: navidad-nieve 13s linear infinite;
   z-index: 0;
 }
 @keyframes navidad-nieve {
-  from { background-position: 0 -90px, 30px -60px; }
-  to { background-position: 25px 90px, 55px 60px; }
+  from { background-position: 0 -110px, 36px -72px, 12px -46px; }
+  to { background-position: 34px 110px, 66px 72px, 30px 46px; }
 }
 @media (prefers-reduced-motion: reduce) {
   :root[data-theme='navidad'] body::before { animation: none; }

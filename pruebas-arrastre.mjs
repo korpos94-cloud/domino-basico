@@ -73,14 +73,14 @@ ok(css.includes(".tile-drag-clone") && css.includes("touch-action: none"), "CSS 
 ok(css.includes("orientation: portrait") && css.includes(".score-chip"), "marcador de parejas en vertical");
 ok(leer("src/idiomas/es.js").includes("arrastrarla con el dedo"), "Cómo se juega explica arrastrar");
 ok(leer("src/idiomas/es.js").includes("el centro de la mesa manda"), "Cómo se juega explica las mitades siempre");
-ok(leer("src/js/version.js").includes("'0.29.0'"), "versión 0.29.0");
+ok(leer("src/js/version.js").includes("'0.29.1'"), "versión 0.29.1");
 // Tapete sobre la mesa: capa decorativa que ocupa casi toda
 // la mesa sin robar zona jugable (0.27.1) y ficha --mat-*
 // por tema.
 const temas = leer("src/css/themes.css");
-igual((temas.match(/--mat-bg:/g) || []).length, 3, "tapete definido en los tres temas");
+igual((temas.match(/--mat-bg:/g) || []).length, 4, "tapete definido en los cuatro temas");
 for (const v of ["--mat-pattern:", "--mat-border:", "--mat-stitch:", "--mat-motif:"])
-  igual((temas.match(new RegExp(v.replace(/[-]/g, "\\-"), "g")) || []).length, 3, `${v} en los tres temas`);
+  igual((temas.match(new RegExp(v.replace(/[-]/g, "\\-"), "g")) || []).length, 4, `${v} en los cuatro temas`);
 ok(css.includes(".board-area::before") && css.includes("var(--mat-bg)"), "tapete dibujado bajo la cadena");
 ok(css.includes("inset: 4px;") && css.includes("padding: 6px;"), "tapete a marco fino, sin franjas que encogan la cadena");
 ok(!css.includes("inset: 70px"), "sin la franja superior ancha del tapete 0.26.7");
