@@ -77,7 +77,7 @@ y abre http://localhost:8000
 
 El juego se publica con GitHub Pages desde la rama `main` de este repositorio: al subir cambios a `main`, la página se actualiza sola en unos minutos en https://korpos94-cloud.github.io/domino-basico/
 
-Si se cambian archivos del juego, hay que subir el número de versión de la caché en `service-worker.js` para que los teléfonos cojan la versión nueva entera.
+Si se cambian archivos del juego, hay que subir el número de `src/js/version.js` para que los teléfonos cojan la versión nueva entera.
 
 > Nota sobre los iconos: son SVG, porque la vía de subida a GitHub que se usa en este proyecto solo acepta texto y los PNG quedaban corruptos. Android y Chrome aceptan iconos SVG para instalar la app. Quedan pendientes dos cosas para cuando haya una vía de subida binaria: el icono de iPhone (`apple-touch-icon`, que debe ser PNG; mientras tanto Safari usa una captura de la página) y un PNG de 512×512, que Play Store exige para la ficha de la tienda si algún día se publica allí.
 
@@ -97,6 +97,7 @@ domino-basico/
 │   │   └── tiles-states.css# Estados de las fichas (jugable, seleccionada…)
 │   ├── idiomas/            # Textos por idioma (es completo; en, fr, ro, pt, it por rellenar)
 │   └── js/
+│       ├── version.js      # Versión visible y de la caché (única fuente)
 │       ├── i18n.js         # Motor de idiomas
 │       ├── reglas.js       # Reglas como configuración (ficha de cada variante)
 │       ├── game.js         # Estado de la partida y flujo del juego
@@ -113,3 +114,13 @@ domino-basico/
 ├── INSTALACION_ANDROID.md  # Cómo instalarlo en Android
 └── README.md               # Este archivo
 ```
+
+## Versión visible y memoria sin conexión
+
+En la esquina inferior derecha se ve en pequeño la versión
+que se está jugando, también con lector de
+pantalla («Versión» y su número). El número vive en un único sitio,
+`src/js/version.js`: de ahí salen el indicador y el nombre de
+la caché sin conexión. Para publicar cualquier arreglo
+futuro basta subir ese número; no hay que tocar el indicador
+ni la caché a mano.

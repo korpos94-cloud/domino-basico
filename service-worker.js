@@ -12,7 +12,13 @@
 // las fichas vuelan del pozo a la mano y de la mano a la mesa.
 // Cada versión se precarga entera para que el teléfono no mezcle
 // archivos de dos versiones.
-const CACHE_NAME = 'domino-cache-v22';
+// La versión vive en src/js/version.js (única fuente):
+// de ahí salen el indicador de la esquina y este nombre
+// de caché. Para publicar un arreglo, basta subir ese
+// número; el navegador detecta el cambio del archivo
+// importado y descarga la versión nueva entera.
+importScripts('./src/js/version.js');
+const CACHE_NAME = 'domino-cache-v' + globalThis.VERSION_JUEGO;
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -30,6 +36,7 @@ const ASSETS_TO_CACHE = [
   './src/idiomas/ro.js',
   './src/idiomas/pt.js',
   './src/idiomas/it.js',
+  './src/js/version.js',
   './src/js/i18n.js',
   './src/js/reglas.js',
   './src/js/game.js',

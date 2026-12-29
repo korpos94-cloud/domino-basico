@@ -328,6 +328,7 @@
       </div>
     </div>
 
+    <script src="src/js/version.js"></script>
     <script type="module">
       import {
         initGame,
@@ -628,7 +629,7 @@
             window.location.reload()
           })
           navigator.serviceWorker
-            .register('./service-worker.js')
+            .register('./service-worker.js', { updateViaCache: 'none' })
             .then((registration) => registration.update())
             .catch((error) => console.warn('⚠️ Service Worker:', error))
         }

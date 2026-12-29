@@ -10,6 +10,7 @@ export default {
   nombre: "Español",
   textos: {
     "app.titulo": "Dominó",
+    "version.etiqueta": "Versión {numero}",
     "app.descripcion":
       "Juego de dominó doble 6 contra la máquina o contra otra persona en el mismo teléfono",
 

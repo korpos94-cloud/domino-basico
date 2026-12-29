@@ -3527,3 +3527,21 @@ html[data-colorblind="on"] .control-btn:disabled {
     min-height: 38px;
   }
 }
+
+/* Indicador discreto de versión (esquina inferior derecha).
+   Lo crea src/js/version.js; no captura toques, para no tapar
+   botones ni fichas, y queda por debajo de carteles/modales. */
+.version-juego {
+  position: fixed;
+  right: max(4px, env(safe-area-inset-right));
+  bottom: max(3px, env(safe-area-inset-bottom));
+  z-index: 5;
+  pointer-events: none;
+  user-select: none;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.58);
+  color: rgba(255, 255, 255, 0.94);
+  font: 600 11px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.02em;
+}

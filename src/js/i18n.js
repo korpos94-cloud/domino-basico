@@ -144,8 +144,11 @@ export function aplicarTextos(raiz = typeof document !== "undefined" ? document 
     for (const elemento of elementos) {
       const clave = elemento.getAttribute(marca);
       if (!clave) continue;
-      if (atributo === null) elemento.textContent = t(clave);
-      else elemento.setAttribute(atributo, t(clave));
+      // {numero} es la versión del juego (version.js), para
+      // la etiqueta del indicador de la esquina.
+      const texto = t(clave, { numero: globalThis.VERSION_JUEGO });
+      if (atributo === null) elemento.textContent = texto;
+      else elemento.setAttribute(atributo, texto);
       tocados += 1;
     }
   }
