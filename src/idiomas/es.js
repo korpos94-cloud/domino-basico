@@ -123,7 +123,7 @@ export default {
     "como.salida":
       "En la primera mano sale quien tenga el doble más alto, y lo coloca. Si nadie tiene dobles, sale quien tenga la ficha de más puntos. {salidaSiguientes} En esas manos siguientes, quien sale puede abrir con la ficha que quiera: no tiene que ser un doble.",
     "como.colocar":
-      "Solo puedes colocar una ficha si uno de sus números coincide con un extremo de la mesa. Puedes tocarla o arrastrarla con el dedo hasta la mesa: si encaja en un solo extremo vale soltarla en cualquier punto de la mesa, y si encaja en los dos, la mitad izquierda la pone en el extremo izquierdo y la mitad derecha en el derecho. Soltarla fuera de la mesa la devuelve a tu mano. Los dobles se ponen cruzados, sin reglas especiales.",
+      "Solo puedes colocar una ficha si uno de sus números coincide con un extremo de la mesa. Puedes tocarla o arrastrarla con el dedo hasta la mesa: si encaja en un solo extremo vale soltarla en cualquier punto de la mesa, y si encaja en los dos, el centro de la mesa manda: soltarla en la mitad izquierda la pone en el extremo izquierdo de la cadena y en la mitad derecha en el derecho, aunque por la serpiente los dos extremos queden en el mismo lado de la pantalla. Mientras arrastras se ilumina el extremo que tocaría. Soltarla fuera de la mesa la devuelve a tu mano. Los dobles se ponen cruzados, sin reglas especiales.",
     "como.obligadoJugar":
       "Si tienes una ficha jugable, estás obligado a jugarla: no puedes pasar ni robar.",
     "como.dominar":

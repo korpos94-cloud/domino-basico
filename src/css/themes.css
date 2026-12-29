@@ -13,6 +13,11 @@
    Sin atributo (o con un valor desconocido) manda el tema
    por defecto, que es el Clásico.
 
+   El tapete de la mesa también es del tema: cada tema define
+   sus variables --mat-* (fondo, patrón, cenefa, pespunte y
+   motivo central) y layout.css lo dibuja siempre igual, así
+   que un tema futuro solo rellena su ficha --mat-*.
+
    Las variables --*-rgb guardan el mismo color en tres
    números (rojo, verde, azul) para poder usarlo con
    transparencia: rgba(var(--accent-rgb), 0.3).
@@ -99,6 +104,17 @@
   --playable-rgb: 76, 175, 80;
 
   /* Sombras y letra */
+  /* Tapete sobre la mesa: paño verde con cenefa dorada */
+  --mat-bg: radial-gradient(ellipse at center, #1d7a4a 0%, #14532d 78%);
+  --mat-pattern:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.028) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 7px);
+  --mat-pattern-size: auto;
+  --mat-border: rgba(217, 180, 91, 0.75);
+  --mat-stitch: rgba(247, 220, 150, 0.5);
+  --mat-motif: rgba(232, 207, 143, 0.18);
+  --mat-motif-soft: rgba(232, 207, 143, 0.07);
+
   --shadow-color: rgba(0, 0, 0, 0.35);
   --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --radius-card: 16px;
@@ -176,6 +192,17 @@
   --end-right-rgb: 224, 91, 75;
   --playable: #7a9a3d;
   --playable-rgb: 122, 154, 61;
+
+  /* Tapete sobre la mesa: cuero cálido con pespunte crema */
+  --mat-bg: radial-gradient(ellipse at center, #8a5a33 0%, #5b3a29 80%);
+  --mat-pattern:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(90deg, rgba(255, 240, 210, 0.03) 0 2px, transparent 2px 11px);
+  --mat-pattern-size: auto;
+  --mat-border: rgba(227, 197, 101, 0.8);
+  --mat-stitch: rgba(255, 240, 210, 0.55);
+  --mat-motif: rgba(227, 197, 101, 0.2);
+  --mat-motif-soft: rgba(227, 197, 101, 0.08);
 
   --shadow-color: rgba(0, 0, 0, 0.4);
   --font-family: Georgia, 'Times New Roman', Times, serif;
@@ -256,6 +283,15 @@
   --end-right-rgb: 239, 68, 68;
   --playable: #4caf50;
   --playable-rgb: 76, 175, 80;
+
+  /* Tapete sobre la mesa: pizarra oscura con puntos tenues */
+  --mat-bg: radial-gradient(ellipse at center, #24344d 0%, #16213e 80%);
+  --mat-pattern: radial-gradient(rgba(103, 232, 249, 0.09) 1.2px, transparent 1.6px);
+  --mat-pattern-size: 22px 22px;
+  --mat-border: rgba(34, 211, 238, 0.55);
+  --mat-stitch: rgba(167, 139, 250, 0.55);
+  --mat-motif: rgba(103, 232, 249, 0.16);
+  --mat-motif-soft: rgba(103, 232, 249, 0.06);
 
   --shadow-color: rgba(0, 0, 0, 0.45);
   --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;

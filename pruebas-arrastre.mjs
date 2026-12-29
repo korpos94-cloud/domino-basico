@@ -1,5 +1,6 @@
 /**
- * Pruebas del arrastre de fichas (0.26.6).
+ * Pruebas del arrastre de fichas (0.26.6, mitades siempre
+ * en la 0.26.7) y del tapete por tema.
  * Se ejecutan con: node pruebas-arrastre.mjs
  * Puntero simulado sobre la lógica pura de src/js/drag.js,
  * comprobaciones estáticas del manejo en index.html/ui.js y
@@ -10,11 +11,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  pickBoardHalfTarget,
-  pickDragTarget,
-  dragDropRadius,
-} from "./src/js/drag.js";
+import { pickBoardHalfTarget } from "./src/js/drag.js";
 import {
   initGame,
   playTile,
@@ -33,31 +30,28 @@ const ok = (c, m) => { n += 1; assert.ok(c, m); };
 const igual = (a, b, m) => { n += 1; assert.equal(a, b, m); };
 
 const mesa = { left: 0, top: 100, width: 400, height: 300 };
-const huecoIzq = { side: "left", left: 40, top: 220, width: 60, height: 30 };
-const huecoDer = { side: "right", left: 300, top: 220, width: 60, height: 30 };
 
 // Un solo extremo: vale cualquier punto de la mesa.
-igual(pickBoardHalfTarget({ x: 390, y: 110 }, mesa, ["left"], [huecoIzq]), "left", "un extremo: toda la mesa vale");
-igual(pickBoardHalfTarget({ x: 10, y: 390 }, mesa, ["right"], [huecoDer]), "right", "un extremo derecho: toda la mesa vale");
+igual(pickBoardHalfTarget({ x: 390, y: 110 }, mesa, ["left"]), "left", "un extremo: toda la mesa vale");
+igual(pickBoardHalfTarget({ x: 10, y: 390 }, mesa, ["right"]), "right", "un extremo derecho: toda la mesa vale");
 // Dos extremos: mitad izquierda/derecha.
-igual(pickBoardHalfTarget({ x: 100, y: 250 }, mesa, ["left", "right"], [huecoIzq, huecoDer]), "left", "mitad izquierda");
-igual(pickBoardHalfTarget({ x: 300, y: 250 }, mesa, ["left", "right"], [huecoIzq, huecoDer]), "right", "mitad derecha");
-igual(pickBoardHalfTarget({ x: 199, y: 250 }, mesa, ["left", "right"], [huecoIzq, huecoDer]), "left", "justo antes del centro");
-igual(pickBoardHalfTarget({ x: 200, y: 250 }, mesa, ["left", "right"], [huecoIzq, huecoDer]), "right", "en el centro manda derecha");
+igual(pickBoardHalfTarget({ x: 100, y: 250 }, mesa, ["left", "right"]), "left", "mitad izquierda");
+igual(pickBoardHalfTarget({ x: 300, y: 250 }, mesa, ["left", "right"]), "right", "mitad derecha");
+igual(pickBoardHalfTarget({ x: 199, y: 250 }, mesa, ["left", "right"]), "left", "justo antes del centro");
+igual(pickBoardHalfTarget({ x: 200, y: 250 }, mesa, ["left", "right"]), "right", "en el centro manda derecha");
 // Fuera de la mesa (sobre la mano o fuera): devuelve.
-igual(pickBoardHalfTarget({ x: 200, y: 450 }, mesa, ["left", "right"], [huecoIzq, huecoDer]), null, "debajo de la mesa no vale");
-igual(pickBoardHalfTarget({ x: -5, y: 250 }, mesa, ["left"], [huecoIzq]), null, "fuera por la izquierda no vale");
-// Ambos extremos visualmente en la misma mitad: manda el cercano.
-const ambosIzq = [
-  { side: "left", left: 20, top: 120, width: 50, height: 25 },
-  { side: "right", left: 110, top: 320, width: 50, height: 25 },
-];
-igual(pickBoardHalfTarget({ x: 350, y: 330 }, mesa, ["left", "right"], ambosIzq), "right", "misma mitad: cercano aunque el dedo esté a la derecha");
-igual(pickBoardHalfTarget({ x: 250, y: 130 }, mesa, ["left", "right"], ambosIzq), "left", "misma mitad: cercano izquierdo");
-// Radio de cercanía: vez y media el largo, mínimo 64.
-igual(dragDropRadius({ width: 60, height: 30 }), 90, "radio vez y media el largo");
-igual(dragDropRadius({ width: 20, height: 10 }), 64, "radio mínimo táctil");
-igual(pickDragTarget({ x: 70, y: 235 }, [huecoIzq, huecoDer])?.side, "left", "cercanía al centro izquierdo");
+igual(pickBoardHalfTarget({ x: 200, y: 450 }, mesa, ["left", "right"]), null, "debajo de la mesa no vale");
+igual(pickBoardHalfTarget({ x: -5, y: 250 }, mesa, ["left"]), null, "fuera por la izquierda no vale");
+// Caso de la captura de Petru (v23): por la serpiente los
+// dos extremos quedan físicamente a la derecha (el izquierdo
+// arriba, el derecho abajo) y ambos piden lo mismo. Manda el
+// centro de la mesa siempre: mitad izquierda, extremo
+// izquierdo aunque el dedo esté arriba o abajo; mitad
+// derecha, extremo derecho igual.
+igual(pickBoardHalfTarget({ x: 60, y: 140 }, mesa, ["left", "right"]), "left", "captura: mitad izquierda arriba, extremo izquierdo");
+igual(pickBoardHalfTarget({ x: 60, y: 360 }, mesa, ["left", "right"]), "left", "captura: mitad izquierda abajo, extremo izquierdo");
+igual(pickBoardHalfTarget({ x: 340, y: 140 }, mesa, ["left", "right"]), "right", "captura: mitad derecha arriba, extremo derecho");
+igual(pickBoardHalfTarget({ x: 340, y: 360 }, mesa, ["left", "right"]), "right", "captura: mitad derecha abajo, extremo derecho");
 
 // Manejo en pantalla: umbral, cancelación, toque intacto.
 const html = leer("index.html");
@@ -78,7 +72,17 @@ ok(ui.includes("setDragSelection") && ui.includes("updateBoardOnly"), "ui.js dib
 ok(css.includes(".tile-drag-clone") && css.includes("touch-action: none"), "CSS del clon sin scroll");
 ok(css.includes("orientation: portrait") && css.includes(".score-chip"), "marcador de parejas en vertical");
 ok(leer("src/idiomas/es.js").includes("arrastrarla con el dedo"), "Cómo se juega explica arrastrar");
-ok(leer("src/js/version.js").includes("'0.26.6'"), "versión 0.26.6");
+ok(leer("src/idiomas/es.js").includes("el centro de la mesa manda"), "Cómo se juega explica las mitades siempre");
+ok(leer("src/js/version.js").includes("'0.26.7'"), "versión 0.26.7");
+// Tapete sobre la mesa: capa decorativa con margen de mesa
+// alrededor (pozo y botones fuera) y ficha --mat-* por tema.
+const temas = leer("src/css/themes.css");
+igual((temas.match(/--mat-bg:/g) || []).length, 3, "tapete definido en los tres temas");
+for (const v of ["--mat-pattern:", "--mat-border:", "--mat-stitch:", "--mat-motif:"])
+  igual((temas.match(new RegExp(v.replace(/[-]/g, "\\-"), "g")) || []).length, 3, `${v} en los tres temas`);
+ok(css.includes(".board-area::before") && css.includes("var(--mat-bg)"), "tapete dibujado bajo la cadena");
+ok(css.includes("inset: 70px 12px 44px 12px"), "tapete con margen de mesa, pozo y botones fuera");
+ok(css.includes("pointer-events: none"), "tapete no captura toques");
 ok(leer("service-worker.js").includes("drag.js"), "drag.js en la precache");
 
 // Partidas completas en todos los modos: el humano coloca la
@@ -110,7 +114,7 @@ for (const mode of ["ai", "pairs", "block", "local", "block-local"]) {
         const elegida = jugables[0];
         const ladoDeseado = elegida.sides[elegida.sides.length - 1];
         const dedo = { x: ladoDeseado === "left" ? 60 : 340, y: 250 };
-        const lado = pickBoardHalfTarget(dedo, mesa, elegida.sides, [huecoIzq, huecoDer]);
+        const lado = pickBoardHalfTarget(dedo, mesa, elegida.sides);
         igual(lado, ladoDeseado, "la mitad elige el extremo deseado");
         ok(playTile(quien, elegida.tile.id, lado), "colocar arrastrando vale");
       } else if (state.options.reglas.pozo.presente && state.stock.length) {

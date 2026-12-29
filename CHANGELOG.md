@@ -19,6 +19,26 @@ en cada subida.
 
 ## Versiones
 
+### 0.26.7 — 29 de diciembre de 2026
+
+Dos cosas de Petru. Al arrastrar, el centro imaginario de la
+mesa divide izquierda y derecha siempre: si la ficha encaja
+en los dos extremos, soltarla en la mitad izquierda la pone
+en el extremo izquierdo de la cadena y en la derecha en el
+derecho, aunque por la serpiente los dos extremos queden en
+el mismo lado de la pantalla. Se retira el desempate por
+cercanía de la 0.26.6, que era más complicado y no es como
+piensa un jugador. Y la mesa estrena tapete: la mesa es el
+marco con su color por tema y sobre ella va un tapete central
+donde vive la cadena, con cenefa, pespunte, patrón suave y
+motivo central tenue; el pozo y los botones quedan fuera del
+tapete, sobre el margen de mesa. Cada tema tiene el suyo de
+la misma familia —paño verde con cenefa dorada en Clásico,
+cuero cálido con pespunte crema en Madera y marfil y pizarra
+oscura con puntos tenues en Oscuro moderno— y el sistema
+queda preparado para temas futuros: cada tema define su
+tapete en su ficha y la mesa lo dibuja siempre igual.
+
 ### 0.26.6 — 29 de diciembre de 2026
 
 Arrastrar fichas, petición de Petru antes de publicar en

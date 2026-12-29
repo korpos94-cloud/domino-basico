@@ -1877,11 +1877,13 @@
       // en el móvil. Solo fichas jugables en tu turno, con un
       // umbral de movimiento para que un toque normal nunca se
       // convierta en arrastre accidental. Zona de soltado
-      // (src/js/drag.js, idea de Petru): cada mitad de la mesa.
-      // Si encaja en un solo extremo vale cualquier punto de la
-      // mesa; si encaja en los dos, mitad izquierda/derecha, y
-      // si ambos extremos quedan visualmente en la misma mitad
-      // manda el más cercano al dedo. Soltar sobre la mano o
+      // (src/js/drag.js, idea de Petru): el centro imaginario
+      // de la mesa divide izquierda y derecha siempre. Si
+      // encaja en un solo extremo vale cualquier punto de la
+      // mesa; si encaja en los dos, la mitad izquierda pone la
+      // ficha en el extremo izquierdo de la cadena y la
+      // derecha en el derecho, estén donde estén físicamente
+      // los extremos por la serpiente. Soltar sobre la mano o
       // fuera de la mesa devuelve la ficha.
       function reducedMotionDrag() {
         try {
@@ -1891,19 +1893,6 @@
         }
       }
 
-      function dragTargets() {
-        return [...document.querySelectorAll('.board-end-target')].map((el) => {
-          const r = el.getBoundingClientRect()
-          return {
-            side: el.dataset.end,
-            left: r.left,
-            top: r.top,
-            width: r.width,
-            height: r.height,
-            el
-          }
-        })
-      }
 
       function markDragTarget(side) {
         document
@@ -1928,8 +1917,7 @@
         const side = pickBoardHalfTarget(
           dragState.point,
           boardRect,
-          dragState.sides,
-          dragTargets()
+          dragState.sides
         )
         dragState.targetSide = side
         markDragTarget(side)
