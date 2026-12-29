@@ -167,30 +167,59 @@ function getMode(gameState) {
  * (así cada jugador ve sus fichas al pasar el teléfono); contra la IA,
  * siempre el jugador humano.
  */
+function isLocalMode(gameState) {
+  const mode = getMode(gameState);
+  return mode === "local" || mode === "block-local";
+}
+
 function getBottomPlayer(gameState) {
-  if (getMode(gameState) === "local") {
+  if (isLocalMode(gameState)) {
     return gameState?.currentPlayer === "opponent" ? "opponent" : "player";
   }
   return "player";
 }
 
 function getTopPlayer(gameState) {
+  if (getMode(gameState) === "pairs") return "partner";
   return getBottomPlayer(gameState) === "player" ? "opponent" : "player";
 }
 
 function getHandOf(gameState, who) {
   if (!gameState) return [];
+  const seats = gameState.seats || ["player", "opponent"];
+  const i = seats.indexOf(who);
+  if (i >= 0 && gameState.hands?.[i]) return gameState.hands[i];
   return (who === "opponent" ? gameState.opponentHand : gameState.playerHand) || [];
+}
+
+function hasBoneyard(gameState) {
+  return gameState?.options?.reglas?.pozo?.presente !== false;
 }
 
 /**
  * Etiqueta corta de cada participante según el modo.
  */
 function getLabel(gameState, who) {
-  if (getMode(gameState) === "local") {
+  if (getMode(gameState) === "pairs") {
+    return {
+      player: t("nombres.tu"),
+      partner: t("nombres.companero"),
+      rival1: t("nombres.rival1"),
+      rival2: t("nombres.rival2"),
+    }[who] || t("nombres.tu");
+  }
+  if (isLocalMode(gameState)) {
     return who === "opponent" ? t("nombres.jugador2") : t("nombres.jugador1");
   }
   return who === "opponent" ? t("nombres.ia") : t("nombres.tu");
+}
+
+/** Etiqueta de cada lado del marcador (parejas: por equipo). */
+function getSideLabel(gameState, side) {
+  if (getMode(gameState) === "pairs") {
+    return side === "player" ? t("nombres.tuPareja") : t("nombres.rivales");
+  }
+  return getLabel(gameState, side);
 }
 
 /**
@@ -199,7 +228,7 @@ function getLabel(gameState, who) {
  */
 function isHumanTurn(gameState) {
   if (!gameState || gameState.phase !== "playing") return false;
-  return getMode(gameState) === "local" || gameState.currentPlayer === "player";
+  return isLocalMode(gameState) || gameState.currentPlayer === "player";
 }
 
 /**
@@ -382,6 +411,7 @@ export function updateUI() {
   updateBoard();
   updatePlayerHand();
   updateOpponentHand();
+  updatePairsRivals();
   updateStock();
   updateMessage();
   updateStats();
@@ -416,19 +446,29 @@ function updateLabels() {
   const opponentScoreLabel = document.getElementById("opponentScoreLabel");
   const turnIndicator = document.getElementById("turnIndicator");
 
-  if (mode === "local") {
+  if (mode === "pairs") {
+    if (opponentTitle) opponentTitle.textContent = t("ui.companero");
+    if (playerTitle) playerTitle.textContent = t("ui.tuMano");
+  } else if (isLocalMode(gameState)) {
     if (opponentTitle) opponentTitle.textContent = getLabel(gameState, top);
     if (playerTitle) playerTitle.textContent = getLabel(gameState, bottom);
   } else {
     if (opponentTitle) opponentTitle.textContent = t("ui.oponenteIA");
     if (playerTitle) playerTitle.textContent = t("ui.tuMano");
   }
-  if (playerScoreLabel) playerScoreLabel.textContent = getLabel(gameState, "player");
-  if (opponentScoreLabel) opponentScoreLabel.textContent = getLabel(gameState, "opponent");
+  if (playerScoreLabel) playerScoreLabel.textContent = getSideLabel(gameState, "player");
+  if (opponentScoreLabel) opponentScoreLabel.textContent = getSideLabel(gameState, "opponent");
   const matchInfo = document.getElementById("matchInfo");
   if (matchInfo) {
     matchInfo.textContent = t("juego.infoPartida", {
-      modo: t(mode === "local" ? "juego.modoLocal" : "juego.modoMaquina"),
+      modo: t(
+        {
+          local: "juego.modoLocal",
+          pairs: "juego.modoParejas",
+          block: "juego.modoBlock",
+          "block-local": "juego.modoBlockLocal",
+        }[mode] || "juego.modoMaquina"
+      ),
       meta: gameState.options?.rules?.targetScore ?? 100,
       mano: gameState.round ?? 1,
     });
@@ -460,8 +500,9 @@ function updateButtons() {
   const noPlayable =
     humanTurn && getPlayableIds(gameState.currentPlayer).size === 0;
   const stockCount = gameState.stock?.length ?? 0;
-  const canDraw = humanTurn && noPlayable && stockCount > 0;
-  const canPass = humanTurn && noPlayable && stockCount === 0;
+  const pozo = hasBoneyard(gameState);
+  const canDraw = humanTurn && noPlayable && pozo && stockCount > 0;
+  const canPass = humanTurn && noPlayable && (!pozo || stockCount === 0);
 
   if (btnDraw) {
     btnDraw.disabled = !canDraw;
@@ -479,7 +520,7 @@ function updateButtons() {
     // ahí en adelante frases rotando, con humor sin forzar.
     const extra = [t("robo.malaSuerte"), t("robo.otraMas"), t("robo.castigando")];
     const text = canPass
-      ? t("robo.pasarFrase")
+      ? t(pozo ? "robo.pasarFrase" : "robo.pasarFraseSinPozo")
       : drawStreak === 0
         ? t("robo.frase1")
         : drawStreak === 1
@@ -490,8 +531,25 @@ function updateButtons() {
 
   const corner = document.getElementById("stockCorner");
   if (corner) {
-    corner.setAttribute("aria-label", t("juego.pozoAria", { n: stockCount }));
-    corner.classList.toggle("stock-empty", stockCount === 0);
+    // En parejas se reparten todas: no hay esquina de pozo.
+    // En Block quedan apartadas: se dice «Sin pozo», sin cuenta
+    // que parezca que se puede robar.
+    corner.classList.toggle("hidden", getMode(gameState) === "pairs");
+    const label = document.getElementById("stockLabel");
+    const count = document.getElementById("stockCount");
+    const colon = document.getElementById("stockColon");
+    if (colon) colon.classList.toggle("hidden", !pozo);
+    if (!pozo) {
+      if (label) label.textContent = t("juego.sinPozo");
+      if (count) count.textContent = "";
+      corner.setAttribute("aria-label", t("juego.sinPozoAria"));
+      corner.classList.remove("stock-empty");
+    } else {
+      if (label) label.textContent = t("juego.pozo");
+      if (count) count.textContent = String(stockCount);
+      corner.setAttribute("aria-label", t("juego.pozoAria", { n: stockCount }));
+      corner.classList.toggle("stock-empty", stockCount === 0);
+    }
   }
 }
 
@@ -782,11 +840,9 @@ function updatePlayerHand() {
   // Si robó la IA no se ve (su mano va boca abajo) y en local, si al
   // robar pasó el turno, manda la pantalla de pasar el teléfono.
   const lastAction = gameState.lastAction || "";
-  const drawer = lastAction.startsWith("player_drew")
-    ? "player"
-    : lastAction.startsWith("opponent_drew")
-      ? "opponent"
-      : null;
+  const drawer = (gameState.seats || ["player", "opponent"]).find((seat) =>
+    lastAction.startsWith(`${seat}_drew`)
+  ) || null;
   const drawnTileId =
     drawer === bottom && hand.length > 0 ? hand[hand.length - 1].id : null;
   const drawKey = drawnTileId
@@ -871,9 +927,7 @@ function updateOpponentHand() {
   // tuya. El vuelo desde el pozo lo añade index.html encima.
   const top = getTopPlayer(gameState);
   const lastAction = gameState.lastAction || "";
-  const topDrew =
-    (top === "opponent" && lastAction.startsWith("opponent_drew")) ||
-    (top === "player" && lastAction.startsWith("player_drew"));
+  const topDrew = lastAction.startsWith(`${top}_drew`);
   const opponentDrawKey = topDrew
     ? `${gameState.round ?? 1}|${top}|${gameState.stock?.length ?? 0}|${hand.length}`
     : "";
@@ -913,6 +967,42 @@ function updateOpponentHand() {
 
   handHTML += "</div>";
   domRefs.opponentHand.innerHTML = handHTML;
+}
+
+/**
+ * Rivales de parejas, resumidos a los lados de la mesa:
+ * nombre, fichas boca abajo en miniatura y cuenta. El de
+ * turno va marcado con borde y símbolo, no solo con color.
+ */
+function updatePairsRivals() {
+  const bar = document.getElementById("pairsRivals");
+  if (!bar) return;
+  const gameState = getGameState();
+  const isPairs = getMode(gameState) === "pairs";
+  bar.classList.toggle("hidden", !isPairs);
+  if (!isPairs) {
+    bar.innerHTML = "";
+    return;
+  }
+  bar.innerHTML = ["rival1", "rival2"]
+    .map((seat) => {
+      const hand = getHandOf(gameState, seat);
+      const label = getLabel(gameState, seat);
+      const isTurn =
+        gameState.phase === "playing" && gameState.currentPlayer === seat;
+      const backs = hand
+        .map(() => '<span class="rival-back" aria-hidden="true"></span>')
+        .join("");
+      return `
+        <div class="pairs-rival ${isTurn ? "is-turn" : ""}"
+             role="img"
+             aria-label="${escapeHTML(t("ui.manoDe", { quien: label, n: hand.length }))}">
+          <span class="pairs-rival-name">${isTurn ? "▶ " : ""}${escapeHTML(label)}</span>
+          <span class="pairs-rival-backs" aria-hidden="true">${backs}</span>
+          <span class="pairs-rival-count">${escapeHTML(t("juego.fichas", { n: hand.length }))}</span>
+        </div>`;
+    })
+    .join("");
 }
 
 /**
@@ -990,10 +1080,12 @@ function updateMessage() {
     case "playing":
       if (isHumanTurn(gameState)) {
         const prefix =
-          mode === "local" ? t("ui.turnoDe", { quien: currentLabel }) : t("ui.tuTurno");
+          isLocalMode(gameState)
+            ? t("ui.turnoDe", { quien: currentLabel })
+            : t("ui.tuTurno");
         if (getPlayableIds(gameState.currentPlayer).size > 0) {
           message = t("ui.seleccionaFicha", { prefijo: prefix });
-        } else if ((gameState.stock?.length ?? 0) > 0) {
+        } else if (hasBoneyard(gameState) && (gameState.stock?.length ?? 0) > 0) {
           message = t("ui.noJugablesRoba", { prefijo: prefix });
           messageType = "warning";
         } else {
@@ -1008,7 +1100,7 @@ function updateMessage() {
       if (gameState.winner === "draw" || !gameState.winner) {
         message = t("ui.empate");
         messageType = "info";
-      } else if (mode === "local") {
+      } else if (isLocalMode(gameState)) {
         message = t(
           gameState.matchWinner ? "ui.ganadoLocalPartida" : "ui.ganadoLocalMano",
           { quien: getLabel(gameState, gameState.winner) }
@@ -1048,7 +1140,7 @@ function updateStats() {
   const boardTilesEl = document.getElementById('boardCount');
 
   if (roundEl) roundEl.textContent = stats?.round || gameState?.round || 1;
-  if (stockEl) {
+  if (stockEl && hasBoneyard(gameState)) {
     stockEl.textContent = stats?.stockCount ?? gameState?.stock?.length ?? 0;
   }
   // Los contadores de cabecera siguen a la mano que se ve en cada zona
@@ -1333,8 +1425,8 @@ export function hideModal() {
 function getModalLabels(stats = {}) {
   const gameState = getGameState();
   return {
-    playerLabel: stats.playerLabel || getLabel(gameState, "player"),
-    opponentLabel: stats.opponentLabel || getLabel(gameState, "opponent"),
+    playerLabel: stats.playerLabel || getSideLabel(gameState, "player"),
+    opponentLabel: stats.opponentLabel || getSideLabel(gameState, "opponent"),
   };
 }
 
@@ -1346,9 +1438,21 @@ function getModalLabels(stats = {}) {
 function endPanelHTML(stats, labels, winnerLabel, pointsWon) {
   const gameState = getGameState();
   const target = gameState?.options?.rules?.targetScore ?? 100;
+  // En parejas, las fichas restantes de cada lado son las de
+  // sus dos manos juntas; el panel las enseña todas.
+  const remainingOf = (side) => {
+    if (getMode(gameState) !== "pairs") {
+      return side === "player"
+        ? gameState?.playerHand || []
+        : gameState?.opponentHand || [];
+    }
+    const seatsOfSide =
+      side === "player" ? ["player", "partner"] : ["rival1", "rival2"];
+    return seatsOfSide.flatMap((seat) => getHandOf(gameState, seat));
+  };
   const sides = [
-    { who: "player", label: labels.playerLabel, score: stats.playerScore ?? gameState?.playerScore ?? 0, hand: gameState?.playerHand || [] },
-    { who: "opponent", label: labels.opponentLabel, score: stats.opponentScore ?? gameState?.opponentScore ?? 0, hand: gameState?.opponentHand || [] },
+    { who: "player", label: labels.playerLabel, score: stats.playerScore ?? gameState?.playerScore ?? 0, hand: remainingOf("player") },
+    { who: "opponent", label: labels.opponentLabel, score: stats.opponentScore ?? gameState?.opponentScore ?? 0, hand: remainingOf("opponent") },
   ];
   const big =
     winnerLabel && pointsWon

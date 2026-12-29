@@ -1,0 +1,728 @@
+/**
+ * Pruebas del terreno (idiomas y reglas como configuración).
+ *
+ * Se ejecutan con: node pruebas-terreno.mjs
+ * No forman parte del juego: no están en la precache del
+ * service worker ni se suben como parte de la pantalla.
+ *
+ * Simulan partidas completas contra la máquina y en local con
+ * las combinaciones de reglas actuales, el robo de la máquina
+ * de una en una, guardar/cargar en formato viejo y nuevo, la
+ * detección de idioma, la caída al español, el selector de
+ * Ajustes, el cambio de idioma en mitad de partida (con una
+ * pantalla simulada mínima) y que toda clave usada en el
+ * código y en el HTML existe en es.js.
+ */
+
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+  initGame,
+  playTile,
+  drawTile,
+  passTurn,
+  aiPlayStep,
+  aiPlayStepFor,
+  isMachineSeat,
+  getGameState,
+  getPlayableFor,
+  restartGame,
+  restoreGame,
+  changeAIDifficulty,
+} from "./src/js/game.js";
+import { serializeSave, parseSave } from "./src/js/save.js";
+import { generateTiles } from "./src/js/tiles.js";
+import {
+  VARIANTE_ESPANOLA,
+  normalizarReglas,
+  normalizarOpcionesJuego,
+  reglasLegacyDesdeConfig,
+} from "./src/js/reglas.js";
+import {
+  CODIGOS_IDIOMA,
+  esIdiomaValido,
+  detectarIdioma,
+  getIdioma,
+  setIdioma,
+  idiomaEfectivo,
+  t,
+  aplicarTextos,
+  rellenarSelectorIdioma,
+} from "./src/js/i18n.js";
+import es from "./src/idiomas/es.js";
+import en from "./src/idiomas/en.js";
+import fr from "./src/idiomas/fr.js";
+import ro from "./src/idiomas/ro.js";
+import pt from "./src/idiomas/pt.js";
+import it from "./src/idiomas/it.js";
+
+const aqui = dirname(fileURLToPath(import.meta.url));
+const leer = (ruta) => readFileSync(join(aqui, ruta), "utf8");
+
+// El juego escribe mucho por consola; en las pruebas se calla
+// y solo se enseña el resumen final.
+const logOriginal = console.log;
+const warnOriginal = console.warn;
+console.log = () => {};
+console.warn = () => {};
+
+let comprobaciones = 0;
+function ok(condicion, mensaje) {
+  comprobaciones += 1;
+  assert.ok(condicion, mensaje);
+}
+function igual(actual, esperado, mensaje) {
+  comprobaciones += 1;
+  assert.equal(actual, esperado, mensaje);
+}
+
+// Azar con semilla: las partidas simuladas son repetibles.
+function sembrar(semilla) {
+  let estado = semilla >>> 0;
+  Math.random = () => {
+    estado = (estado + 0x6d2b79f5) >>> 0;
+    let z = estado;
+    z = Math.imul(z ^ (z >>> 15), z | 1);
+    z ^= z + Math.imul(z ^ (z >>> 7), z | 61);
+    return ((z ^ (z >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const azarOriginal = Math.random;
+
+const puntosMano = (mano) => mano.reduce((s, f) => s + f.a + f.b, 0);
+const otro = (quien) => (quien === "player" ? "opponent" : "player");
+
+let robosMaquina = 0;
+let cierres = 0;
+let dominadas = 0;
+
+/**
+ * Una acción de quien tiene el turno, como en la pantalla:
+ * la máquina con aiPlayStep (de una en una) y el humano
+ * colocando, robando o pasando según toque. Comprueba de
+ * paso la forma de robar elegida.
+ */
+function unaAccion(modo) {
+  const state = getGameState();
+  const quien = state.currentPlayer;
+
+  if (isMachineSeat(quien)) {
+    const pozoAntes = state.stock.length;
+    const manoAntes = state.hands[state.seats.indexOf(quien)].length;
+    const resultado = aiPlayStepFor(quien);
+    ok(resultado, "la máquina siempre hace una acción en su turno");
+    if (resultado.action === "draw") {
+      robosMaquina += 1;
+      igual(resultado.drawnCount, 1, "la máquina roba de una en una");
+      igual(getGameState().stock.length, pozoAntes - 1, "el pozo baja de una en una");
+      igual(
+        getGameState().hands[getGameState().seats.indexOf(quien)].length,
+        manoAntes + 1,
+        "la mano de la máquina crece de una en una"
+      );
+    }
+    return;
+  }
+
+  const jugables = getPlayableFor(quien);
+  if (jugables.length > 0) {
+    const elegida = jugables[0];
+    ok(playTile(quien, elegida.tile.id, elegida.sides[0]), "colocar una jugable vale");
+    return;
+  }
+  if (state.options.reglas.pozo.presente && state.stock.length > 0) {
+    const robada = drawTile(quien);
+    ok(robada, "sin jugada y con pozo, robar vale");
+    const despues = getGameState();
+    if (despues.phase === "playing" && getPlayableFor(quien).length === 0) {
+      if (despues.options.reglas.pozo.robo === "unaYPasar") {
+        igual(despues.currentPlayer, otro(quien), "una y pasar: pasa el turno");
+      } else if (despues.stock.length > 0) {
+        igual(despues.currentPlayer, quien, "hasta poder jugar: sigue robando");
+      } else {
+        igual(despues.currentPlayer, otro(quien), "pozo vacío al robar: pasa");
+      }
+    }
+    return;
+  }
+  ok(passTurn(quien), "sin jugada y sin pozo, pasar vale");
+}
+
+/** Juega la mano en curso hasta terminarla y comprueba el tanto. */
+function jugarMano(modo) {
+  for (let paso = 0; paso < 600; paso++) {
+    const state = getGameState();
+    if (state.phase === "finished") {
+      if (state.isBlocked) {
+        cierres += 1;
+        const pp = puntosMano(state.playerHand);
+        const op = puntosMano(state.opponentHand);
+        if (pp === op) {
+          igual(state.winner, "draw", "cierre empatado: nadie gana");
+          igual(state.lastHandPoints, 0, "cierre empatado: nadie suma");
+        } else {
+          const ganador = pp < op ? "player" : "opponent";
+          igual(state.winner, ganador, "cierre: gana quien tiene menos puntos");
+          const esperado =
+            state.options.reglas.cierre.puntuacion === "diferencia"
+              ? Math.abs(pp - op)
+              : Math.max(pp, op);
+          igual(state.lastHandPoints, esperado, "cierre: puntos según el ajuste");
+        }
+      } else {
+        dominadas += 1;
+        const manoGanadora =
+          state.winner === "player" ? state.playerHand : state.opponentHand;
+        const manoRival =
+          state.winner === "player" ? state.opponentHand : state.playerHand;
+        igual(manoGanadora.length, 0, "dominar: el ganador se queda sin fichas");
+        igual(
+          state.lastHandPoints,
+          puntosMano(manoRival),
+          "dominar: suma los puntos del rival"
+        );
+      }
+      return state;
+    }
+    unaAccion(modo);
+  }
+  throw new Error("una mano no terminó en 600 acciones");
+}
+
+/** Partida completa hasta la meta, con las reglas dadas. */
+function jugarPartida(modo, rules, semilla) {
+  sembrar(semilla);
+  initGame({ mode: modo, rules });
+  let state = getGameState();
+  igual(state.playerHand.length, 7, "reparto: 7 fichas");
+  igual(state.opponentHand.length, 7, "reparto: 7 fichas al rival");
+  igual(state.stock.length, 14, "reparto: 14 al pozo");
+  ok(state.openingTileId, "primera mano: ficha de salida forzada");
+  const manoSalida =
+    state.starter === "player" ? state.playerHand : state.opponentHand;
+  ok(
+    manoSalida.some((f) => f.id === state.openingTileId),
+    "la ficha de salida la tiene quien sale"
+  );
+  igual(
+    getPlayableFor(state.starter).length,
+    1,
+    "primera mano: solo se puede salir con la ficha forzada"
+  );
+  igual(state.options.reglas.metaPuntos, rules.targetScore, "meta en la ficha");
+  igual(state.options.rules.targetScore, rules.targetScore, "meta en la forma vieja");
+
+  for (let mano = 0; mano < 200; mano++) {
+    const starterAntes = state.starter;
+    state = jugarMano(modo);
+    if (state.matchWinner) {
+      const puntosGanador =
+        state.matchWinner === "player" ? state.playerScore : state.opponentScore;
+      ok(puntosGanador >= rules.targetScore, "la partida acaba al llegar a la meta");
+      return state;
+    }
+    const ganadorMano = state.winner;
+    state = restartGame();
+    igual(state.openingTileId, null, "manos siguientes: sin ficha forzada");
+    const esperado =
+      rules.nextStarter === "winner" &&
+      (ganadorMano === "player" || ganadorMano === "opponent")
+        ? ganadorMano
+        : otro(starterAntes);
+    igual(state.starter, esperado, "quién sale según el ajuste");
+  }
+  throw new Error("una partida no terminó en 200 manos");
+}
+
+// --- Partidas completas: todas las combinaciones de reglas ---
+let partidas = 0;
+for (const modo of ["ai", "local"]) {
+  for (const targetScore of [50, 100]) {
+    for (const drawRule of ["untilPlayable", "oneAndPass"]) {
+      for (const nextStarter of ["alternate", "winner"]) {
+        for (const blockedScoring of ["opponentPoints", "difference"]) {
+          partidas += 1;
+          jugarPartida(
+            modo,
+            { targetScore, drawRule, nextStarter, blockedScoring },
+            1000 + partidas * 77
+          );
+        }
+      }
+    }
+  }
+}
+for (const dificultad of ["easy", "medium", "hard"]) {
+  changeAIDifficulty(dificultad);
+  partidas += 1;
+  jugarPartida(
+    "ai",
+    {
+      targetScore: 50,
+      drawRule: "untilPlayable",
+      nextStarter: "alternate",
+      blockedScoring: "opponentPoints",
+    },
+    5000 + partidas
+  );
+}
+changeAIDifficulty("medium");
+ok(robosMaquina > 0, "la máquina robó de una en una en las simulaciones");
+
+// --- Reglas como configuración ---
+igual(generateTiles().length, 28, "doble 6: 28 fichas");
+igual(generateTiles(6).length, 28, "generateTiles(6): 28 fichas");
+igual(generateTiles(9).length, 55, "doble 9: 55 fichas (para variantes futuras)");
+
+const ficha = normalizarReglas({
+  targetScore: 50,
+  drawRule: "oneAndPass",
+  nextStarter: "winner",
+  blockedScoring: "difference",
+});
+igual(ficha.id, "espanola", "ficha: id");
+igual(ficha.claveNombre, "reglas.nombre.espanola", "ficha: clave de nombre");
+igual(ficha.jugadores, 2, "ficha: jugadores");
+igual(ficha.equipos, null, "ficha: sin equipos");
+igual(ficha.valorMaximo, 6, "ficha: valor máximo");
+igual(ficha.fichasPorJugador, 7, "ficha: fichas por jugador");
+igual(ficha.pozo.presente, true, "ficha: hay pozo");
+igual(ficha.pozo.robo, "unaYPasar", "ficha: robo desde la forma vieja");
+igual(ficha.metaPuntos, 50, "ficha: meta desde la forma vieja");
+assert.deepEqual(ficha.metasPermitidas, [50, 100]);
+comprobaciones += 1;
+igual(ficha.salida.primeraMano, "dobleMasAlto", "ficha: salida primera mano");
+igual(ficha.salida.fichaForzada, true, "ficha: ficha de salida forzada");
+igual(ficha.salida.siguientes, "ganadorAnterior", "ficha: salida siguientes");
+igual(ficha.cierre.ganador, "menosPuntos", "ficha: ganador del cierre");
+igual(ficha.cierre.puntuacion, "diferencia", "ficha: puntuación del cierre");
+igual(ficha.cierre.empate, "nadieSuma", "ficha: empate en el cierre");
+igual(ficha.puntuacionAlDominar, "puntosDelRival", "ficha: puntos al dominar");
+igual(ficha.extremosJugables, 2, "ficha: dos extremos jugables");
+igual(ficha.doblesCruzados, true, "ficha: dobles cruzados");
+assert.deepEqual(reglasLegacyDesdeConfig(ficha), {
+  targetScore: 50,
+  drawRule: "oneAndPass",
+  nextStarter: "winner",
+  blockedScoring: "difference",
+});
+comprobaciones += 1;
+
+const fichaNueva = normalizarReglas({
+  metaPuntos: 50,
+  pozo: { robo: "unaYPasar" },
+  salida: { siguientes: "ganadorAnterior" },
+  cierre: { puntuacion: "diferencia" },
+});
+assert.deepEqual(fichaNueva, ficha);
+comprobaciones += 1;
+
+const fichaInvalida = normalizarReglas({
+  targetScore: 75,
+  drawRule: "loQueSea",
+  metaPuntos: 33,
+});
+igual(fichaInvalida.metaPuntos, 100, "meta no permitida: cae a la de la ficha");
+igual(fichaInvalida.pozo.robo, "hastaPoderJugar", "robo no válido: cae al de la ficha");
+igual(
+  normalizarOpcionesJuego({ mode: "local", rules: { targetScore: 50 } }).mode,
+  "local",
+  "opciones: modo local"
+);
+igual(VARIANTE_ESPANOLA.extremosJugables, 2, "la ficha original no se toca al normalizar");
+
+// initGame con la ficha nueva también funciona
+sembrar(42);
+initGame({
+  mode: "ai",
+  variante: "espanola",
+  reglas: { metaPuntos: 50, pozo: { robo: "unaYPasar" } },
+});
+igual(getGameState().options.reglas.metaPuntos, 50, "initGame con ficha: meta");
+igual(getGameState().options.rules.drawRule, "oneAndPass", "initGame con ficha: forma vieja");
+
+// --- Guardar y cargar: formato nuevo y formato viejo ---
+sembrar(1234);
+initGame({
+  mode: "local",
+  rules: {
+    targetScore: 50,
+    drawRule: "oneAndPass",
+    nextStarter: "winner",
+    blockedScoring: "difference",
+  },
+});
+for (let i = 0; i < 6 && getGameState().phase === "playing"; i++) unaAccion("local");
+const textoNuevo = serializeSave(getGameState(), { difficulty: "hard" });
+ok(textoNuevo, "guardar en formato nuevo");
+const cargadoNuevo = parseSave(textoNuevo);
+ok(cargadoNuevo, "cargar en formato nuevo");
+igual(cargadoNuevo.difficulty, "hard", "dificultad guardada");
+igual(cargadoNuevo.state.options.variante, "espanola", "formato nuevo: variante");
+igual(cargadoNuevo.state.options.reglas.metaPuntos, 50, "formato nuevo: meta en la ficha");
+igual(cargadoNuevo.state.options.reglas.pozo.robo, "unaYPasar", "formato nuevo: robo");
+ok(restoreGame(cargadoNuevo.state), "restaurar formato nuevo");
+jugarMano("local");
+
+// La misma partida, pero con las options de antes (sin variante
+// ni ficha): tiene que cargar y seguir igual.
+const datosViejos = JSON.parse(textoNuevo);
+datosViejos.state.options = {
+  tilesPerPlayer: 7,
+  enableHints: true,
+  mode: "local",
+  rules: {
+    targetScore: 50,
+    drawRule: "oneAndPass",
+    nextStarter: "winner",
+    blockedScoring: "difference",
+  },
+};
+const cargadoViejo = parseSave(JSON.stringify(datosViejos));
+ok(cargadoViejo, "cargar una partida guardada con el formato viejo");
+igual(cargadoViejo.state.options.reglas.metaPuntos, 50, "formato viejo: meta normalizada");
+igual(cargadoViejo.state.options.reglas.pozo.robo, "unaYPasar", "formato viejo: robo");
+igual(
+  cargadoViejo.state.options.reglas.salida.siguientes,
+  "ganadorAnterior",
+  "formato viejo: salida"
+);
+igual(
+  cargadoViejo.state.options.reglas.cierre.puntuacion,
+  "diferencia",
+  "formato viejo: cierre"
+);
+igual(cargadoViejo.state.options.rules.targetScore, 50, "formato viejo: forma vieja intacta");
+ok(restoreGame(cargadoViejo.state), "restaurar formato viejo");
+jugarMano("local");
+
+
+// --- Parejas y Block: partidas completas y guardado ---
+const puntosLado = (state, lado) => {
+  const asientos =
+    state.mode === "pairs"
+      ? lado === "player"
+        ? ["player", "partner"]
+        : ["rival1", "rival2"]
+      : [lado];
+  return asientos.reduce(
+    (suma, asiento) =>
+      suma + puntosMano(state.hands[state.seats.indexOf(asiento)]),
+    0
+  );
+};
+
+function jugarManoNueva(modo) {
+  for (let paso = 0; paso < 600; paso++) {
+    const state = getGameState();
+    if (state.phase === "finished") {
+      const pp = puntosLado(state, "player");
+      const op = puntosLado(state, "opponent");
+      if (state.isBlocked) {
+        cierres += 1;
+        if (pp === op) {
+          igual(state.winner, "draw", `${modo}: cierre empatado, nadie suma`);
+          igual(state.lastHandPoints, 0, `${modo}: cierre empatado, 0 puntos`);
+        } else {
+          igual(
+            state.winner,
+            pp < op ? "player" : "opponent",
+            `${modo}: cierre gana el lado con menos puntos`
+          );
+          igual(
+            state.lastHandPoints,
+            Math.max(pp, op),
+            `${modo}: cierre suma los puntos del lado rival`
+          );
+        }
+      } else {
+        dominadas += 1;
+        ok(state.winnerSeat, `${modo}: consta quién dominó`);
+        igual(
+          state.hands[state.seats.indexOf(state.winnerSeat)].length,
+          0,
+          `${modo}: quien domina se queda sin fichas`
+        );
+        igual(
+          state.lastHandPoints,
+          state.winner === "player" ? op : pp,
+          `${modo}: dominar suma los puntos rivales`
+        );
+      }
+      return state;
+    }
+    unaAccion(modo);
+  }
+  throw new Error(`${modo}: una mano no terminó en 600 acciones`);
+}
+
+for (const dificultad of ["easy", "medium", "hard"]) {
+  changeAIDifficulty(dificultad);
+  for (const modo of ["pairs", "block", "block-local"]) {
+    sembrar(9000 + partidas * 31);
+    initGame({
+      mode: modo,
+      rules: { targetScore: 50, nextStarter: "alternate", blockedScoring: "opponentPoints" },
+    });
+    let state = getGameState();
+    igual(state.options.variante, modo === "pairs" ? "parejas" : "block", `${modo}: variante`);
+    igual(state.options.reglas.pozo.presente, false, `${modo}: sin pozo`);
+    igual(state.hands.length, modo === "pairs" ? 4 : 2, `${modo}: manos`);
+    ok(state.hands.every((h) => h.length === 7), `${modo}: 7 fichas cada uno`);
+    igual(state.stock.length, modo === "pairs" ? 0 : 14, `${modo}: resto apartado`);
+    igual(state.openingTileId, modo === "pairs" ? "6-6" : state.openingTileId, `${modo}: salida`);
+    // Sin pozo no se roba: drawTile siempre devuelve null.
+    igual(drawTile(state.currentPlayer), null, `${modo}: no se puede robar`);
+    partidas += 1;
+    for (let mano = 0; mano < 200; mano++) {
+      const starterAntes = state.starter;
+      state = jugarManoNueva(modo);
+      if (state.matchWinner) break;
+      state = restartGame();
+      const asientos = state.seats;
+      igual(
+        state.starter,
+        asientos[(asientos.indexOf(starterAntes) + 1) % asientos.length],
+        `${modo}: la salida rota al siguiente`
+      );
+      igual(state.openingTileId, null, `${modo}: manos siguientes sin ficha forzada`);
+    }
+    ok(state.matchWinner, `${modo} ${dificultad}: partida completa hasta la meta`);
+  }
+}
+changeAIDifficulty("medium");
+
+// Guardado a mitad en parejas y Block, y reapertura siguiendo.
+for (const modo of ["pairs", "block", "block-local"]) {
+  sembrar(4242);
+  initGame({ mode: modo, rules: { targetScore: 100 } });
+  for (let i = 0; i < 9 && getGameState().phase === "playing"; i++) unaAccion(modo);
+  const texto = serializeSave(getGameState(), { difficulty: "hard" });
+  ok(texto, `${modo}: guardar a mitad`);
+  const cargado = parseSave(texto);
+  ok(cargado, `${modo}: cargar a mitad`);
+  igual(cargado.state.mode, modo, `${modo}: modo guardado`);
+  igual(cargado.state.hands.length, modo === "pairs" ? 4 : 2, `${modo}: manos guardadas`);
+  ok(restoreGame(cargado.state), `${modo}: restaurar`);
+  jugarManoNueva(modo);
+}
+
+// --- Idiomas: archivos, detección y caída al español ---
+assert.deepEqual(CODIGOS_IDIOMA, ["es", "en", "fr", "ro", "pt", "it"]);
+comprobaciones += 1;
+for (const idioma of [es, en, fr, ro, pt, it]) {
+  ok(esIdiomaValido(idioma.codigo), `código válido: ${idioma.codigo}`);
+  ok(idioma.nombre.length > 0, `nombre nativo: ${idioma.codigo}`);
+}
+igual(es.nombre, "Español", "nombre nativo es");
+igual(en.nombre, "English", "nombre nativo en");
+igual(fr.nombre, "Français", "nombre nativo fr");
+igual(ro.nombre, "Română", "nombre nativo ro");
+igual(pt.nombre, "Português", "nombre nativo pt");
+igual(it.nombre, "Italiano", "nombre nativo it");
+ok(Object.keys(es.textos).length > 100, "español completo");
+for (const idioma of [en, fr, ro, pt, it]) {
+  igual(Object.keys(idioma.textos).length, 0, `${idioma.codigo}: aún sin traducir`);
+}
+
+igual(detectarIdioma(["fr-FR", "es-ES"]), "fr", "detectar: primer idioma que vale");
+igual(detectarIdioma(["de-DE", "en-US"]), "en", "detectar: salta los que no valen");
+igual(detectarIdioma(["de-DE"]), "es", "detectar: ninguno vale, español");
+igual(detectarIdioma([]), "es", "detectar: lista vacía, español");
+igual(detectarIdioma("pt-BR"), "pt", "detectar: texto suelto");
+igual(detectarIdioma(["ro_RO"]), "ro", "detectar: guion bajo");
+igual(detectarIdioma([null, 42, "it-IT"]), "it", "detectar: entradas raras");
+
+igual(setIdioma("en"), "en", "elegir inglés");
+igual(getIdioma(), "en", "idioma elegido guardado en el motor");
+igual(t("menu.ajustes"), "Ajustes", "sin traducción: cae al español");
+igual(idiomaEfectivo(), "es", "sin textos, el idioma efectivo es español");
+igual(t("clave.que.no.existe"), "clave.que.no.existe", "clave desconocida: se devuelve tal cual");
+igual(
+  t("menu.continuarDetalle", {
+    mano: 2,
+    jugador: "Tú",
+    puntosJugador: 30,
+    oponente: "IA",
+    puntosOponente: 12,
+  }),
+  "▶️ Continuar partida (mano 2 · Tú 30 – IA 12)",
+  "parámetros {nombre} se rellenan"
+);
+igual(setIdioma("xx"), "es", "idioma no válido: español");
+igual(setIdioma("es"), "es", "volver al español");
+igual(t("menu.ajustes"), "Ajustes", "texto en español");
+
+// --- Selector en Ajustes y pantalla simulada mínima ---
+const html = leer("index.html");
+ok(html.includes('id="setLanguage"'), "selector de idioma en index.html");
+ok(html.includes('for="setLanguage"'), "etiqueta del selector");
+ok(html.includes('data-i18n="ajustes.idioma"'), "etiqueta «Idioma» desde el idioma");
+ok(
+  /<select id="setLanguage"><\/select>/.test(html),
+  "las opciones del selector las pone el motor, no el HTML"
+);
+ok(html.includes("language: detectarIdioma()"), "detección la primera vez");
+ok(html.includes("esIdiomaValido(saved.language)"), "idioma guardado validado");
+ok(html.includes("domino_settings_v1"), "ajustes guardados como el resto");
+
+class ElementoFalso {
+  constructor(etiqueta = "div") {
+    this.etiqueta = etiqueta;
+    this.atributos = {};
+    this.hijos = [];
+    this.textContent = "";
+    this.value = "";
+    this.ownerDocument = {
+      createElement: (nombre) => new ElementoFalso(nombre),
+    };
+  }
+  getAttribute(nombre) {
+    return this.atributos[nombre] ?? null;
+  }
+  setAttribute(nombre, valor) {
+    this.atributos[nombre] = valor;
+  }
+  appendChild(hijo) {
+    this.hijos.push(hijo);
+    return hijo;
+  }
+  querySelectorAll(selector) {
+    const marca = selector.replace(/^\[|\]$/g, "");
+    const encontrados = [];
+    const buscar = (elemento) => {
+      for (const hijo of elemento.hijos) {
+        if (hijo.getAttribute(marca)) encontrados.push(hijo);
+        buscar(hijo);
+      }
+    };
+    buscar(this);
+    return encontrados;
+  }
+}
+
+const pantalla = new ElementoFalso("body");
+const botonAjustes = new ElementoFalso("span");
+botonAjustes.setAttribute("data-i18n", "menu.ajustes");
+const botonSonido = new ElementoFalso("button");
+botonSonido.setAttribute("data-i18n-title", "juego.sonidoTitulo");
+botonSonido.setAttribute("data-i18n-aria-label", "modal.cerrar");
+const campo = new ElementoFalso("input");
+campo.setAttribute("data-i18n-placeholder", "menu.comoSeJuega");
+pantalla.appendChild(botonAjustes);
+pantalla.appendChild(botonSonido);
+pantalla.appendChild(campo);
+
+const selector = new ElementoFalso("select");
+selector.children = selector.hijos;
+setIdioma("fr");
+rellenarSelectorIdioma(selector);
+igual(selector.hijos.length, 6, "selector: seis idiomas");
+assert.deepEqual(
+  selector.hijos.map((o) => o.value),
+  CODIGOS_IDIOMA
+);
+comprobaciones += 1;
+assert.deepEqual(
+  selector.hijos.map((o) => o.textContent),
+  ["Español", "English", "Français", "Română", "Português", "Italiano"]
+);
+comprobaciones += 1;
+igual(selector.value, "fr", "selector: marca el elegido");
+
+igual(aplicarTextos(pantalla), 4, "aplicarTextos toca los marcados");
+igual(botonAjustes.textContent, "Ajustes", "data-i18n con caída al español");
+igual(botonSonido.getAttribute("title"), "Sonido sí o no", "data-i18n-title");
+igual(botonSonido.getAttribute("aria-label"), "Cerrar", "data-i18n-aria-label");
+igual(campo.getAttribute("placeholder"), "Cómo se juega", "data-i18n-placeholder");
+
+// Cambio de idioma en mitad de partida: el estado no se toca
+// y la partida sigue.
+sembrar(777);
+initGame({ mode: "ai", rules: { targetScore: 100 } });
+for (let i = 0; i < 4 && getGameState().phase === "playing"; i++) unaAccion("ai");
+const estadoAntes = JSON.stringify(getGameState());
+setIdioma("it");
+aplicarTextos(pantalla);
+igual(JSON.stringify(getGameState()), estadoAntes, "cambiar idioma no toca la partida");
+igual(t("mensaje.pistaNingunaRoba"), "Ninguna ficha encaja: roba del pozo.", "mensaje nuevo tras cambiar");
+jugarMano("ai");
+setIdioma("es");
+
+// --- Toda clave usada existe en es.js ---
+const clavesUsadas = new Set();
+const patronClave =
+  /['"]((?:app|menu|dificultad|ajustes|como|juego|pasar|modal|nombres|confirmar|salida|mensaje|maquina|ui|reglas|robo|version)\.[a-zA-Z0-9]+(?:\.[a-zA-Z0-9]+)?)['"]/g;
+for (const ruta of ["index.html", "src/js/ui.js", "src/js/ai.js", "src/js/reglas.js", "src/js/version.js"]) {
+  for (const coincidencia of leer(ruta).matchAll(patronClave)) {
+    clavesUsadas.add(coincidencia[1]);
+  }
+}
+for (const coincidencia of html.matchAll(
+  /data-i18n(?:-title|-aria-label|-placeholder)?="([^"]+)"/g
+)) {
+  clavesUsadas.add(coincidencia[1]);
+}
+ok(clavesUsadas.size > 100, `claves usadas encontradas: ${clavesUsadas.size}`);
+for (const clave of clavesUsadas) {
+  ok(clave in es.textos, `la clave ${clave} existe en es.js`);
+}
+const clavesSinUsar = Object.keys(es.textos).filter((c) => !clavesUsadas.has(c));
+igual(clavesSinUsar.length, 0, `sin claves muertas en es.js: ${clavesSinUsar}`);
+
+// --- Service worker: precache nueva y versión subida ---
+const sw = leer("service-worker.js");
+ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
+ok(sw.includes("'domino-cache-v' + globalThis.VERSION_JUEGO"), "caché formada con la versión única");
+const versionJS = leer("src/js/version.js");
+ok(/var VERSION = 24;/.test(versionJS), "versión visible subida a v24");
+ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
+for (const ruta of [
+  "./src/idiomas/es.js",
+  "./src/idiomas/en.js",
+  "./src/idiomas/fr.js",
+  "./src/idiomas/ro.js",
+  "./src/idiomas/pt.js",
+  "./src/idiomas/it.js",
+  "./src/js/version.js",
+  "./src/js/i18n.js",
+  "./src/js/reglas.js",
+]) {
+  ok(sw.includes(`'${ruta}'`), `precache incluye ${ruta}`);
+}
+ok(!sw.includes("pruebas-terreno"), "las pruebas no entran en la precache");
+
+// --- Sintaxis de todos los JS y del script de index.html ---
+const archivosJS = ["service-worker.js"];
+for (const carpeta of ["src/js", "src/idiomas"]) {
+  for (const nombre of readdirSync(join(aqui, carpeta))) {
+    if (nombre.endsWith(".js")) archivosJS.push(`${carpeta}/${nombre}`);
+  }
+}
+for (const ruta of archivosJS) {
+  execFileSync(process.execPath, ["--check", join(aqui, ruta)]);
+  comprobaciones += 1;
+}
+const scriptIndex = html
+  .split('<script type="module">')[1]
+  .split("</script>")[0];
+const carpetaTmp = mkdtempSync(join(tmpdir(), "domino-pruebas-"));
+const rutaScript = join(carpetaTmp, "index-script.mjs");
+writeFileSync(rutaScript, scriptIndex);
+execFileSync(process.execPath, ["--check", rutaScript]);
+comprobaciones += 1;
+
+Math.random = azarOriginal;
+console.log = logOriginal;
+console.warn = warnOriginal;
+console.log(
+  `OK: ${comprobaciones} comprobaciones, ${partidas} partidas completas ` +
+    `(${cierres} manos por cierre, ${dominadas} dominadas, ` +
+    `${robosMaquina} robos de la máquina de una en una), ` +
+    `${clavesUsadas.size} claves de texto, ${archivosJS.length} archivos JS con sintaxis válida.`
+);

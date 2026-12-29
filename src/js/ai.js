@@ -38,7 +38,7 @@ export function getAIDifficulty() {
  * @param {Array} hand - Mano de la IA
  * @returns {Object|null} Jugada seleccionada o null
  */
-export function selectBestMove(board, hand) {
+export function selectBestMove(board, hand, context = null) {
     const playableTiles = getPlayableTiles(board, hand);
 
     if (playableTiles.length === 0) {
@@ -49,11 +49,11 @@ export function selectBestMove(board, hand) {
         case 'easy':
             return selectEasyMove(playableTiles);
         case 'medium':
-            return selectMediumMove(board, hand, playableTiles);
+            return selectMediumMove(board, hand, playableTiles, context);
         case 'hard':
-            return selectHardMove(board, hand, playableTiles);
+            return selectHardMove(board, hand, playableTiles, context);
         default:
-            return selectMediumMove(board, hand, playableTiles);
+            return selectMediumMove(board, hand, playableTiles, context);
     }
 }
 
@@ -82,13 +82,13 @@ function selectEasyMove(playableTiles) {
  * @param {Array} playableTiles - Fichas jugables
  * @returns {Object} Mejor jugada según heurística
  */
-function selectMediumMove(board, hand, playableTiles) {
+function selectMediumMove(board, hand, playableTiles, context = null) {
     let bestMove = null;
     let bestScore = -Infinity;
 
     playableTiles.forEach(({ tile, sides }) => {
         sides.forEach(side => {
-            const score = evaluateMoveHeuristic(board, hand, tile, side);
+            const score = evaluateMoveHeuristic(board, hand, tile, side, context);
 
             if (score > bestScore) {
                 bestScore = score;
@@ -108,7 +108,7 @@ function selectMediumMove(board, hand, playableTiles) {
  * @param {string} side - Lado donde colocar
  * @returns {number} Puntuación heurística
  */
-function evaluateMoveHeuristic(board, hand, tile, side) {
+function evaluateMoveHeuristic(board, hand, tile, side, context = null) {
     let score = 0;
 
     // 1. Priorizar fichas dobles (+25 puntos)
@@ -141,6 +141,44 @@ function evaluateMoveHeuristic(board, hand, tile, side) {
     const remainingHand = hand.filter(t => t.id !== tile.id);
     const futurePlayable = countPlayableTilesAfterMove(board, remainingHand, tile, side);
     score += futurePlayable * 5;
+
+    // 6. Parejas: jugar para el compañero con lo que se ha oído
+    // en la mesa, sin ver fichas ocultas. Si el compañero pasó
+    // a un número, no tiene ese número: dejarlo en un extremo
+    // le perjudica. Si un rival pasó a un número, dejárselo le
+    // puede hacer pasar otra vez. Solo cuentan pases de esta
+    // mano y se mira el extremo que quedaría tras la jugada.
+    if (context && context.partnerSeat) {
+        const newLeft = side === 'left' ? matchingValue : board.leftValue;
+        const newRight = side === 'right' ? matchingValue : board.rightValue;
+        const endsAfter = [newLeft, newRight];
+        const passedOn = (seat) => {
+            const values = new Set();
+            for (const pass of context.passes || []) {
+                if (pass.seat !== seat) continue;
+                for (const value of pass.ends || []) {
+                    if (value !== null && value !== undefined) values.add(value);
+                }
+            }
+            return values;
+        };
+        const partnerLacks = passedOn(context.partnerSeat);
+        for (const end of endsAfter) {
+            if (partnerLacks.has(end)) score -= 18;
+        }
+        // Si al compañero le quedan pocas fichas, no cerrarle
+        // los dos extremos con números que no tiene.
+        if ((context.partnerTiles ?? 7) <= 2 &&
+            endsAfter.every(end => partnerLacks.has(end))) {
+            score -= 30;
+        }
+        for (const rival of context.rivalSeats || []) {
+            const rivalLacks = passedOn(rival);
+            for (const end of endsAfter) {
+                if (rivalLacks.has(end)) score += 10;
+            }
+        }
+    }
 
     return score;
 }
@@ -176,14 +214,14 @@ function countPlayableTilesAfterMove(board, hand, tile, side) {
  * @param {Array} playableTiles - Fichas jugables
  * @returns {Object} Mejor jugada según minimax
  */
-function selectHardMove(board, hand, playableTiles) {
+function selectHardMove(board, hand, playableTiles, context = null) {
     let bestMove = null;
     let bestScore = -Infinity;
 
     // Evaluar cada jugada posible con minimax de profundidad 2
     playableTiles.forEach(({ tile, sides }) => {
         sides.forEach(side => {
-            const score = minimaxEvaluate(board, hand, tile, side, 2);
+            const score = minimaxEvaluate(board, hand, tile, side, 2, context);
 
             if (score > bestScore) {
                 bestScore = score;
@@ -192,7 +230,7 @@ function selectHardMove(board, hand, playableTiles) {
         });
     });
 
-    return bestMove || selectMediumMove(board, hand, playableTiles);
+    return bestMove || selectMediumMove(board, hand, playableTiles, context);
 }
 
 /**
@@ -204,9 +242,9 @@ function selectHardMove(board, hand, playableTiles) {
  * @param {number} depth - Profundidad restante
  * @returns {number} Puntuación minimax
  */
-function minimaxEvaluate(board, hand, tile, side, depth) {
+function minimaxEvaluate(board, hand, tile, side, depth, context = null) {
     // Evaluación base con heurística
-    let score = evaluateMoveHeuristic(board, hand, tile, side);
+    let score = evaluateMoveHeuristic(board, hand, tile, side, context);
 
     // Si aún hay profundidad, simular jugadas futuras
     if (depth > 0) {
@@ -238,7 +276,7 @@ function minimaxEvaluate(board, hand, tile, side, depth) {
             if (depth > 1) {
                 const futureBestScore = Math.max(
                     ...futurePlayable.slice(0, 3).map(fp => // Limitar a 3 mejores para performance
-                        minimaxEvaluate(simulatedBoard, remainingHand, fp.tile, fp.sides[0], depth - 1)
+                        minimaxEvaluate(simulatedBoard, remainingHand, fp.tile, fp.sides[0], depth - 1, context)
                     )
                 );
                 score += futureBestScore * 0.5; // Ponderar jugadas futuras

@@ -94,6 +94,18 @@
             <span aria-hidden="true">👥</span> <span data-i18n="menu.local"></span>
           </button>
 
+          <button class="menu-btn" id="btnPlayPairs">
+            <span aria-hidden="true">🤝</span> <span data-i18n="menu.parejas"></span>
+          </button>
+
+          <button class="menu-btn" id="btnPlayBlock">
+            <span aria-hidden="true">🧱</span> <span data-i18n="menu.block"></span>
+          </button>
+
+          <button class="menu-btn" id="btnPlayBlockLocal">
+            <span aria-hidden="true">🧱</span> <span data-i18n="menu.blockLocal"></span>
+          </button>
+
           <button class="menu-btn menu-btn-disabled" id="btnPlayOnline" disabled>
             <span aria-hidden="true">🌐</span> <span data-i18n="menu.online"></span>
             <span class="menu-badge" data-i18n="menu.proximamente"></span>
@@ -241,6 +253,9 @@
         <div class="hand-content" id="opponentHand"></div>
       </section>
 
+      <!-- Rivales de parejas, resumidos a los lados de la mesa -->
+      <div class="pairs-rivals hidden" id="pairsRivals"></div>
+
       <!-- Mesa protagonista: pozo en la esquina, vista y mensaje flotando -->
       <section class="board-area" id="boardArea">
         <div class="board-content">
@@ -248,7 +263,7 @@
         </div>
         <div class="stock-corner" id="stockCorner">
           <span class="stock-corner-icon" aria-hidden="true">🎴</span>
-          <span class="stock-corner-label"><span data-i18n="juego.pozo"></span>: <strong id="stockCount">14</strong></span>
+          <span class="stock-corner-label"><span id="stockLabel" data-i18n="juego.pozo"></span><span id="stockColon">: </span><strong id="stockCount">14</strong></span>
         </div>
         <button class="board-view-btn" id="btnBoardView" data-i18n-title="juego.cambiarVistaTitulo"></button>
         <p class="game-message" id="gameMessage" aria-live="polite"></p>
@@ -336,6 +351,8 @@
         drawTile,
         passTurn,
         aiPlayStep,
+        aiPlayStepFor,
+        isMachineSeat,
         getGameState,
         getPlayableFor,
         restartGame,
@@ -491,10 +508,29 @@
       }
 
       function names(state) {
-        if (state?.mode === 'local') {
+        if (state?.mode === 'pairs') {
+          return {
+            player: t('nombres.tu'),
+            partner: t('nombres.companero'),
+            rival1: t('nombres.rival1'),
+            rival2: t('nombres.rival2'),
+            // Lados del marcador, por parejas
+            sidePlayer: t('nombres.tuPareja'),
+            sideOpponent: t('nombres.rivales')
+          }
+        }
+        if (state?.mode === 'local' || state?.mode === 'block-local') {
           return { player: t('nombres.jugador1'), opponent: t('nombres.jugador2') }
         }
         return { player: t('nombres.tu'), opponent: t('nombres.ia') }
+      }
+
+      function isLocalMode(state) {
+        return state?.mode === 'local' || state?.mode === 'block-local'
+      }
+
+      function hasBoneyard(state) {
+        return state?.options?.reglas?.pozo?.presente !== false
       }
 
       // Pone el idioma elegido y repinta todo lo que lleva texto
@@ -665,6 +701,9 @@
       function bindMenu() {
         $('btnPlayAi').addEventListener('click', () => startMatch('ai'))
         $('btnPlayLocal').addEventListener('click', () => startMatch('local'))
+        $('btnPlayPairs').addEventListener('click', () => startMatch('pairs'))
+        $('btnPlayBlock').addEventListener('click', () => startMatch('block'))
+        $('btnPlayBlockLocal').addEventListener('click', () => startMatch('block-local'))
         $('btnContinue').addEventListener('click', continueMatch)
         $('btnSettings').addEventListener('click', () => {
           const panel = $('settingsPanel')
@@ -884,9 +923,9 @@
           const n = names(state)
           $('btnContinue').textContent = t('menu.continuarDetalle', {
             mano: state.round,
-            jugador: n.player,
+            jugador: n.sidePlayer || n.player,
             puntosJugador: state.playerScore,
-            oponente: n.opponent,
+            oponente: n.sideOpponent || n.opponent,
             puntosOponente: state.opponentScore
           })
         }
@@ -930,6 +969,8 @@
           t('como.robar'),
           t('como.barajado'),
           t('como.guardado'),
+          t('como.parejas'),
+          t('como.block'),
           t('como.meta', { meta: settings.targetScore })
         ]
         $('howtoText').innerHTML =
@@ -1089,7 +1130,7 @@
       // ---------- Pasar el teléfono (local) ----------
       function maybeShowPassScreen() {
         const state = getGameState()
-        if (!state || state.mode !== 'local' || state.phase !== 'playing') {
+        if (!state || !isLocalMode(state) || state.phase !== 'playing') {
           $('passScreen').classList.add('hidden')
           if (screen === 'game') $('gameContainer').classList.remove('hidden')
           return
@@ -1183,7 +1224,7 @@
 
       function isHumanTurn(state) {
         if (!state || state.phase !== 'playing') return false
-        return state.mode === 'local' || state.currentPlayer === 'player'
+        return isLocalMode(state) || state.currentPlayer === 'player'
       }
 
       // Rectángulo en pantalla de un elemento, copiado para poder
@@ -1216,14 +1257,14 @@
         if (
           state &&
           state.phase === 'playing' &&
-          state.mode === 'local' &&
+          isLocalMode(state) &&
           state.currentPlayer !== previousPlayer
         ) {
           maybeShowPassScreen()
         }
         updateUI()
         if (!state || state.phase === 'finished') return
-        if (state.mode === 'ai' && state.currentPlayer === 'opponent') {
+        if (isMachineSeat(state.currentPlayer)) {
           maybeScheduleAi()
         }
       }
@@ -1311,7 +1352,7 @@
           audioManager?.playSFX('place')
           setMessage('')
           afterHumanAction(who)
-          if (getGameState()?.mode === 'ai') {
+          if (!isLocalMode(getGameState())) {
             animatePlacementFlight(tileId, fromRect)
           }
         }
@@ -1330,7 +1371,7 @@
           audioManager?.playSFX('invalid')
           return
         }
-        if (state.stock.length === 0) {
+        if (!hasBoneyard(state) || state.stock.length === 0) {
           setMessage(t('mensaje.pozoVacioPasar'))
           audioManager?.playSFX('invalid')
           return
@@ -1368,7 +1409,7 @@
         // La ficha se ve venir del pozo a tu mano. En local no: si
         // al robar pasó el turno, manda la pantalla de pasar el
         // teléfono y no hay que enseñar la ficha robada.
-        if (getGameState()?.mode === 'ai') {
+        if (!isLocalMode(getGameState())) {
           animateDrawFlight(who, fromRect, drawn.id)
         }
       }
@@ -1406,9 +1447,9 @@
         const playable = getPlayableFor(who)
         if (playable.length === 0) {
           setMessage(
-            state.stock.length > 0
+            hasBoneyard(state) && state.stock.length > 0
               ? t('mensaje.pistaNingunaRoba')
-              : t('mensaje.pistaNingunaPasa')
+              : t(hasBoneyard(state) ? 'mensaje.pistaNingunaPasa' : 'mensaje.pistaNingunaPasaSinPozo')
           )
         } else {
           setMessage(
@@ -1460,13 +1501,16 @@
         if (
           screen !== 'game' ||
           !state ||
-          state.mode !== 'ai' ||
           state.phase !== 'playing' ||
-          state.currentPlayer !== 'opponent'
+          !isMachineSeat(state.currentPlayer)
         ) {
           return
         }
-        if (getPlayableFor('opponent').length === 0 && state.stock.length > 0) {
+        if (
+          hasBoneyard(state) &&
+          getPlayableFor(state.currentPlayer).length === 0 &&
+          state.stock.length > 0
+        ) {
           setMessage(t('maquina.noPuedeRoba'))
         }
         scheduleAiStep(aiSequence)
@@ -1477,6 +1521,16 @@
         aiTimer = setTimeout(() => runAiStep(sequence), aiStepDelay())
       }
 
+      // De dónde sale volando la ficha de un asiento máquina:
+      // compañero arriba, rivales en su resumen lateral.
+      function machineHandRect(who) {
+        if (who === 'partner' || who === 'opponent') {
+          return rectOf($('opponentHand'))
+        }
+        const rivals = document.querySelectorAll('.pairs-rival')
+        return rectOf(who === 'rival1' ? rivals[0] : rivals[1])
+      }
+
       function runAiStep(sequence) {
         if (sequence !== aiSequence) return
         aiTimer = null
@@ -1484,17 +1538,18 @@
         if (
           screen !== 'game' ||
           !before ||
-          before.mode !== 'ai' ||
           before.phase !== 'playing' ||
-          before.currentPlayer !== 'opponent'
+          !isMachineSeat(before.currentPlayer)
         ) {
           return
         }
+        const who = before.currentPlayer
+        const whoLabel = names(before)[who]
         // Orígenes de vuelo antes de actuar: su mano si va a colocar,
         // el pozo si va a robar.
-        const handRect = rectOf($('opponentHand'))
+        const handRect = machineHandRect(who)
         const pozoRect = stockRect()
-        const result = aiPlayStep()
+        const result = aiPlayStepFor(who)
         if (!result) return
 
         if (result.action === 'draw') {
@@ -1503,10 +1558,10 @@
           const after = getGameState()
           if (after.phase !== 'playing') {
             setMessage(t('maquina.robaUltima'))
-          } else if (after.currentPlayer !== 'opponent') {
+          } else if (after.currentPlayer !== who) {
             setMessage(t('maquina.robaUnaPasa'))
             audioManager?.playSFX('pass')
-          } else if (getPlayableFor('opponent').length > 0) {
+          } else if (getPlayableFor(who).length > 0) {
             setMessage(
               aiDrawnThisTurn > 1
                 ? t('maquina.robaOtraYPuede', { n: aiDrawnThisTurn })
@@ -1522,29 +1577,42 @@
           persistSavedGame()
           updateUI()
           animateDrawFlight(
-            'opponent',
+            who,
             pozoRect,
             null,
             aiReducedMotion() ? 0 : Math.max(320, 450 - aiDrawnThisTurn * 35)
           )
           if (result.continuesTurn) scheduleAiStep(sequence)
-          else aiDrawnThisTurn = 0
+          else {
+            aiDrawnThisTurn = 0
+            maybeScheduleAi()
+          }
           return
         }
 
         if (result.action === 'play') {
           audioManager?.playSFX('place')
-          setMessage('')
+          setMessage(
+            before.mode === 'pairs'
+              ? t('maquina.juega', { quien: whoLabel })
+              : ''
+          )
           persistSavedGame()
           updateUI()
           animatePlacementFlight(result.tile?.id, handRect)
         } else if (result.action === 'pass') {
           audioManager?.playSFX('pass')
-          setMessage(t('maquina.noPuedePasa'))
+          setMessage(
+            before.mode === 'pairs'
+              ? t('maquina.pasa', { quien: whoLabel })
+              : t('maquina.noPuedePasa')
+          )
           persistSavedGame()
           updateUI()
         }
         aiDrawnThisTurn = 0
+        // En parejas puede tocar a otro asiento máquina seguido.
+        maybeScheduleAi()
       }
 
       // ---------- Revisión periódica y fin de mano ----------
@@ -1573,11 +1641,11 @@
 
           const n = names(state)
           const humanWon =
-            state.mode === 'local' ? state.winner !== 'draw' : state.winner === 'player'
+            isLocalMode(state) ? state.winner !== 'draw' : state.winner === 'player'
           if (humanWon) {
             audioManager?.playSFX('win')
             setTimeout(() => { if (screen === 'game') launchConfetti(4000) }, 300)
-          } else if (state.winner === 'opponent' && state.mode === 'ai') {
+          } else if (state.winner === 'opponent' && !isLocalMode(state)) {
             audioManager?.playSFX('lose')
           } else if (state.isBlocked) {
             audioManager?.playSFX('blocked')
@@ -1592,13 +1660,29 @@
             const current = getGameState()
             if (!current || current.phase !== 'finished' || screen !== 'game') return
             const n = names(current)
+            const sidePoints = (seatsOfSide) =>
+              seatsOfSide.reduce(
+                (sum, seat) =>
+                  sum +
+                  (current.hands?.[current.seats.indexOf(seat)] || []).reduce(
+                    (s2, tile) => s2 + tile.a + tile.b,
+                    0
+                  ),
+                0
+              )
             if (current.isBlocked) {
               showBlockedModal({
-                playerPoints: current.playerHand.reduce((s, t) => s + t.a + t.b, 0),
-                opponentPoints: current.opponentHand.reduce((s, t) => s + t.a + t.b, 0),
+                playerPoints:
+                  current.mode === 'pairs'
+                    ? sidePoints(['player', 'partner'])
+                    : current.playerHand.reduce((s, t) => s + t.a + t.b, 0),
+                opponentPoints:
+                  current.mode === 'pairs'
+                    ? sidePoints(['rival1', 'rival2'])
+                    : current.opponentHand.reduce((s, t) => s + t.a + t.b, 0),
                 pointsWon: current.lastHandPoints,
-                playerLabel: n.player,
-                opponentLabel: n.opponent,
+                playerLabel: n.sidePlayer || n.player,
+                opponentLabel: n.sideOpponent || n.opponent,
                 winner: current.winner,
                 matchWinner: current.matchWinner,
                 playerScore: current.playerScore,
@@ -1609,8 +1693,8 @@
                 playerScore: current.playerScore,
                 opponentScore: current.opponentScore,
                 pointsWon: current.lastHandPoints,
-                playerLabel: n.player,
-                opponentLabel: n.opponent,
+                playerLabel: n.sidePlayer || n.player,
+                opponentLabel: n.sideOpponent || n.opponent,
                 matchWinner: current.matchWinner
               })
             }

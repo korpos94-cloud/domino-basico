@@ -23,6 +23,9 @@ export default {
     "menu.jugadorContraMaquina": "Jugador contra máquina",
     "menu.dificultadMaquina": "Dificultad de la máquina",
     "menu.local": "1 contra 1 local",
+    "menu.parejas": "Parejas 2 contra 2",
+    "menu.block": "Block sin pozo contra máquina",
+    "menu.blockLocal": "Block sin pozo 1 contra 1 local",
     "menu.online": "1 contra 1 online",
     "menu.proximamente": "Próximamente",
     "menu.ajustes": "Ajustes",
@@ -112,6 +115,10 @@ export default {
     "como.guardado":
       "La partida se guarda sola en este teléfono después de cada jugada: si cierras el juego, al volver puedes continuarla desde el menú. En 1 contra 1 local, al continuar se pasa primero el teléfono a quien tiene el turno.",
     "como.meta": "Gana la partida quien llegue a {meta} puntos.",
+    "como.parejas":
+      "Parejas 2 contra 2: tú y tu compañero máquina, sentados enfrente, contra dos rivales máquina. Se reparten las 28 fichas, 7 a cada uno, y no hay pozo: quien no puede jugar, pasa. En la primera mano sale quien tenga el doble seis y lo coloca; después la salida rota al siguiente jugador y abre con la ficha que quiera. Cuando alguien domina, su pareja suma los puntos que les queden a los dos rivales. Si hay cierre, gana la pareja con menos puntos entre sus dos manos y suma los de los rivales; empate, nadie suma. Hay mesas que también cuentan los puntos del compañero: aquí no, como en el individual. Tu compañero máquina recuerda los pases que se oyen para no dejarte los números que no tienes.",
+    "como.block":
+      "Block sin pozo: 7 fichas para cada uno y las 14 restantes quedan apartadas, sin usar. No se roba: quien no puede jugar, pasa. La salida, el cierre y los puntos son como en el dominó de siempre: primera mano con el doble más alto, quien domina suma los puntos del rival y en el cierre gana quien tenga menos puntos y suma los del rival. En otras mesas el cierre suma solo la diferencia; aquí manda tu ajuste de «Puntos si hay cierre».",
 
     "juego.menu": "Menú",
     "juego.volverAlMenuTitulo": "Volver al menú",
@@ -127,6 +134,11 @@ export default {
     "juego.rendirseTitulo": "Rendirse y abandonar la partida",
     "juego.modoMaquina": "Contra la máquina",
     "juego.modoLocal": "1 contra 1 local",
+    "juego.modoParejas": "Parejas 2 contra 2",
+    "juego.modoBlock": "Block sin pozo",
+    "juego.modoBlockLocal": "Block local sin pozo",
+    "juego.sinPozo": "Sin pozo",
+    "juego.sinPozoAria": "Sin pozo: quien no puede jugar, pasa",
     "juego.infoPartida": "{modo} · a {meta} · Mano {mano}",
     "juego.pozoAria": "Pozo: {n} fichas",
     "robo.frase1": "No puedes jugar, por favor roba una ficha",
@@ -135,6 +147,7 @@ export default {
     "robo.otraMas": "Otra más, a ver si hay suerte",
     "robo.castigando": "El pozo te está castigando hoy",
     "robo.pasarFrase": "No puedes jugar y el pozo está vacío",
+    "robo.pasarFraseSinPozo": "No puedes jugar: en este modo se pasa",
     "robo.barajando": "Barajando las fichas…",
     "juego.pasar": "Pasar",
     "juego.pista": "Pista",
@@ -154,6 +167,11 @@ export default {
     "nombres.ia": "IA",
     "nombres.jugador1": "Jugador 1",
     "nombres.jugador2": "Jugador 2",
+    "nombres.companero": "Compañero",
+    "nombres.rival1": "Rival 1",
+    "nombres.rival2": "Rival 2",
+    "nombres.tuPareja": "Tu pareja",
+    "nombres.rivales": "Rivales",
 
     "confirmar.abandonarYEmpezarOtra":
       "Hay una partida en curso. ¿La abandonas y empiezas otra?",
@@ -191,6 +209,8 @@ export default {
     "mensaje.pistaNingunaRoba": "Ninguna ficha encaja: roba del pozo.",
     "mensaje.pistaNingunaPasa":
       "Ninguna ficha encaja y el pozo está vacío: pasa.",
+    "mensaje.pistaNingunaPasaSinPozo":
+      "Ninguna ficha encaja y no hay pozo: pasa.",
     "mensaje.pistaUnaDaltonismo":
       "Tienes {n} ficha jugable, marcada con ✓.",
     "mensaje.pistaVariasDaltonismo":
@@ -211,9 +231,13 @@ export default {
     "maquina.robaUnaPozo": "La máquina roba una ficha del pozo…",
     "maquina.noPuedePasa":
       "La máquina no puede jugar y el pozo está vacío: pasa.",
+    "maquina.pasa": "{quien} no puede jugar: pasa.",
+    "maquina.juega": "{quien} juega.",
 
     "ui.oponenteIA": "🤖 Oponente (IA)",
     "ui.tuMano": "👤 Tu mano",
+    "ui.companero": "🤝 Tu compañero",
+    "ui.manoDe": "Mano de {quien}: {n} fichas boca abajo",
     "ui.partidaTerminada": "Partida terminada",
     "ui.manoTerminada": "Mano terminada",
     "ui.mesaVacia": "Mesa vacía",
@@ -281,5 +305,7 @@ export default {
     "modal.suman": "suman {n}",
 
     "reglas.nombre.espanola": "Dominó español",
+    "reglas.nombre.parejas": "Parejas españolas",
+    "reglas.nombre.block": "Block sin pozo",
   },
 };

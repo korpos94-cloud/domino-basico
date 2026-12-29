@@ -1,8 +1,14 @@
 /**
  * Sistema principal del juego de dominó (doble 6)
  * Gestiona estado global, turnos, reglas configurables y flujo del juego.
- * Sirve igual para modo IA ('ai') y modo local de 2 jugadores ('local'):
- * las funciones genéricas reciben quién actúa ('player' | 'opponent').
+ * Sirve para contra la máquina ('ai'), 1 contra 1 local ('local'),
+ * parejas 2 contra 2 contra máquinas ('pairs') y Block sin pozo
+ * contra la máquina ('block') o local ('block-local'). Cada asiento
+ * tiene nombre: 'player' y 'opponent' a dos; en parejas, 'player',
+ * 'rival1', 'partner' y 'rival2' en orden de turno (compañeros
+ * enfrentados: player con partner, rival1 con rival2). El ganador
+ * de mano/partida se sigue diciendo 'player' u 'opponent': en
+ * parejas son tu pareja y la pareja rival.
  * @module Game
  */
 
@@ -73,14 +79,65 @@ function reglasActuales() {
   return gameState.options.reglas;
 }
 
-const PLAYERS = ["player", "opponent"];
+const SEATS_2 = ["player", "opponent"];
+const SEATS_4 = ["player", "rival1", "partner", "rival2"];
+
+/** Asientos de la partida en curso, en orden de turno. */
+function seats() {
+  return gameState?.seats?.length ? gameState.seats : SEATS_2;
+}
+
+function seatIndex(who) {
+  return seats().indexOf(who);
+}
+
+/** Siguiente asiento en el orden de turno (rota por la mesa). */
+function nextSeat(who) {
+  const list = seats();
+  return list[(seatIndex(who) + 1) % list.length];
+}
+
+/** Lado de un asiento: 0 = player (tu pareja), 1 = opponent. */
+function sideOf(who) {
+  const equipos = reglasActuales().equipos;
+  if (!equipos) return who === "player" ? 0 : 1;
+  return equipos.findIndex((equipo) => equipo.includes(seatIndex(who)));
+}
+
+function sideName(side) {
+  return side === 0 ? "player" : "opponent";
+}
+
+/** Asientos del lado contrario (los rivales de un asiento). */
+function rivalSeats(who) {
+  return seats().filter((seat) => sideOf(seat) !== sideOf(who));
+}
+
+/** Compañero de un asiento en parejas, o null a dos. */
+function partnerSeat(who) {
+  const equipos = reglasActuales().equipos;
+  if (!equipos) return null;
+  const equipo = equipos[sideOf(who)];
+  const otro = equipo.find((i) => i !== seatIndex(who));
+  return otro === undefined ? null : seats()[otro];
+}
 
 function otherPlayer(who) {
-  return who === "player" ? "opponent" : "player";
+  // A dos es el otro; en parejas, el siguiente en el turno.
+  return nextSeat(who);
 }
 
 function handOf(who) {
-  return who === "player" ? gameState.playerHand : gameState.opponentHand;
+  const i = seatIndex(who);
+  if (i >= 0 && gameState.hands?.[i]) return gameState.hands[i];
+  return who === "opponent" ? gameState.opponentHand : gameState.playerHand;
+}
+
+/** Puntos que quedan en las manos de un lado entero. */
+function sidePoints(side) {
+  return seats()
+    .filter((seat) => sideOf(seat) === side)
+    .reduce((total, seat) => total + calculateHandScore(handOf(seat)), 0);
 }
 
 function tilePoints(tile) {
@@ -108,12 +165,10 @@ function normalizeOptions(options = {}) {
  * ficha de más puntos (desempate determinista: extremo mayor más alto).
  * Sin azar.
  */
-function decideFirstOpening(playerHand, opponentHand) {
+function decideFirstOpening(handsBySeat) {
   // Salida 'dobleMasAlto' de la ficha: es la única implementada.
-  const hands = [
-    ["player", playerHand],
-    ["opponent", opponentHand],
-  ];
+  // En parejas el 6-6 siempre está repartido y sale quien lo tenga.
+  const hands = handsBySeat;
 
   let bestDouble = null;
   for (const [who, hand] of hands) {
@@ -185,16 +240,23 @@ function dealHand({
   }
 
   const tilesPerPlayer = options.reglas.fichasPorJugador;
-  const playerHand = shuffledTiles.slice(0, tilesPerPlayer);
-  const opponentHand = shuffledTiles.slice(tilesPerPlayer, tilesPerPlayer * 2);
-  const stock = shuffledTiles.slice(tilesPerPlayer * 2);
+  const jugadores = options.reglas.jugadores || 2;
+  const seatList = jugadores === 4 ? [...SEATS_4] : [...SEATS_2];
+  const hands = seatList.map((_, i) =>
+    shuffledTiles.slice(i * tilesPerPlayer, (i + 1) * tilesPerPlayer)
+  );
+  const playerHand = hands[0];
+  const opponentHand = hands[1];
+  const stock = shuffledTiles.slice(jugadores * tilesPerPlayer);
 
   let openingTileId = null;
   if (starter === null) {
     // Primera mano según la ficha: doble más alto con ficha
     // forzada en la variante española.
     if (options.reglas.salida.primeraMano === "dobleMasAlto") {
-      ({ starter, openingTileId } = decideFirstOpening(playerHand, opponentHand));
+      ({ starter, openingTileId } = decideFirstOpening(
+        seatList.map((seat, i) => [seat, hands[i]])
+      ));
       if (!options.reglas.salida.fichaForzada) openingTileId = null;
     } else {
       starter = "player";
@@ -204,6 +266,8 @@ function dealHand({
   gameState = {
     phase: "playing",
     mode: options.mode,
+    seats: seatList,
+    hands,
     currentPlayer: starter,
     starter,
     openingTileId,
@@ -213,11 +277,17 @@ function dealHand({
     board: initBoard(),
     lastAction: "game_started",
     winner: null,
+    winnerSeat: null,
     matchWinner: null,
     lastHandPoints: 0,
     playerScore,
     opponentScore,
     isBlocked: false,
+    // Pases de esta mano con los extremos que había: la máquina
+    // los recuerda para no dejar a su compañero los números que
+    // no tiene y sí dejárselos a los rivales. Sin ver fichas
+    // ocultas: solo lo que cualquiera en la mesa ha oído.
+    passes: [],
     round,
     totalRounds,
     playerWins,
@@ -232,6 +302,7 @@ function dealHand({
     openingTileId,
     playerTiles: playerHand.length,
     opponentTiles: opponentHand.length,
+    hands: hands.map((h) => h.length),
     stock: stock.length,
   });
 
@@ -273,9 +344,14 @@ export function restartGame() {
     options.reglas.salida.siguientes === "ganadorAnterior" &&
     (previousWinner === "player" || previousWinner === "opponent")
   ) {
-    starter = previousWinner;
+    // En parejas sale quien dominó; si la mano se cerró, rota.
+    starter =
+      gameState.winnerSeat ||
+      (previousWinner === "player" ? "player" : seats()[1]);
   } else {
-    starter = otherPlayer(previousStarter);
+    // 'alternar': a dos se alterna; en parejas la salida rota
+    // al siguiente jugador de la mesa.
+    starter = nextSeat(previousStarter);
   }
 
   return dealHand({
@@ -342,7 +418,7 @@ export function getGameState() {
  * @returns {Array} [{ tile, playInfo, sides }]
  */
 export function getPlayableFor(who) {
-  if (!gameState || !PLAYERS.includes(who)) return [];
+  if (!gameState || seatIndex(who) < 0) return [];
 
   const hand = handOf(who);
   const playable = getPlayableTiles(gameState.board, hand);
@@ -357,11 +433,12 @@ export function getPlayableFor(who) {
  * Termina la mano: suma los puntos al ganador, cuenta la victoria y marca
  * matchWinner si alcanza la meta de la ficha (metaPuntos).
  */
-function endHand(winner, points = 0) {
+function endHand(winner, points = 0, winnerSeat = null) {
   if (!gameState || gameState.phase === "finished") return;
 
   gameState.phase = "finished";
   gameState.winner = winner;
+  gameState.winnerSeat = winnerSeat;
   gameState.lastHandPoints = winner === "draw" ? 0 : points;
   gameState.lastAction = `game_ended_${winner}`;
 
@@ -396,21 +473,22 @@ function endHand(winner, points = 0) {
 function checkBlocked() {
   if (!gameState || gameState.phase !== "playing") return false;
   if (reglasActuales().pozo.presente && gameState.stock.length > 0) return false;
-  if (getPlayableFor("player").length > 0) return false;
-  if (getPlayableFor("opponent").length > 0) return false;
+  if (seats().some((seat) => getPlayableFor(seat).length > 0)) return false;
 
   gameState.isBlocked = true;
 
-  const playerPoints = calculateHandScore(gameState.playerHand);
-  const opponentPoints = calculateHandScore(gameState.opponentHand);
+  const playerPoints = sidePoints(0);
+  const opponentPoints = sidePoints(1);
 
   // Cierre de la ficha: ganador 'menosPuntos', empate 'nadieSuma'.
+  // En parejas cuentan los puntos de las dos manos de cada pareja
+  // y la ganadora suma los de los dos rivales.
   if (playerPoints === opponentPoints) {
     endHand("draw", 0);
     return true;
   }
 
-  const winner = playerPoints < opponentPoints ? "player" : "opponent";
+  const winnerSide = playerPoints < opponentPoints ? 0 : 1;
   const winnerPoints = Math.min(playerPoints, opponentPoints);
   const loserPoints = Math.max(playerPoints, opponentPoints);
   const points =
@@ -418,7 +496,7 @@ function checkBlocked() {
       ? loserPoints - winnerPoints
       : loserPoints;
 
-  endHand(winner, points);
+  endHand(sideName(winnerSide), points);
   return true;
 }
 
@@ -437,7 +515,7 @@ export function playTile(who, tileId, side = null) {
   if (
     !gameState ||
     gameState.phase !== "playing" ||
-    !PLAYERS.includes(who) ||
+    seatIndex(who) < 0 ||
     gameState.currentPlayer !== who
   ) {
     console.warn("No es el turno de", who, "o el juego no está activo");
@@ -489,20 +567,30 @@ export function playTile(who, tileId, side = null) {
   gameState.lastAction = isOpening
     ? `${who}_played_${tileId}_first`
     : `${who}_played_${tileId}_${playInfo.side}`;
-  gameState.currentPlayer = otherPlayer(who);
+  gameState.currentPlayer = nextSeat(who);
 
   if (hand.length === 0) {
-    // Puntuación al dominar según la ficha: puntos del rival.
+    // Puntuación al dominar según la ficha: puntos de los
+    // rivales (en parejas, los de las dos manos rivales).
     const points =
       reglasActuales().puntuacionAlDominar === "puntosDelRival"
-        ? calculateHandScore(handOf(otherPlayer(who)))
+        ? sidePoints(1 - sideOf(who))
         : 0;
-    endHand(who, points);
+    endHand(sideName(sideOf(who)), points, who);
     return true;
   }
 
   checkBlocked();
   return true;
+}
+
+/** Anota un pase con los extremos abiertos de ese momento. */
+function recordPass(who) {
+  if (!Array.isArray(gameState.passes)) gameState.passes = [];
+  gameState.passes.push({
+    seat: who,
+    ends: [gameState.board.leftValue, gameState.board.rightValue],
+  });
 }
 
 /**
@@ -520,7 +608,7 @@ export function drawTile(who) {
   if (
     !gameState ||
     gameState.phase !== "playing" ||
-    !PLAYERS.includes(who) ||
+    seatIndex(who) < 0 ||
     gameState.currentPlayer !== who
   ) {
     console.warn("No es el turno de", who, "o el juego no está activo");
@@ -542,7 +630,8 @@ export function drawTile(who) {
   if (getPlayableFor(who).length === 0) {
     const robo = reglasActuales().pozo.robo;
     if (robo === "unaYPasar" || gameState.stock.length === 0) {
-      gameState.currentPlayer = otherPlayer(who);
+      recordPass(who);
+      gameState.currentPlayer = nextSeat(who);
       gameState.lastAction = `${who}_drew_and_passed`;
     }
     // Con 'hastaPoderJugar' y pozo con fichas, sigue su turno: debe robar otra.
@@ -562,7 +651,7 @@ export function passTurn(who) {
   if (
     !gameState ||
     gameState.phase !== "playing" ||
-    !PLAYERS.includes(who) ||
+    seatIndex(who) < 0 ||
     gameState.currentPlayer !== who
   ) {
     console.warn("No es el turno de", who, "o el juego no está activo");
@@ -577,8 +666,9 @@ export function passTurn(who) {
     return false;
   }
 
+  recordPass(who);
   gameState.lastAction = `${who}_passed`;
-  gameState.currentPlayer = otherPlayer(who);
+  gameState.currentPlayer = nextSeat(who);
   checkBlocked();
   return true;
 }
@@ -598,47 +688,74 @@ export function playerPassTurn() {
 }
 
 /**
- * Hace UNA sola acción visible del turno de la máquina: robar una
- * ficha, pasar o colocar una ficha. La interfaz la llama paso a paso
- * con una pausa entre robos, para que se vea robar de una en una como
- * un jugador humano, en vez de robar varias de golpe dentro de una
- * sola llamada (petición de Petru, 2026-12-28).
- * Sin jugada roba según la ficha (pozo.robo: 'hastaPoderJugar', una
- * cada vez hasta poder jugar o vaciar el pozo; 'unaYPasar': roba una y si
- * puede juega en el paso siguiente, si no pasa). Nunca roba ni pasa
- * teniendo jugada.
- * @returns {Object|null} { action: 'play'|'draw'|'pass', tile?, side?,
- *   drawnCount: 0|1, continuesTurn, winner }
+ * ¿Este asiento lo mueve la máquina en el modo actual?
+ * Contra la máquina y Block: 'opponent'. Parejas: todos menos
+ * 'player' (tu compañero y los dos rivales). Local: nadie.
  */
-export function aiPlayStep() {
+export function isMachineSeat(who) {
+  if (!gameState) return false;
+  if (gameState.mode === "pairs") return who !== "player";
+  if (gameState.mode === "ai" || gameState.mode === "block") {
+    return who === "opponent";
+  }
+  return false;
+}
+
+/** Contexto visible para la máquina: pases oídos y cuentas. */
+function aiContextFor(who) {
+  const partner = partnerSeat(who);
+  return {
+    passes: gameState.passes || [],
+    partnerSeat: partner,
+    rivalSeats: rivalSeats(who),
+    partnerTiles: partner ? handOf(partner).length : null,
+    rivalTiles: rivalSeats(who).map((seat) => handOf(seat).length),
+  };
+}
+
+/**
+ * Hace UNA sola acción visible del turno de un asiento máquina:
+ * robar una ficha, pasar o colocar una ficha. La interfaz la
+ * llama paso a paso con una pausa entre robos, para que se vea
+ * robar de una en una como un jugador humano. En parejas y
+ * Block no hay pozo: sin jugada, pasa. Nunca roba ni pasa
+ * teniendo jugada, y no ve fichas ocultas: solo su mano, la
+ * mesa, las cuentas y los pases que se han oído.
+ * @returns {Object|null} { action: 'play'|'draw'|'pass', who,
+ *   tile?, side?, drawnCount: 0|1, continuesTurn, winner }
+ */
+export function aiPlayStepFor(who) {
   if (
     !gameState ||
     gameState.phase !== "playing" ||
-    gameState.currentPlayer !== "opponent"
+    gameState.currentPlayer !== who ||
+    !isMachineSeat(who)
   ) {
-    console.warn("No es el turno del oponente o el juego no está activo");
+    console.warn("No es el turno de la máquina", who);
     return null;
   }
 
-  const hand = gameState.opponentHand;
+  const hand = handOf(who);
   const continuesTurn = () =>
-    gameState.phase === "playing" && gameState.currentPlayer === "opponent";
+    gameState.phase === "playing" && gameState.currentPlayer === who;
 
-  // Sin jugada: robar UNA ficha o pasar si el pozo está vacío.
-  if (getPlayableFor("opponent").length === 0) {
+  // Sin jugada: robar UNA ficha o pasar si no hay pozo.
+  if (getPlayableFor(who).length === 0) {
     if (!reglasActuales().pozo.presente || gameState.stock.length === 0) {
-      passTurn("opponent");
+      passTurn(who);
       return {
         action: "pass",
+        who,
         drawnCount: 0,
         continuesTurn: continuesTurn(),
         winner: gameState.winner,
       };
     }
-    const drawnTile = drawTile("opponent");
+    const drawnTile = drawTile(who);
     if (!drawnTile) return null;
     return {
       action: "draw",
+      who,
       tile: drawnTile,
       drawnCount: 1,
       continuesTurn: continuesTurn(),
@@ -655,7 +772,7 @@ export function aiPlayStep() {
       : selectOpeningMove(hand);
     side = "left";
   } else {
-    const bestMove = selectBestMove(gameState.board, hand);
+    const bestMove = selectBestMove(gameState.board, hand, aiContextFor(who));
     if (!bestMove) {
       console.warn("La IA tiene jugada pero selectBestMove no devolvió ninguna");
       return null;
@@ -664,13 +781,14 @@ export function aiPlayStep() {
     side = bestMove.side;
   }
 
-  if (!tile || !playTile("opponent", tile.id, side)) {
+  if (!tile || !playTile(who, tile.id, side)) {
     console.warn("La IA no pudo colocar la ficha elegida:", tile?.id);
     return null;
   }
 
   return {
     action: "play",
+    who,
     tile,
     side,
     drawnCount: 0,
@@ -679,18 +797,19 @@ export function aiPlayStep() {
   };
 }
 
+/** Paso de la máquina de siempre (el asiento que tenga el turno). */
+export function aiPlayStep() {
+  if (!gameState) return null;
+  return aiPlayStepFor(gameState.currentPlayer);
+}
+
 /**
- * Hace que la IA (opponent) juegue su turno completo de una vez,
- * encadenando los pasos de aiPlayStep sin pausas. La pantalla ya no
- * lo usa (prefiere los pasos visibles), pero queda para las pruebas
- * y simulaciones de partidas completas.
- * @returns {Object|null} { action: 'play'|'draw'|'pass', tile?, side?, drawnCount, winner }
+ * Encadena los pasos de la máquina sin pausas (pruebas y
+ * simulaciones). En parejas solo mueve el asiento en turno.
  */
 export function aiPlay() {
   let drawnCount = 0;
   let lastDrawn = null;
-  // Tope de seguridad: en una mano nunca hacen falta tantos pasos
-  // (como mucho se roba todo el pozo y se coloca una ficha).
   for (let step = 0; step < 40; step++) {
     const result = aiPlayStep();
     if (!result) return null;
@@ -734,6 +853,9 @@ export function getGameStats() {
     rules: { ...gameState.options.rules },
     playerTilesCount: gameState.playerHand.length,
     opponentTilesCount: gameState.opponentHand.length,
+    seats: [...seats()],
+    handsCount: seats().map((seat) => handOf(seat).length),
+    winnerSeat: gameState.winnerSeat || null,
     stockCount: gameState.stock.length,
     boardCount: gameState.board.tiles.length,
     playerPlayableTiles: getPlayableFor("player").length,

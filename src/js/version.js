@@ -16,7 +16,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 23;
+  var VERSION = 24;
   globalThis.VERSION_JUEGO = VERSION;
 
   // En la memoria sin conexión no hay pantalla: solo se

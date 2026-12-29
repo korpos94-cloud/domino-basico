@@ -11,17 +11,13 @@
  * variante mañana será rellenar su ficha aquí y enseñarla en
  * el menú, sin rehacer el juego.
  *
- * Hoy solo funciona la variante española (la de siempre, dos
- * jugadores con pozo). Las futuras irán en VARIANTES con la
- * misma forma, usando estos campos:
- *
- * - Parejas españolas: jugadores 4, equipos [[0, 2], [1, 3]]
- *   (compañeros enfrentados), pozo.presente false y la salida
- *   que se acuerde. Necesitará además que el motor y la
- *   pantalla sepan de 4 manos y de marcador por equipo: la
- *   ficha lo deja preparado, pero eso aún no está hecho.
- * - Block (sin pozo): pozo.presente false; quien no puede
- *   jugar pasa. El resto de campos igual que la española.
+ * Hoy funcionan la española (dos jugadores con pozo), las
+ * parejas españolas (cuatro jugadores, equipos [[0, 2],
+ * [1, 3]] con compañeros enfrentados, 7 fichas cada uno y
+ * sin pozo: quien no puede jugar pasa) y Block (dos
+ * jugadores, 7 fichas cada uno, las 14 restantes apartadas
+ * y sin robar: quien no puede jugar pasa). Las futuras
+ * irán en VARIANTES con la misma forma.
  * - Cubano, venezolano y mexicano: valorMaximo mayor (doble
  *   9 en las de parejas), jugadores 4, equipos por parejas,
  *   fichasPorJugador según la variante y metasPermitidas
@@ -81,9 +77,45 @@ export const VARIANTE_ESPANOLA = {
   doblesCruzados: true,
 };
 
-/** Variantes conocidas, por id. Hoy solo la española. */
+
+/**
+ * Parejas españolas: 4 jugadores, compañeros enfrentados
+ * (asientos 0 y 2 contra 1 y 3), 7 fichas cada uno y sin
+ * pozo. Primera mano: sale quien tenga el 6-6 y lo coloca;
+ * después la salida rota al siguiente jugador y abre con la
+ * ficha que quiera (salida.siguientes 'alternar' rota por los
+ * cuatro asientos). Si una pareja domina o gana el cierre,
+ * suma los puntos que les queden a los dos rivales; hay
+ * mesas que también cuentan los del compañero, pero aquí se
+ * sigue el mismo criterio que en el individual.
+ */
+export const VARIANTE_PAREJAS = {
+  ...JSON.parse(JSON.stringify(VARIANTE_ESPANOLA)),
+  id: "parejas",
+  claveNombre: "reglas.nombre.parejas",
+  jugadores: 4,
+  equipos: [[0, 2], [1, 3]],
+  pozo: { presente: false, robo: "sinPozo", opcionesRobo: ["sinPozo"] },
+};
+
+/**
+ * Block (sin pozo): 2 jugadores, 7 fichas cada uno y las 14
+ * restantes apartadas sin usar. Quien no puede jugar pasa.
+ * Salida, cierre y puntuación como en la española, para no
+ * cambiar de criterio entre modos de la misma casa.
+ */
+export const VARIANTE_BLOCK = {
+  ...JSON.parse(JSON.stringify(VARIANTE_ESPANOLA)),
+  id: "block",
+  claveNombre: "reglas.nombre.block",
+  pozo: { presente: false, robo: "sinPozo", opcionesRobo: ["sinPozo"] },
+};
+
+/** Variantes conocidas, por id. */
 export const VARIANTES = {
   espanola: VARIANTE_ESPANOLA,
+  parejas: VARIANTE_PAREJAS,
+  block: VARIANTE_BLOCK,
 };
 
 export const VARIANTE_POR_DEFECTO = "espanola";
@@ -114,6 +146,9 @@ const ROBO_DESDE_LEGACY = {
 const ROBO_A_LEGACY = {
   hastaPoderJugar: "untilPlayable",
   unaYPasar: "oneAndPass",
+  // Sin pozo no hay robo que traducir; la forma vieja guarda
+  // el valor por defecto y manda la ficha (pozo.presente).
+  sinPozo: "untilPlayable",
 };
 const SALIDA_DESDE_LEGACY = {
   alternate: "alternar",
@@ -204,9 +239,13 @@ export function reglasLegacyDesdeConfig(ficha) {
  */
 export function normalizarOpcionesJuego(options = {}) {
   const entrada = options && typeof options === "object" ? options : {};
-  const variante = esVarianteValida(entrada.variante)
-    ? entrada.variante
-    : VARIANTE_POR_DEFECTO;
+  const MODOS = ["ai", "local", "pairs", "block", "block-local"];
+  const mode = MODOS.includes(entrada.mode) ? entrada.mode : "ai";
+  // El modo manda sobre la variante: parejas y Block traen su
+  // ficha; el resto, la española de siempre.
+  const variantePorModo =
+    mode === "pairs" ? "parejas" : mode.startsWith("block") ? "block" : "espanola";
+  const variante = variantePorModo;
   // La ficha puede venir en `reglas` (forma nueva) o solo los
   // ajustes viejos en `rules`; si vienen las dos, manda la
   // ficha nueva y los ajustes viejos rellenan lo que falte.
@@ -222,7 +261,7 @@ export function normalizarOpcionesJuego(options = {}) {
   return {
     tilesPerPlayer: reglas.fichasPorJugador,
     enableHints: entrada.enableHints ?? true,
-    mode: entrada.mode === "local" ? "local" : "ai",
+    mode,
     variante,
     reglas,
     rules: reglasLegacyDesdeConfig(reglas),

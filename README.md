@@ -8,6 +8,8 @@ Juego de dominó doble 6 para jugar en el navegador, pensado sobre todo para el 
 
 - **Jugador contra máquina:** con tres niveles de dificultad (fácil, medio y difícil).
 - **1 contra 1 local:** dos personas en el mismo teléfono. Entre turno y turno aparece una pantalla de «pasa el teléfono» para que nadie vea las fichas del otro.
+- **Parejas 2 contra 2:** tú con un compañero máquina frente a dos rivales máquina. Se reparten las 28 fichas, 7 a cada uno, sin pozo; en la primera mano abre quien tenga el 6-6 y lo coloca. Si no puedes jugar, pasas. La pareja que gana la mano suma los puntos que queden en las manos de los dos rivales (en algunas mesas también se cuentan los del compañero; aquí no). Si la mesa se cierra, gana la pareja con menos puntos entre los dos.
+- **Block (sin pozo):** contra la máquina o 1 contra 1 local. 7 fichas a cada uno y las 14 restantes quedan apartadas: no se roba, se pasa cuando no se puede jugar. El cierre y la puntuación son como en el modo con pozo.
 - **1 contra 1 online:** todavía no está disponible; en el menú aparece bloqueado como «Próximamente».
 
 ## Reglas que sigue

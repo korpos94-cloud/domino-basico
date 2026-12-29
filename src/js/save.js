@@ -34,7 +34,9 @@ import {
 export const SAVE_KEY = "domino_partida_guardada_v1";
 export const SAVE_VERSION = 1;
 
-const PLAYERS = ["player", "opponent"];
+const MODES = ["ai", "local", "pairs", "block", "block-local"];
+const SEATS_2 = ["player", "opponent"];
+const SEATS_4 = ["player", "rival1", "partner", "rival2"];
 const DIFFICULTIES = ["easy", "medium", "hard"];
 
 // Valores admitidos de las reglas: los mismos que aceptan los ajustes.
@@ -85,13 +87,17 @@ function cleanOptions(options, mode) {
   if (!options || typeof options !== "object") return null;
   if (options.mode !== mode) return null;
 
-  // Variante: si viene, tiene que ser una conocida. Hoy solo la
-  // española es jugable; una ficha de otra variante no debe
-  // colarse en un motor de dos jugadores.
+  // Variante: si viene, tiene que ser una conocida y casar con
+  // el modo (parejas con su ficha, Block con la suya).
   if (options.variante !== undefined && !esVarianteValida(options.variante)) {
     return null;
   }
   const fichaBase = obtenerVariante(options.variante);
+  const varianteEsperada =
+    mode === "pairs" ? "parejas" : mode.startsWith("block") ? "block" : "espanola";
+  if (options.variante !== undefined && options.variante !== varianteEsperada) {
+    return null;
+  }
 
   // Fichas por jugador: en la forma vieja venía como
   // tilesPerPlayer y en la nueva dentro de la ficha.
@@ -178,14 +184,16 @@ export function cleanGameState(state) {
 
   const {
     phase, mode, currentPlayer, starter, openingTileId,
-    winner, matchWinner, lastHandPoints, isBlocked,
+    winner, winnerSeat, matchWinner, lastHandPoints, isBlocked,
     playerScore, opponentScore, playerWins, opponentWins,
     round, totalRounds, lastAction,
   } = state;
 
   if (phase !== "playing" && phase !== "finished") return null;
-  if (mode !== "ai" && mode !== "local") return null;
-  if (!PLAYERS.includes(currentPlayer) || !PLAYERS.includes(starter)) return null;
+  if (!MODES.includes(mode)) return null;
+  const seats = mode === "pairs" ? SEATS_4 : SEATS_2;
+  if (!seats.includes(currentPlayer) || !seats.includes(starter)) return null;
+  if (winnerSeat !== undefined && winnerSeat !== null && !seats.includes(winnerSeat)) return null;
   if (openingTileId !== null && typeof openingTileId !== "string") return null;
   if (!isNonNegativeInt(lastHandPoints)) return null;
   if (!isNonNegativeInt(playerScore) || !isNonNegativeInt(opponentScore)) return null;
@@ -199,10 +207,28 @@ export function cleanGameState(state) {
   if (!options) return null;
 
   const valorMaximo = options.reglas.valorMaximo;
-  const playerHand = cleanTileList(state.playerHand, valorMaximo);
-  const opponentHand = cleanTileList(state.opponentHand, valorMaximo);
+  // Manos: forma nueva (hands, una por asiento) o la de siempre
+  // (playerHand/opponentHand) de las partidas guardadas antes.
+  let hands = null;
+  if (Array.isArray(state.hands)) {
+    if (state.hands.length !== seats.length) return null;
+    hands = state.hands.map((hand) => cleanTileList(hand, valorMaximo));
+    if (hands.includes(null)) return null;
+  } else if (seats.length === 2) {
+    const ph = cleanTileList(state.playerHand, valorMaximo);
+    const oh = cleanTileList(state.opponentHand, valorMaximo);
+    if (!ph || !oh) return null;
+    hands = [ph, oh];
+  } else {
+    return null;
+  }
+  const playerHand = hands[0];
+  const opponentHand = hands[1];
   const stock = cleanTileList(state.stock, valorMaximo);
-  if (!playerHand || !opponentHand || !stock) return null;
+  if (!stock) return null;
+  // En parejas no sobra ninguna ficha; en Block las apartadas
+  // van en stock pero no se roban (manda pozo.presente).
+  if (mode === "pairs" && stock.length !== 0) return null;
 
   const boardIn = state.board;
   if (!boardIn || typeof boardIn !== "object") return null;
@@ -212,7 +238,7 @@ export function cleanGameState(state) {
   // Todas las fichas de la variante (28 en el doble 6), cada una
   // exactamente una vez entre manos, pozo y mesa.
   const totalFichas = ((valorMaximo + 1) * (valorMaximo + 2)) / 2;
-  const all = [...playerHand, ...opponentHand, ...stock, ...boardTiles];
+  const all = [...hands.flat(), ...stock, ...boardTiles];
   if (all.length !== totalFichas) return null;
   const ids = new Set(all.map((t) => t.id));
   if (ids.size !== totalFichas) return null;
@@ -261,7 +287,7 @@ export function cleanGameState(state) {
   if (openingTileId !== null) {
     if (!ids.has(openingTileId)) return null;
     if (boardTiles.length === 0) {
-      const starterHand = starter === "player" ? playerHand : opponentHand;
+      const starterHand = hands[seats.indexOf(starter)];
       if (!starterHand.some((t) => t.id === openingTileId)) return null;
       if (currentPlayer !== starter) return null;
     } else if (!boardById.has(openingTileId)) {
@@ -283,18 +309,37 @@ export function cleanGameState(state) {
     }
   }
 
+  // Pases oídos en la mano (para la máquina de parejas). En
+  // guardados viejos no venían: se empieza sin ninguno.
+  let passes = [];
+  if (state.passes !== undefined) {
+    if (!Array.isArray(state.passes) || state.passes.length > 200) return null;
+    for (const pass of state.passes) {
+      if (!pass || !seats.includes(pass.seat) || !Array.isArray(pass.ends)) return null;
+      const ends = pass.ends.map((v) =>
+        v === null || (isInt(v) && v >= 0 && v <= valorMaximo) ? v : undefined
+      );
+      if (ends.includes(undefined) || ends.length !== 2) return null;
+      passes.push({ seat: pass.seat, ends });
+    }
+  }
+
   return {
     phase,
     mode,
+    seats: [...seats],
+    hands,
     currentPlayer,
     starter,
     openingTileId,
     playerHand,
     opponentHand,
+    passes,
     stock,
     board: { tiles: boardTiles, leftValue, rightValue, history },
     lastAction,
     winner,
+    winnerSeat: winnerSeat ?? null,
     matchWinner,
     lastHandPoints,
     playerScore,
@@ -326,7 +371,9 @@ export function resumePlan(state) {
     mode: state.mode,
     phase: state.phase,
     currentPlayer: state.currentPlayer,
-    needsPassScreen: state.mode === "local" && state.phase === "playing",
+    needsPassScreen:
+      (state.mode === "local" || state.mode === "block-local") &&
+      state.phase === "playing",
   };
 }
 
