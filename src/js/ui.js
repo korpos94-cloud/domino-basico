@@ -456,6 +456,20 @@ function updateLabels() {
     if (opponentTitle) opponentTitle.textContent = t("ui.oponenteIA");
     if (playerTitle) playerTitle.textContent = t("ui.tuMano");
   }
+  // Puesto en turno iluminado (v25): en parejas se ve de un
+  // vistazo qué máquina va a jugar —compañero arriba, rivales
+  // en sus tiras— con borde y símbolo ▶, no solo con color.
+  const playing = gameState.phase === "playing";
+  const topArea = document.getElementById("aiHandArea");
+  const bottomArea = document.getElementById("playerHandArea");
+  if (topArea) topArea.classList.toggle("is-turn", playing && gameState.currentPlayer === top);
+  if (bottomArea) bottomArea.classList.toggle("is-turn", playing && gameState.currentPlayer === bottom);
+  if (opponentTitle && playing && gameState.currentPlayer === top) {
+    opponentTitle.textContent = "▶ " + opponentTitle.textContent;
+  }
+  if (playerTitle && playing && gameState.currentPlayer === bottom) {
+    playerTitle.textContent = "▶ " + playerTitle.textContent;
+  }
   if (playerScoreLabel) playerScoreLabel.textContent = getSideLabel(gameState, "player");
   if (opponentScoreLabel) opponentScoreLabel.textContent = getSideLabel(gameState, "opponent");
   const matchInfo = document.getElementById("matchInfo");
@@ -723,6 +737,10 @@ function updateBoard() {
                     style: "width:100%;height:100%;max-width:none;display:block",
                   }
                 )}${
+                  isNewTile(p)
+                    ? '<span class="last-tile-marker" aria-hidden="true">★</span>'
+                    : ""
+                }${
                   isEnd
                     ? `<span class="end-marker end-marker-${p.end}" aria-hidden="true">${p.end === "left" ? "●" : "▲"}</span>`
                     : ""
@@ -800,11 +818,16 @@ function handTileSize(container, count, maxWidth) {
   return { width, height: width * 2, gap };
 }
 
-function handRowStyle() {
+function handRowStyle(player = false) {
+  // La mano inferior reserva sitio arriba para el levantamiento
+  // de las jugables y la elegida: con 3 px la ficha se cortaba
+  // por el borde superior en vertical y en horizontal (v23,
+  // capturas de Petru). La de arriba, boca abajo, no se levanta.
+  const padding = player ? "14px 6px 6px" : "3px 4px";
   return (
     "display:flex;align-items:center;justify-content:center;" +
     "flex-wrap:nowrap;width:100%;max-width:100%;overflow:hidden;" +
-    "margin:0;padding:3px 4px;box-sizing:border-box"
+    `margin:0;padding:${padding};box-sizing:border-box`
   );
 }
 
@@ -859,9 +882,9 @@ function updatePlayerHand() {
   const size = handTileSize(
     domRefs.playerHand,
     hand.length,
-    landscapePhone ? (window.innerHeight <= 340 ? 28 : 32) : 58
+    landscapePhone ? (window.innerHeight <= 340 ? 27 : 31) : 56
   );
-  let handHTML = `<div class="player-hand-tiles" style="${handRowStyle()}">`;
+  let handHTML = `<div class="player-hand-tiles" style="${handRowStyle(true)}">`;
 
   hand.forEach((tile, index) => {
     const isPlayable = playableIds.has(tile.id);

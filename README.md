@@ -33,13 +33,13 @@ Desde el menú, en **Ajustes**:
 - Al no poder jugar: robar hasta poder jugar, o robar una ficha y pasar.
 - Quién sale en cada mano: se alterna la salida, o sale quien ganó la mano anterior.
 - Puntos si hay cierre: los puntos del rival, o solo la diferencia.
-- Dificultad de la máquina y sonido (efectos de sonido; de momento no hay música de fondo).
+- Dificultad de la máquina, velocidad de la máquina (normal o rápida: en parejas las máquinas juegan una a una con pausa para seguir la ronda) y sonido (efectos de sonido; de momento no hay música de fondo).
 - Vista de la mesa: «Mesa completa» encoge las fichas para ver toda la cadena en serpiente; «Fichas grandes» las mantiene legibles y desplaza la vista siguiendo el extremo jugado. También se cambia con el botón de la propia mesa.
 - Tema visual: «Clásico» (tapete verde), «Madera y marfil» u «Oscuro moderno». Solo cambia los colores.
 - Animación de barajado al empezar cada mano: se puede desactivar, y se apaga sola si el teléfono pide menos movimiento.
 - Idioma: español, inglés, francés, rumano, portugués o italiano. De momento solo el español tiene los textos completos; los demás están preparados y, mientras se traducen por tandas, lo que falte se ve en español. La primera vez se detecta el idioma del teléfono.
 
-Las reglas se eligen antes de empezar y quedan bloqueadas durante la partida en curso: para cambiarlas hay que abandonar la partida y empezar otra. El sonido, la vista de la mesa, el tema y el idioma se pueden cambiar en cualquier momento, también en mitad de la partida. Los ajustes se guardan en el navegador.
+Las reglas se eligen antes de empezar y quedan bloqueadas durante la partida en curso: para cambiarlas hay que abandonar la partida y empezar otra. El sonido, la velocidad de la máquina, la vista de la mesa, el tema y el idioma se pueden cambiar en cualquier momento, también en mitad de la partida. Los ajustes se guardan en el navegador.
 
 En el menú también hay una pantalla de **Cómo se juega** que explica las reglas según los ajustes elegidos.
 

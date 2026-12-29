@@ -675,12 +675,58 @@ for (const clave of clavesUsadas) {
 const clavesSinUsar = Object.keys(es.textos).filter((c) => !clavesUsadas.has(c));
 igual(clavesSinUsar.length, 0, `sin claves muertas en es.js: ${clavesSinUsar}`);
 
+// --- Ritmo máquina y ficha sin corte (v25) ---
+ok(html.includes('id="setAiSpeed"'), "ajuste de velocidad de la máquina");
+ok(html.includes("aiSpeed: 'normal'"), "velocidad normal por defecto");
+ok(html.includes("aiSpeed: ['normal', 'fast']"), "velocidad guardada validada");
+ok(html.includes("$('setAiSpeed').value = settings.aiSpeed"), "velocidad aplicada a Ajustes");
+ok(html.includes("post: 800, pre: 650"), "normal: ver jugada y anunciar siguiente puesto");
+ok(html.includes("post: 350, pre: 300"), "rápida: pausas cortas");
+ok(html.includes("maybeScheduleAi({ afterMachine: true })"), "entre máquinas se deja ver la jugada");
+ok(html.includes("announceMachineTurn"), "turno máquina anunciado");
+ok(html.includes("t('maquina.pasa'"), "pase máquina anunciado con su puesto");
+const uiJS = leer("src/js/ui.js");
+ok(uiJS.includes('classList.toggle("is-turn"'), "puesto en turno iluminado");
+ok(uiJS.includes("last-tile-marker"), "última ficha marcada con estrella");
+ok(uiJS.includes('handRowStyle(true)'), "mano inferior con sitio para levantarse");
+const rellenoArriba = Number(uiJS.match(/"(\d+)px 6px 6px"/)?.[1]);
+const estadosCSS = leer("src/css/tiles-states.css");
+const levantada = Number(
+  estadosCSS.match(/\.player-hand-area \.tile-selected,[\s\S]*?translateY\(-(\d+)px\)/)?.[1]
+);
+ok(rellenoArriba >= 14, "sitio arriba de la mano para la ficha levantada");
+ok(
+  rellenoArriba > levantada + 6,
+  "la ficha elegida no se corta por arriba (levantamiento + contorno)"
+);
+const layoutCSS = leer("src/css/layout.css");
+ok(layoutCSS.includes(".ai-hand-area.is-turn"), "compañero/rival en turno con borde");
+ok(layoutCSS.includes(".last-tile-marker"), "estrella de última ficha con estilo");
+
+// Cerrar durante la secuencia de máquinas: el estado guardado
+// queda en turno de una máquina y al reabrir sigue coherente.
+sembrar(20251229);
+initGame({ mode: "pairs", rules: { targetScore: 100 } });
+for (let i = 0; i < 80 && getGameState().phase === "playing"; i++) {
+  if (isMachineSeat(getGameState().currentPlayer)) break;
+  unaAccion("pairs");
+}
+ok(isMachineSeat(getGameState().currentPlayer), "secuencia: turno de máquina");
+const turnoMaquina = getGameState().currentPlayer;
+const guardadoSecuencia = parseSave(
+  serializeSave(getGameState(), { difficulty: "medium" })
+);
+ok(guardadoSecuencia, "guardar durante la secuencia de máquinas");
+ok(restoreGame(guardadoSecuencia.state), "reabrir durante la secuencia");
+igual(getGameState().currentPlayer, turnoMaquina, "reapertura en el mismo puesto");
+jugarManoNueva("pairs");
+
 // --- Service worker: precache nueva y versión subida ---
 const sw = leer("service-worker.js");
 ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
 ok(sw.includes("'domino-cache-v' + globalThis.VERSION_JUEGO"), "caché formada con la versión única");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = 24;/.test(versionJS), "versión visible subida a v24");
+ok(/var VERSION = 25;/.test(versionJS), "versión visible subida a v25");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 for (const ruta of [
   "./src/idiomas/es.js",

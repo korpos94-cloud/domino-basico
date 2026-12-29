@@ -3615,3 +3615,40 @@ html[data-colorblind="on"] .control-btn:disabled {
     height: 11px;
   }
 }
+
+/* --- Ritmo de parejas y ficha sin corte (v25) ---
+   Puesto en turno iluminado con borde grueso (el ▶ va en el
+   nombre, desde ui.js) y última ficha colocada marcada con
+   ★ y contorno, para seguir la ronda máquina a máquina sin
+   depender solo del color. */
+.ai-hand-area.is-turn,
+.player-hand-area.is-turn {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.65);
+}
+.snake-tile.new-tile .domino-tile {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+.last-tile-marker {
+  position: absolute;
+  top: -9px;
+  right: -7px;
+  z-index: 8;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #111111;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  font-size: 11px;
+  line-height: 1;
+  pointer-events: none;
+}
+html[data-colorblind="on"] .snake-tile.new-tile .domino-tile {
+  outline: 3px solid #ffffff;
+  box-shadow: 0 0 0 5px #111111;
+}

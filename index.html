@@ -162,6 +162,14 @@
           </div>
 
           <div class="setting-row">
+            <label for="setAiSpeed"><span data-i18n="ajustes.velocidadMaquina"></span></label>
+            <select id="setAiSpeed">
+              <option value="normal" selected data-i18n="ajustes.velocidadNormal"></option>
+              <option value="fast" data-i18n="ajustes.velocidadRapida"></option>
+            </select>
+          </div>
+
+          <div class="setting-row">
             <label for="setSound"><span data-i18n="ajustes.sonido"></span></label>
             <input type="checkbox" id="setSound" checked />
           </div>
@@ -399,6 +407,7 @@
         nextStarter: 'alternate',
         blockedScoring: 'opponentPoints',
         difficulty: 'medium',
+        aiSpeed: 'normal',
         sound: true,
         shuffle: true,
         boardView: 'full',
@@ -437,6 +446,7 @@
             nextStarter: ['alternate', 'winner'],
             blockedScoring: ['opponentPoints', 'difference'],
             difficulty: ['easy', 'medium', 'hard'],
+            aiSpeed: ['normal', 'fast'],
             boardView: ['full', 'large'],
             theme: ['clasico', 'madera', 'oscuro'],
             tileStyle: ['clasicas', 'puntos-numero', 'solo-numeros'],
@@ -472,6 +482,7 @@
       let audioManager = null
       let gameInterval = null
       let aiTimer = null
+      let aiAnnounceTimer = null
       // Secuencia del turno de la máquina paso a paso: el número
       // invalida pasos viejos si se va al menú o se reinicia en
       // mitad de un robo, y el contador lleva las fichas robadas
@@ -772,6 +783,15 @@
           saveSettings()
         })
 
+        // Velocidad de la máquina: solo cambia el ritmo entre
+        // turnos, así que se puede cambiar en mitad de partida y
+        // manda ya en el siguiente turno máquina.
+        $('setAiSpeed').addEventListener('change', (e) => {
+          settings.aiSpeed = e.target.value === 'fast' ? 'fast' : 'normal'
+          saveSettings()
+          applySettingsToUI()
+        })
+
         // Vista de la mesa: es solo cómo se ve, no una regla, así
         // que también se puede cambiar en mitad de la partida.
         $('setBoardView').addEventListener('change', (e) => {
@@ -878,6 +898,7 @@
         $('setBlockedScoring').value = settings.blockedScoring
         $('setDifficulty').value = settings.difficulty
         $('menuDifficulty').value = settings.difficulty
+        $('setAiSpeed').value = settings.aiSpeed
         $('setSound').checked = settings.sound
         $('setShuffle').checked = settings.shuffle
         $('setColorblind').checked = settings.colorblind
@@ -968,6 +989,7 @@
           t('como.aspectoFichas'),
           t('como.robar'),
           t('como.barajado'),
+          t('como.velocidadMaquina'),
           t('como.guardado'),
           t('como.parejas'),
           t('como.block'),
@@ -1244,7 +1266,9 @@
       function cancelAiSequence() {
         aiSequence += 1
         clearTimeout(aiTimer)
+        clearTimeout(aiAnnounceTimer)
         aiTimer = null
+        aiAnnounceTimer = null
         aiDrawnThisTurn = 0
       }
 
@@ -1485,16 +1509,65 @@
         }
       }
 
-      // Pausa antes del siguiente paso: la primera, de pensar; entre
-      // robos se acorta si roba muchas seguidas, sin bajar del vuelo
-      // de la ficha. Con menos movimiento, todo más corto y sin vuelo.
-      function aiStepDelay() {
-        if (aiReducedMotion()) return aiDrawnThisTurn === 0 ? 300 : 200
-        if (aiDrawnThisTurn === 0) return 750
-        return Math.max(500, 720 - aiDrawnThisTurn * 70)
+      // Ritmo de las máquinas (v25): en parejas juegan tres
+      // seguidas y a 750 ms por turno no daba tiempo a ver quién
+      // jugaba ni qué ficha caía («demasiado fluido», Petru).
+      // Ahora cada turno máquina tiene dos tiempos: se deja ver
+      // la jugada anterior (mensaje y última ficha marcada) y
+      // después se anuncia e ilumina el siguiente puesto antes
+      // de que actúe. En normal son unos 1,45 s entre acciones
+      // máquina; en rápido, unos 0,65 s. Con menos movimiento
+      // no hay vuelos y las pausas se acortan, pero los turnos
+      // siguen siendo uno a uno y anunciados.
+      function aiPace() {
+        const fast = settings.aiSpeed === 'fast'
+        if (aiReducedMotion()) {
+          return fast
+            ? { post: 250, pre: 200, first: 350, draw: 260, flight: 0 }
+            : { post: 450, pre: 400, first: 550, draw: 380, flight: 0 }
+        }
+        return fast
+          ? { post: 350, pre: 300, first: 450, draw: 420, flight: 320 }
+          : { post: 800, pre: 650, first: 900, draw: 800, flight: 550 }
       }
 
-      function maybeScheduleAi() {
+      // Pausa antes del siguiente paso dentro del mismo turno
+      // (robar de una en una y luego colocar): se acorta si roba
+      // muchas seguidas, sin bajar del vuelo de la ficha.
+      function aiStepDelay() {
+        const pace = aiPace()
+        if (aiDrawnThisTurn === 0) return pace.pre
+        return Math.max(
+          aiReducedMotion() ? 240 : 460,
+          pace.draw - (aiDrawnThisTurn - 1) * 60
+        )
+      }
+
+      function announceMachineTurn(state) {
+        // Al salir, manda el mensaje de salida ya puesto.
+        if (!state.board?.tiles?.length) return
+        const who = state.currentPlayer
+        if (
+          hasBoneyard(state) &&
+          getPlayableFor(who).length === 0 &&
+          state.stock.length > 0
+        ) {
+          setMessage(t('maquina.noPuedeRoba'))
+        } else if (state.mode === 'pairs') {
+          setMessage(t('maquina.turno', { quien: names(state)[who] }))
+        } else {
+          setMessage(t('maquina.turnoMaquina'))
+        }
+      }
+
+      // Programa el turno máquina en curso. Sin opciones es el
+      // primer turno máquina tras jugar tú (o al continuar): se
+      // anuncia ya y actúa tras la pausa inicial. Con
+      // { afterMachine: true } viene de otra máquina: primero se
+      // deja ver su jugada o su pase y luego se anuncia el
+      // siguiente puesto, para que en parejas se siga la ronda
+      // puesto a puesto.
+      function maybeScheduleAi(options = {}) {
         if (Date.now() < shufflingUntil) return
         cancelAiSequence()
         const state = getGameState()
@@ -1506,19 +1579,32 @@
         ) {
           return
         }
-        if (
-          hasBoneyard(state) &&
-          getPlayableFor(state.currentPlayer).length === 0 &&
-          state.stock.length > 0
-        ) {
-          setMessage(t('maquina.noPuedeRoba'))
+        const sequence = aiSequence
+        const pace = aiPace()
+        if (options.afterMachine) {
+          aiAnnounceTimer = setTimeout(() => {
+            aiAnnounceTimer = null
+            if (sequence !== aiSequence) return
+            const current = getGameState()
+            if (
+              screen === 'game' &&
+              current?.phase === 'playing' &&
+              isMachineSeat(current.currentPlayer)
+            ) {
+              announceMachineTurn(current)
+              updateUI()
+            }
+          }, pace.post)
+          scheduleAiStep(sequence, pace.post + pace.pre)
+        } else {
+          announceMachineTurn(state)
+          scheduleAiStep(sequence, pace.first)
         }
-        scheduleAiStep(aiSequence)
       }
 
-      function scheduleAiStep(sequence) {
+      function scheduleAiStep(sequence, delay = aiStepDelay()) {
         clearTimeout(aiTimer)
-        aiTimer = setTimeout(() => runAiStep(sequence), aiStepDelay())
+        aiTimer = setTimeout(() => runAiStep(sequence), delay)
       }
 
       // De dónde sale volando la ficha de un asiento máquina:
@@ -1580,12 +1666,14 @@
             who,
             pozoRect,
             null,
-            aiReducedMotion() ? 0 : Math.max(320, 450 - aiDrawnThisTurn * 35)
+            aiReducedMotion()
+              ? 0
+              : Math.max(300, aiPace().flight - aiDrawnThisTurn * 35)
           )
           if (result.continuesTurn) scheduleAiStep(sequence)
           else {
             aiDrawnThisTurn = 0
-            maybeScheduleAi()
+            maybeScheduleAi({ afterMachine: true })
           }
           return
         }
@@ -1595,11 +1683,11 @@
           setMessage(
             before.mode === 'pairs'
               ? t('maquina.juega', { quien: whoLabel })
-              : ''
+              : t('maquina.juegaMaquina')
           )
           persistSavedGame()
           updateUI()
-          animatePlacementFlight(result.tile?.id, handRect)
+          animatePlacementFlight(result.tile?.id, handRect, aiPace().flight)
         } else if (result.action === 'pass') {
           audioManager?.playSFX('pass')
           setMessage(
@@ -1611,8 +1699,10 @@
           updateUI()
         }
         aiDrawnThisTurn = 0
-        // En parejas puede tocar a otro asiento máquina seguido.
-        maybeScheduleAi()
+        // En parejas puede tocar a otro asiento máquina seguido:
+        // se deja ver esta jugada o pase antes de anunciar el
+        // siguiente puesto.
+        maybeScheduleAi({ afterMachine: true })
       }
 
       // ---------- Revisión periódica y fin de mano ----------

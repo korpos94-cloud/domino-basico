@@ -415,3 +415,29 @@
     transform: none;
   }
 }
+
+/* --- Ficha levantada sin corte (v25) ---
+   El levantamiento se queda dentro del sitio que la fila de
+   la mano reserva arriba (ui.js): jugable y elegida se ven
+   enteras en vertical y en horizontal, también al tocar. */
+.player-hand-area .tile-playable {
+  transform: translateY(-4px);
+}
+.player-hand-area .tile-selected,
+.player-hand-area .domino-tile.selected {
+  transform: translateY(-6px) scale(1.02);
+}
+.player-hand-area .tile-wrapper:hover {
+  transform: translateY(-5px) scale(1.02);
+}
+.player-hand-area .tile-wrapper:active {
+  transform: translateY(-5px) scale(1.02);
+}
+@media (hover: none) {
+  .player-hand-area .tile-wrapper:hover {
+    transform: none;
+  }
+  .player-hand-area .tile-playable:hover {
+    transform: translateY(-4px);
+  }
+}

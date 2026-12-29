@@ -52,6 +52,9 @@ export default {
     "ajustes.puntosCierre": "Puntos si hay cierre",
     "ajustes.cierrePuntosRival": "Puntos del rival",
     "ajustes.cierreSoloDiferencia": "Solo la diferencia",
+    "ajustes.velocidadMaquina": "Velocidad de la máquina",
+    "ajustes.velocidadNormal": "Normal",
+    "ajustes.velocidadRapida": "Rápida",
     "ajustes.sonido": "Sonido",
     "ajustes.barajado": "Animación de barajado",
     "ajustes.vistaMesa": "Vista de la mesa",
@@ -72,7 +75,7 @@ export default {
     "ajustes.temaOscuro": "Oscuro moderno",
     "ajustes.abandonar": "Abandonar la partida en curso",
     "ajustes.notaBloqueadas":
-      "Hay una partida en curso: las reglas están bloqueadas. Para cambiarlas, abandona la partida y empieza otra. El sonido, la vista de la mesa, el tema, la ayuda para daltonismo y el aspecto de las fichas sí puedes cambiarlos.",
+      "Hay una partida en curso: las reglas están bloqueadas. Para cambiarlas, abandona la partida y empieza otra. El sonido, la velocidad de la máquina, la vista de la mesa, el tema, la ayuda para daltonismo y el aspecto de las fichas sí puedes cambiarlos.",
     "ajustes.notaProximaPartida":
       "Las reglas se aplican a la próxima partida que empieces.",
 
@@ -110,6 +113,8 @@ export default {
       "En Ajustes, el «Aspecto de las fichas» deja elegir entre «Clásicas» (solo puntos), «Puntos y número» (el número en la esquina de cada mitad) y «Solo números» (número grande en cada mitad, sin puntos, con tamaño ajustable), para quien le cuesta contar los puntos. También se puede cambiar en mitad de la partida.",
     "como.barajado":
       "Al empezar cada mano se barajan las fichas con una animación. Puedes desactivarla en Ajustes; también se apaga sola si tu teléfono pide menos movimiento.",
+    "como.velocidadMaquina":
+      "En parejas las máquinas juegan una a una, con una pausa para ver quién juega y qué ficha pone. En Ajustes, «Velocidad de la máquina» puede ponerse rápida si prefieres menos espera.",
     "como.robar":
       "Si no puedes jugar, aparece un botón grande para robar una ficha del pozo, que está en la esquina de la mesa con su cuenta.",
     "como.guardado":
@@ -233,6 +238,9 @@ export default {
       "La máquina no puede jugar y el pozo está vacío: pasa.",
     "maquina.pasa": "{quien} no puede jugar: pasa.",
     "maquina.juega": "{quien} juega.",
+    "maquina.juegaMaquina": "La máquina juega.",
+    "maquina.turno": "Turno de {quien}…",
+    "maquina.turnoMaquina": "Turno de la máquina…",
 
     "ui.oponenteIA": "🤖 Oponente (IA)",
     "ui.tuMano": "👤 Tu mano",
