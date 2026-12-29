@@ -19,6 +19,8 @@ en cada subida.
 
 ## Versiones
 
+> **Cambio de numeración (29 de diciembre de 2026):** hasta ahora contábamos las subidas de prueba y este juego iba por la «v26» interna (que venía de la «v25» que probó Petru, con el ritmo de máquinas ya dentro, más el aviso «Tu turno»). Desde hoy se usa el sistema serio de tres números y esa misma versión se ve como **0.26.0**. Es solo un cambio de nombre de la versión: no cambia cómo se juega.
+
 ### 0.26.0 — 29 de diciembre de 2026
 
 Primera versión con numeración seria. Antes se contaban las subidas
