@@ -204,6 +204,15 @@
 
           <div class="setting-row">
             <label for="setColorblind"><span data-i18n="ajustes.daltonismo"></span></label>
+            <!-- Botón ? de leyenda (0.26.5, idea de Petru): patrón
+                 reutilizable, data-ayuda dice qué leyenda abre. -->
+            <button
+              type="button"
+              class="setting-help-btn"
+              data-ayuda="daltonismo"
+              data-i18n-aria-label="ajustes.daltonismoLeyendaBoton"
+              aria-haspopup="dialog"
+            ><span aria-hidden="true">?</span></button>
             <input type="checkbox" id="setColorblind" />
           </div>
 
@@ -351,7 +360,7 @@
     <canvas id="confettiCanvas"></canvas>
 
     <!-- Modal -->
-    <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-container" id="modalContainer">
         <div class="modal-header">
           <h2 class="modal-title" id="modalTitle" data-i18n="modal.titulo"></h2>
@@ -841,6 +850,9 @@
             panel.scrollIntoView({ behavior: 'smooth', block: 'start' })
           }
         })
+        document.querySelectorAll('[data-ayuda]').forEach((btn) => {
+          btn.addEventListener('click', () => openSettingHelp(btn.dataset.ayuda))
+        })
         $('btnAbandon').addEventListener('click', () => {
           askConfirm({
             title: t('confirmar.tituloAbandonar'),
@@ -1098,6 +1110,56 @@
         $('menuDifficulty').disabled = locked
       }
 
+      // Leyenda de la ayuda para daltonismo, dibujada como se ve
+      // en el juego (0.26.5). La usan el botón ? de Ajustes y la
+      // sección de Accesibilidad de «Cómo se juega».
+      function legendDaltonismoHtml() {
+        const fila = (simbolo, texto) =>
+          `<li class="legend-row"><span class="legend-symbol" aria-hidden="true">${simbolo}</span><span>${texto}</span></li>`
+        return (
+          `<p>${t('ajustes.leyendaDaltonismoIntro')}</p><ul class="legend-list">` +
+          fila('<span class="legend-badge-check">✓</span>', t('ajustes.leyendaJugable')) +
+          fila(
+            '<span class="legend-end legend-end-left">●</span><span class="legend-slot legend-slot-solid"></span>',
+            t('ajustes.leyendaExtremoIzquierdo')
+          ) +
+          fila(
+            '<span class="legend-end legend-end-right">▲</span><span class="legend-slot legend-slot-dashed"></span>',
+            t('ajustes.leyendaExtremoDerecho')
+          ) +
+          fila('<span class="legend-last-tile"></span>', t('ajustes.leyendaUltimaFicha')) +
+          fila('<span class="legend-slot legend-slot-solid"></span>', t('ajustes.leyendaHueco')) +
+          '</ul>'
+        )
+      }
+
+      // Botones ? de Ajustes: patrón reutilizable (data-ayuda).
+      // Hoy solo la leyenda de daltonismo; mañana, otros ajustes.
+      const AYUDAS_AJUSTES = {
+        daltonismo: () => ({
+          title: t('ajustes.leyendaDaltonismoTitulo'),
+          body: legendDaltonismoHtml()
+        })
+      }
+      function openSettingHelp(clave) {
+        const ayuda = AYUDAS_AJUSTES[clave]
+        if (!ayuda) return
+        const { title, body } = ayuda()
+        showModal({
+          title,
+          icon: '❓',
+          type: 'info',
+          body,
+          buttons: [{ text: t('modal.cerrar'), primary: true, callback: () => {} }]
+        })
+        $('modalClose')?.focus()
+      }
+
+      // Secciones abiertas de «Cómo se juega»: «Lo básico» al
+      // entrar y las que Petru abra, sin perderlas al cambiar
+      // de idioma o reabrir el panel en la misma visita.
+      const howtoOpen = new Set(['basico'])
+
       function renderHowTo() {
         const drawText =
           settings.drawRule === 'untilPlayable'
@@ -1112,30 +1174,88 @@
             ? t('como.cierrePuntosRival')
             : t('como.cierreDiferencia')
 
-        const lines = [
-          t('como.fichas'),
-          t('como.salida', { salidaSiguientes: starterText }),
-          t('como.colocar'),
-          t('como.obligadoJugar'),
-          drawText,
-          t('como.dominar'),
-          t('como.cierre', { puntuacionCierre: blockedText }),
-          t('como.serpiente'),
-          t('como.vistaMesa'),
-          t('como.tema'),
-          t('como.daltonismo'),
-          t('como.aspectoFichas'),
-          t('como.robar'),
-          t('como.barajado'),
-          t('como.ultimaFicha'),
-          t('como.velocidadMaquina'),
-          t('como.guardado'),
-          t('como.parejas'),
-          t('como.block'),
-          t('como.meta', { meta: settings.targetScore })
+        // Por secciones (0.26.5, idea de Petru): el jugador
+        // normal lee «Lo básico» y ya está; el resto, solo si
+        // lo busca. Mismos textos de siempre, reorganizados.
+        const sections = [
+          {
+            id: 'basico',
+            title: t('como.seccionBasico'),
+            lines: [
+              t('como.fichas'),
+              t('como.salida', { salidaSiguientes: starterText }),
+              t('como.colocar'),
+              t('como.obligadoJugar'),
+              drawText,
+              t('como.robar'),
+              t('como.dominar'),
+              t('como.cierre', { puntuacionCierre: blockedText }),
+              t('como.serpiente'),
+              t('como.meta', { meta: settings.targetScore })
+            ]
+          },
+          {
+            id: 'modos',
+            title: t('como.seccionModos'),
+            lines: [
+              t('como.modoIndividual'),
+              t('como.parejas'),
+              t('como.block'),
+              t('como.modoLocal')
+            ]
+          },
+          {
+            id: 'accesibilidad',
+            title: t('como.seccionAccesibilidad'),
+            lines: [t('como.daltonismo'), t('como.aspectoFichas'), t('como.lectorPantalla')],
+            extra: legendDaltonismoHtml()
+          },
+          {
+            id: 'ajustes',
+            title: t('como.seccionAjustes'),
+            lines: [
+              t('como.vistaMesa'),
+              t('como.tema'),
+              t('como.barajado'),
+              t('como.ultimaFicha'),
+              t('como.velocidadMaquina'),
+              t('como.guardado')
+            ]
+          }
         ]
-        $('howtoText').innerHTML =
-          '<ul>' + lines.map((line) => `<li>${line}</li>`).join('') + '</ul>'
+
+        $('howtoText').innerHTML = sections
+          .map((sec) => {
+            const open = howtoOpen.has(sec.id)
+            return (
+              `<div class="howto-section">` +
+              `<h3 class="howto-heading"><button type="button" class="howto-toggle" ` +
+              `data-howto-section="${sec.id}" aria-expanded="${open}" ` +
+              `aria-controls="howtoBody-${sec.id}" id="howtoHead-${sec.id}">` +
+              `<span>${sec.title}</span><span class="howto-chevron" aria-hidden="true">${open ? '▾' : '▸'}</span>` +
+              `</button></h3>` +
+              `<div class="howto-body${open ? '' : ' hidden'}" id="howtoBody-${sec.id}" ` +
+              `role="region" aria-labelledby="howtoHead-${sec.id}">` +
+              '<ul>' +
+              sec.lines.map((line) => `<li>${line}</li>`).join('') +
+              '</ul>' +
+              (sec.extra || '') +
+              '</div></div>'
+            )
+          })
+          .join('')
+
+        document.querySelectorAll('[data-howto-section]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.howtoSection
+            if (howtoOpen.has(id)) howtoOpen.delete(id)
+            else howtoOpen.add(id)
+            renderHowTo()
+            document
+              .querySelector(`[data-howto-section="${id}"]`)
+              ?.focus({ preventScroll: true })
+          })
+        })
       }
 
       function showMenu() {

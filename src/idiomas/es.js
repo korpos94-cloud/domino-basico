@@ -66,6 +66,20 @@ export default {
     "ajustes.vistaMesaCompleta": "Mesa completa",
     "ajustes.vistaFichasGrandes": "Fichas grandes",
     "ajustes.daltonismo": "Ayuda para daltonismo",
+    "ajustes.daltonismoLeyendaBoton":
+      "Ver la leyenda de la ayuda para daltonismo",
+    "ajustes.leyendaDaltonismoTitulo": "Leyenda de la ayuda para daltonismo",
+    "ajustes.leyendaDaltonismoIntro":
+      "Con la ayuda activada, nada importante se distingue solo por el color: cada cosa lleva su símbolo fuera de la ficha.",
+    "ajustes.leyendaJugable": "Ficha jugable: puedes colocarla en este turno.",
+    "ajustes.leyendaExtremoIzquierdo":
+      "Extremo izquierdo de la cadena, con borde continuo.",
+    "ajustes.leyendaExtremoDerecho":
+      "Extremo derecho de la cadena, con borde discontinuo.",
+    "ajustes.leyendaUltimaFicha":
+      "Última ficha jugada: marco fino con muesca en la esquina, hasta la siguiente jugada.",
+    "ajustes.leyendaHueco":
+      "Si una ficha encaja en los dos extremos, toca el hueco iluminado donde quieres ponerla.",
     "ajustes.aspectoFichas": "Aspecto de las fichas",
     "ajustes.aspectoClasicas": "Clásicas (solo puntos)",
     "ajustes.aspectoPuntosNumero": "Puntos y número",
@@ -85,6 +99,16 @@ export default {
       "Las reglas se aplican a la próxima partida que empieces.",
 
     "como.titulo": "Cómo se juega",
+    "como.seccionBasico": "Lo básico",
+    "como.seccionModos": "Modos de juego",
+    "como.seccionAccesibilidad": "Accesibilidad",
+    "como.seccionAjustes": "Ajustes y extras",
+    "como.modoIndividual":
+      "Individual contra la máquina: tú contra la IA, con pozo para robar cuando no puedas jugar. La dificultad se elige en el menú o en Ajustes.",
+    "como.modoLocal":
+      "1 contra 1 local: dos personas en el mismo teléfono, pasándolo en cada turno para que nadie vea las fichas del otro. También hay Block local, sin pozo.",
+    "como.lectorPantalla":
+      "Con lector de pantalla, las fichas, los extremos, los turnos y los pases se anuncian con palabras, para poder seguir la partida sin ver la mesa.",
     "como.roboHastaPoderJugar":
       "Si no puedes jugar, robas del pozo de una en una hasta conseguir una ficha jugable. Solo pasas si el pozo se vacía y sigues sin poder jugar.",
     "como.roboUnaYPasar":
@@ -119,7 +143,7 @@ export default {
     "como.ultimaFicha":
       "La última ficha jugada se marca con un pulso suave de luz al colocarse y un marco fino con una muesca en la esquina, que se queda hasta la siguiente jugada; en parejas el marco lleva el color de quien la puso. En Ajustes, «Marcar la última ficha jugada» lo activa o desactiva, también en mitad de partida.",
     "como.barajado":
-      "Al empezar cada mano se barajan y reparten las fichas con una animación, como en una mesa de verdad; tocando la pantalla se salta. Puedes desactivarla en Ajustes; también se apaga sola si tu teléfono pide menos movimiento.",
+      "Al empezar cada mano se barajan y reparten las fichas con una animación y sonido suave de fichas, como en una mesa de verdad; tocando la pantalla se salta. Puedes desactivarla en Ajustes; también se apaga sola si tu teléfono pide menos movimiento.",
     "como.velocidadMaquina":
       "En parejas las máquinas juegan una a una, con una pausa para ver quién juega y qué ficha pone. En Ajustes, «Velocidad de la máquina» puede ponerse rápida si prefieres menos espera.",
     "como.robar":

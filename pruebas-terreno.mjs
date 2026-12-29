@@ -880,8 +880,8 @@ const sw = leer("service-worker.js");
 ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
 ok(sw.includes("'domino-cache-b' + globalThis.CACHE_BUILD_JUEGO"), "caché formada con el contador interno");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = '0\.26\.4';/.test(versionJS), "versión visible 0.26.4");
-ok(/var CACHE_BUILD = 32;/.test(versionJS), "contador de caché subido");
+ok(/var VERSION = '0\.26\.5';/.test(versionJS), "versión visible 0.26.5");
+ok(/var CACHE_BUILD = 33;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 for (const ruta of [
   "./src/idiomas/es.js",
@@ -928,7 +928,7 @@ igual(
 );
 ok(html.includes("aiReducedMotion()"), "el aviso lee el ajuste real del teléfono");
 
-// --- 0.26.4: ayudas fuera de la ficha y sonido del barajado ---
+// --- 0.26.5: ayudas fuera de la ficha y sonido del barajado ---
 {
   const ui = leer("src/js/ui.js");
   const css = leer("src/css/layout.css");
@@ -957,6 +957,21 @@ ok(html.includes("aiReducedMotion()"), "el aviso lee el ajuste real del teléfon
     "la etiqueta queda dentro de la mesa"
   );
 }
+
+
+// --- Botón ? y «Cómo se juega» por secciones (0.26.5) ---
+ok(html.includes('data-ayuda="daltonismo"'), "botón ? junto a daltonismo");
+ok(html.includes("openSettingHelp"), "botón ? abre la leyenda");
+ok(html.includes("legendDaltonismoHtml"), "leyenda dibujada reutilizable");
+ok(html.includes("aria-haspopup=\"dialog\""), "botón ? anuncia diálogo");
+ok(html.includes('role="dialog"'), "ventana anunciada como diálogo");
+ok(html.includes("howtoOpen = new Set(['basico'])"), "lo básico abierto al entrar");
+for (const sec of ["basico", "modos", "accesibilidad", "ajustes"]) {
+  ok(html.includes(`id: '${sec}'`), `sección ${sec} en cómo se juega`);
+}
+ok(html.includes("aria-expanded"), "acordeón anuncia abierto/cerrado");
+ok(html.includes("data-howto-section"), "cabeceras del acordeón tocables");
+ok(leer("src/js/ui.js").includes("modalReturnFocus"), "el foco vuelve al botón ?");
 
 // --- Sintaxis de todos los JS y del script de index.html ---
 const archivosJS = ["service-worker.js"];

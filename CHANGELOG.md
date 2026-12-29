@@ -19,6 +19,19 @@ en cada subida.
 
 ## Versiones
 
+### 0.26.5 — 29 de diciembre de 2026
+
+Dos ideas de Petru para que la información no pese. En Ajustes,
+junto a «Ayuda para daltonismo», un botón «?» despliega la
+leyenda dibujada como se ve en el juego: insignia ✓ de ficha
+jugable, etiquetas ●/▲ de los extremos con su borde continuo o
+discontinuo, muesca de la última ficha y el hueco de colocación.
+Se cierra tocando fuera o en su botón, y el foco vuelve al «?».
+Y «Cómo se juega» se divide en secciones desplegables —«Lo
+básico» abierta al entrar, «Modos de juego», «Accesibilidad» con
+la misma leyenda y «Ajustes y extras»— para que el jugador
+normal lea solo lo que necesita. Mismos textos, reorganizados.
+
 ### 0.26.4 — 29 de diciembre de 2026
 
 Dos ideas de Petru tras ver el barajado ya funcionando. Las

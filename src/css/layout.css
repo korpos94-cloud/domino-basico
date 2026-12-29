@@ -3841,3 +3841,112 @@ html[data-colorblind="on"] .last-tile-frame::after {
   .control-panel { padding: 3px; }
   .control-btn { min-height: 38px; }
 }
+
+/* --- Botón ? de leyenda y «Cómo se juega» por secciones
+   (0.26.5, ideas de Petru) --- */
+.setting-help-btn {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid rgba(var(--accent-rgb), 0.55);
+  background: rgba(var(--card-rgb), 0.95);
+  color: var(--accent-soft);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.setting-help-btn:focus-visible,
+.howto-toggle:focus-visible {
+  outline: 3px solid rgba(var(--accent-rgb), 0.8);
+  outline-offset: 2px;
+}
+.legend-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.legend-symbol {
+  flex: 0 0 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+}
+.legend-badge-check {
+  display: flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #111111; color: #ffffff; border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.45);
+  font-size: 14px; font-weight: 700; line-height: 1;
+}
+.legend-end {
+  display: flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px;
+  background: #ffffff; color: #111111; border: 2px solid #111111;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.45);
+  font-size: 13px; font-weight: 700; line-height: 1;
+}
+.legend-end-left { border-radius: 50%; }
+.legend-end-right { border-radius: 3px; }
+.legend-slot {
+  display: inline-block;
+  width: 30px; height: 18px; border-radius: 4px;
+  background: rgba(255,255,255,0.22);
+}
+.legend-slot-solid { border: 3px solid #ffffff; outline: 2px solid #111111; }
+.legend-slot-dashed { border: 3px dashed #ffffff; outline: 2px solid #111111; background: rgba(0,0,0,0.28); }
+.legend-last-tile {
+  position: relative;
+  display: inline-block;
+  width: 34px; height: 20px; border-radius: 5px;
+  background: #ffffff;
+  border: 1.5px solid var(--accent);
+  box-shadow: 0 0 0 1.5px rgba(var(--overlay-rgb), 0.55), 0 0 0 3px var(--accent);
+}
+.legend-last-tile::after {
+  content: "";
+  position: absolute; top: -9px; right: -9px;
+  width: 0; height: 0;
+  border-left: 8px solid transparent;
+  border-top: 8px solid var(--accent);
+}
+.howto-section {
+  border: 1px solid rgba(var(--accent-rgb), 0.25);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.howto-heading { margin: 0; }
+.howto-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  background: rgba(var(--accent-rgb), 0.12);
+  border: none;
+  color: var(--accent-soft);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.howto-chevron { font-size: 1rem; line-height: 1; }
+.howto-body { padding: 10px 12px 12px; }
+.howto-body .legend-list { color: var(--text-muted); }

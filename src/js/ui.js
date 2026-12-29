@@ -1484,7 +1484,14 @@ export function showMessage(text, type = "info") {
  * @param {string} config.type - Tipo de modal: 'success', 'error', 'warning', 'info'
  * @param {Array} config.buttons - Array de botones [{text, callback, primary}]
  */
+let modalReturnFocus = null;
+
 export function showModal(config) {
+    // El foco vuelve a quien abrió la ventana al cerrarla
+    // (p. ej. el botón ? de Ajustes, 0.26.5).
+    if (!document.getElementById('modalOverlay')?.classList.contains('show')) {
+        modalReturnFocus = document.activeElement;
+    }
     const overlay = document.getElementById('modalOverlay');
     const container = document.getElementById('modalContainer');
     const titleEl = document.getElementById('modalTitle');
@@ -1570,6 +1577,10 @@ export function hideModal() {
     document.onkeydown = null;
     const closeBtn = document.getElementById('modalClose');
     if (closeBtn) closeBtn.style.display = '';
+    if (modalReturnFocus && document.contains(modalReturnFocus)) {
+        modalReturnFocus.focus({ preventScroll: true });
+    }
+    modalReturnFocus = null;
 }
 
 /**
