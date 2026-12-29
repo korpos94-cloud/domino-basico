@@ -196,12 +196,14 @@
   revisar();
 })();
 
-/* Función especial solo del tema Navidad: al pulsar el dado
-   del título —con su bolita de árbol— cruza el trineo de
-   Papá Noel con los renos y los sacos de regalos, dibujado
-   por código como capa por encima que no captura toques.
+/* Función especial del tema Navidad, declarada en el
+   registro del dado (dado-tema.js): al pulsar el dado del
+   título —con su bolita de árbol— cruza el trineo de Papá
+   Noel con los renos y los sacos de regalos, dibujado por
+   código como capa por encima que no captura toques.
    Con «menos movimiento» aparece quieto unos segundos.
-   Se anuncia para lector de pantalla; sin sonido. */
+   El anuncio para lector de pantalla lo hace dado-tema.js
+   con la clave declarada; sin sonido. */
 (function () {
   'use strict';
   if (typeof document === 'undefined') return;
@@ -255,13 +257,6 @@
       '</g></svg>';
   }
 
-  function anunciar() {
-    var vivo = document.getElementById('navidadLive');
-    if (!vivo) return;
-    var texto = vivo.textContent;
-    vivo.textContent = '';
-    setTimeout(function () { vivo.textContent = texto; }, 60);
-  }
 
   function cruzar() {
     if (document.documentElement.dataset.theme !== 'navidad' || cruzando) return;
@@ -271,7 +266,6 @@
     capa.setAttribute('aria-hidden', 'true');
     capa.innerHTML = svgTrineo();
     document.body.appendChild(capa);
-    anunciar();
     var menos = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setTimeout(function () {
       capa.remove();
@@ -279,24 +273,13 @@
     }, menos ? 3300 : 4700);
   }
 
-  function ajustarDado() {
-    var navidad = document.documentElement.dataset.theme === 'navidad';
-    if (navidad) {
-      dado.removeAttribute('aria-hidden');
-      dado.setAttribute('role', 'button');
-      dado.setAttribute('tabindex', '0');
-    } else {
-      dado.setAttribute('aria-hidden', 'true');
-      dado.removeAttribute('role');
-      dado.removeAttribute('tabindex');
-    }
+  /* El tema declara qué hace su dado; el botón, su nombre y
+     el anuncio los gestiona dado-tema.js. */
+  if (globalThis.DadoTema) {
+    globalThis.DadoTema.registrar('navidad', {
+      etiqueta: 'dado.navidad',
+      anuncio: 'dado.trineo',
+      accion: cruzar
+    });
   }
-
-  dado.addEventListener('click', cruzar);
-  dado.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cruzar(); }
-  });
-  new MutationObserver(ajustarDado).observe(document.documentElement,
-    { attributes: true, attributeFilter: ['data-theme'] });
-  ajustarDado();
 })();

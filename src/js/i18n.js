@@ -117,6 +117,10 @@ export function t(clave, parametros = {}) {
   );
 }
 
+/* Para los scripts clásicos que necesitan traducir una clave
+   suelta (el dado del título, dado-tema.js). */
+globalThis.tJuego = t;
+
 const ATRIBUTOS = [
   ["data-i18n", null],
   ["data-i18n-title", "title"],

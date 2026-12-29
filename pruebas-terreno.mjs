@@ -692,8 +692,8 @@ setIdioma("es");
 // --- Toda clave usada existe en es.js ---
 const clavesUsadas = new Set();
 const patronClave =
-  /['"]((?:app|menu|dificultad|ajustes|como|juego|pasar|modal|nombres|confirmar|salida|mensaje|maquina|ui|reglas|robo|version|estadisticas|pista|deshacer|guiada)\.[a-zA-Z0-9]+(?:\.[a-zA-Z0-9]+)?)['"]/g;
-for (const ruta of ["index.html", "src/js/ui.js", "src/js/ai.js", "src/js/reglas.js", "src/js/version.js", "src/js/estadisticas.js", "src/js/pista.js", "src/js/deshacer.js", "src/js/guiada.js"]) {
+  /['"]((?:app|menu|dificultad|ajustes|como|juego|pasar|modal|nombres|confirmar|salida|mensaje|maquina|ui|reglas|robo|version|estadisticas|pista|deshacer|guiada|dado)\.[a-zA-Z0-9]+(?:\.[a-zA-Z0-9]+)?)['"]/g;
+for (const ruta of ["index.html", "src/js/ui.js", "src/js/ai.js", "src/js/reglas.js", "src/js/version.js", "src/js/estadisticas.js", "src/js/pista.js", "src/js/deshacer.js", "src/js/guiada.js", "src/js/dado-tema.js", "src/js/navidad-fondo.js"]) {
   for (const coincidencia of leer(ruta).matchAll(patronClave)) {
     clavesUsadas.add(coincidencia[1]);
   }
@@ -915,8 +915,8 @@ const sw = leer("service-worker.js");
 ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
 ok(sw.includes("'domino-cache-b' + globalThis.CACHE_BUILD_JUEGO"), "caché formada con el contador interno");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = '0\.29\.3';/.test(versionJS), "versión visible 0.29.3");
-ok(/var CACHE_BUILD = 44;/.test(versionJS), "contador de caché subido");
+ok(/var VERSION = '0\.30\.0';/.test(versionJS), "versión visible 0.30.0");
+ok(/var CACHE_BUILD = 45;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 for (const ruta of [
   "./src/idiomas/es.js",

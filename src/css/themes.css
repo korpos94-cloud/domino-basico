@@ -805,3 +805,55 @@
   15%, 85% { transform: translateX(-50%); opacity: 1; }
   to { transform: translateX(-50%); opacity: 0; }
 }
+
+/* ============================================================
+   EL DADO DEL TÍTULO: botón del sistema de temas
+   (patrón en src/js/dado-tema.js). En todos los temas es un
+   botón de verdad, discreto como parte del fondo; cada tema
+   declara qué hace al pulsarlo. Solo captura toques sobre
+   el propio dado.
+   ============================================================ */
+.menu-dice {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0.08em;
+  margin: 0;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 22%;
+  display: inline-block;
+  vertical-align: -0.08em;
+  transition: transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.menu-dice:hover { transform: scale(1.08) rotate(-4deg); }
+.menu-dice:active { transform: scale(0.94); }
+.menu-dice:focus-visible {
+  outline: 3px solid var(--accent-soft, #fbbf24);
+  outline-offset: 3px;
+}
+/* Gesto por defecto de los temas sin función especial:
+   el dado rueda y se asienta con un destello. */
+.menu-dice.dado-rodando {
+  animation: dado-rueda 0.9s ease-in-out;
+}
+@keyframes dado-rueda {
+  0% { transform: rotate(0) translateY(0); filter: brightness(1); }
+  30% { transform: rotate(160deg) translateY(-0.16em) scale(1.12); filter: brightness(1.35); }
+  55% { transform: rotate(265deg) translateY(0.05em); }
+  75% { transform: rotate(335deg) translateY(-0.05em); filter: brightness(1.2); }
+  100% { transform: rotate(360deg) translateY(0); filter: brightness(1); }
+}
+/* En Navidad el dado dibujado por código sustituye al emoji. */
+:root[data-theme='navidad'] .menu-dice > span { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .menu-dice { transition: none; }
+  .menu-dice:hover { transform: none; }
+  /* Sin giro: solo un destello breve. */
+  .menu-dice.dado-rodando { animation: dado-destello 0.35s ease; }
+  @keyframes dado-destello {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.45); }
+  }
+}

@@ -76,6 +76,31 @@ python3 -m http.server 8000
 
 y abre http://localhost:8000
 
+
+## El dado del título: un botón por tema
+
+El dado junto al título es un botón del sistema de temas, no
+decoración muerta. Cada tema declara qué hace su dado al
+pulsarlo en el registro de `src/js/dado-tema.js`:
+
+```js
+DadoTema.registrar('navidad', {
+  etiqueta: 'dado.navidad',  // clave i18n: nombre del botón
+  anuncio: 'dado.trineo',    // clave i18n: aviso lector pantalla
+  accion: function () { /* ... */ }
+});
+```
+
+Navidad declara su bolita y su trineo (desde
+`src/js/navidad-fondo.js`); Clásico, Madera y Oscuro se
+comportan de momento como parte del fondo, con un gesto
+sutil: el dado rueda y se asienta con un destello. Un tema
+nuevo solo rellena su ficha, y si no declara nada manda el
+gesto por defecto. Para copiar el patrón a otro juego:
+`dado-tema.js` tal cual, un botón `.menu-dice#menuDice` en el
+título, una región viva `#dadoLive`, las claves `dado.*` en
+los idiomas y los estilos `.menu-dice` de `themes.css`.
+
 ## Publicación
 
 El juego se publica con GitHub Pages desde la rama `main` de este repositorio: al subir cambios a `main`, la página se actualiza sola en unos minutos en https://korpos94-cloud.github.io/domino-basico/

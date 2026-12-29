@@ -72,9 +72,9 @@
     <!-- ================= PANTALLA DE INICIO ================= -->
     <section class="menu-screen" id="menuScreen">
       <div class="menu-card">
-        <h1 class="menu-title"><span class="menu-dice" id="menuDice" aria-hidden="true" data-i18n-aria-label="navidad.dado">🎲</span> <span data-i18n="menu.titulo"></span></h1>
+        <h1 class="menu-title"><button type="button" class="menu-dice" id="menuDice" data-i18n-aria-label="dado.clasico" aria-label="Pulsar el dado"><span aria-hidden="true">🎲</span></button> <span data-i18n="menu.titulo"></span></h1>
         <p class="menu-welcome" data-i18n="menu.bienvenida"></p>
-        <p class="sr-only" id="navidadLive" aria-live="polite" data-i18n="navidad.trineo"></p>
+        <p class="sr-only" id="dadoLive" aria-live="polite"></p>
 
         <div class="menu-buttons">
           <button class="menu-btn menu-btn-primary hidden" id="btnContinue" data-i18n="menu.continuar"></button>
@@ -405,6 +405,7 @@
     </div>
 
     <script src="src/js/version.js"></script>
+    <script src="src/js/dado-tema.js" defer></script>
     <script src="src/js/navidad-fondo.js" defer></script>
     <script type="module">
       import {

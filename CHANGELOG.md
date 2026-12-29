@@ -19,6 +19,20 @@ en cada subida.
 
 ## Versiones
 
+### 0.30.0 — 29 de diciembre de 2026
+
+El dado del título pasa a ser un botón del sistema de temas
+(patrón reutilizable, idea de Petru): cada tema declara qué
+hace su dado al pulsarlo en el registro de
+`src/js/dado-tema.js`. Navidad declara su bolita y su trineo;
+Clásico, Madera y Oscuro se comportan de momento como parte
+del fondo, con un gesto sutil: el dado rueda y se asienta con
+un destello. Un tema futuro solo rellena su ficha (etiqueta,
+anuncio y acción), y el patrón se puede copiar a otros juegos.
+Botón de verdad en todos los temas, con nombre en los seis
+idiomas según el tema, foco visible, anuncio para lector de
+pantalla y «menos movimiento» respetado.
+
 ### 0.29.3 — 29 de diciembre de 2026
 
 Menú navideño ajustado a la mezcla de las seis referencias de
