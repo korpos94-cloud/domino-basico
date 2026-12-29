@@ -4127,3 +4127,147 @@ body.tile-dragging .empty-board-message.drag-over {
   .board-area::before { inset: 3px; }
   .board-content { padding: 5px; }
 }
+
+/* --- Auditoría visual (tanda F, noche 2) ---
+   1) El cartel de fin de mano en vertical: el cuerpo tenía un
+      tope del 50% de la pantalla y la segunda tarjeta de puntos
+      quedaba cortada tras el pie, sin señal de que hubiera más
+      abajo. Como ya hacía el horizontal, el cartel usa casi
+      todo el alto y el cuerpo se queda con lo que sobre entre
+      cabecera y pie; si aun así no cabe (móvil muy bajo), el
+      cuerpo sigue pudiendo desplazarse. */
+@media (max-width: 768px) {
+  .modal-container {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 16px);
+  }
+  .modal-header,
+  .modal-footer {
+    flex: 0 0 auto;
+  }
+  .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+  .modal-body .modal-icon {
+    font-size: 2.4rem;
+    margin-bottom: 8px;
+  }
+}
+
+/* 2) El mensaje flotante de la mesa se solapaba con el botón
+      «Mesa completa» de la esquina inferior izquierda cuando el
+      mensaje era largo (vertical y móvil pequeño). El mensaje se
+      desplaza a la derecha lo que ocupa ese botón y se estrecha
+      en consecuencia: sigue entero, sin pisar el botón. */
+@media (max-width: 600px) {
+  .board-area .game-message {
+    left: calc(50% + 58px);
+    width: max-content;
+    max-width: calc(100% - 132px);
+  }
+}
+
+/* 3) Con muchas fichas en una mano (robar hasta poder jugar
+      puede dejar 14-16), el ancho mínimo de ficha hacía que la
+      fila se saliera por los dos lados y las de los extremos
+      quedaran cortadas e intocables. Las fichas de ambas manos
+      pueden encogerse por debajo de ese mínimo para caber
+      enteras; el número de fichas sigue en su etiqueta. */
+.player-hand-tiles .player-tile,
+.opponent-hand-tiles .opponent-tile {
+  flex: 0 1 auto !important;
+  min-width: 0;
+  margin-right: 4px !important;
+}
+.player-hand-tiles .player-tile:last-child,
+.opponent-hand-tiles .opponent-tile:last-child {
+  margin-right: 0 !important;
+}
+
+/* 4) En francés e italiano los botones de la barra inferior se
+      cortaban («Recommencer», «Abandonner», «Suggerimento» no
+      cabían con el icono al lado en vertical). En pantallas
+      estrechas el icono va encima del texto y la letra baja un
+      poco: los cuatro botones se leen enteros en los seis
+      idiomas. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .control-buttons {
+    gap: 4px;
+  }
+  .control-btn {
+    flex-direction: column;
+    gap: 1px;
+    padding: 6px 2px;
+    font-size: 0.72rem;
+  }
+  .control-btn .btn-icon {
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+}
+
+/* --- Revisión a fondo (0.28.2, local) ---
+   1) Botones que aún se cortaban: en horizontal bajo (640×360)
+      «Suggerimento»/«Ricomincia» (it) desbordaban la columna
+      lateral, y en vertical de 360 «Recommencer» (fr) se
+      recortaba 2 px. Icono encima del texto también en
+      horizontal bajo y letra algo menor en vertical estrecho:
+      se leen enteros sin ensanchar la columna ni la barra. */
+@media (orientation: landscape) and (max-width: 1000px) and (max-height: 600px) {
+  .control-btn {
+    flex-direction: column;
+    gap: 0;
+    padding: 4px 1px;
+    font-size: 0.66rem;
+    line-height: 1.15;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .control-btn .btn-icon {
+    font-size: 0.8rem;
+    line-height: 1;
+  }
+}
+@media (max-width: 380px) and (orientation: portrait) {
+  .control-btn {
+    padding: 6px 1px;
+    font-size: 0.68rem;
+  }
+}
+
+/* 2) Panel de robo/pasar más bajo: frase y botón grande en fila
+      en vez de apilados (117 px de alto tapando la cadena, que
+      en vertical vive abajo). El botón sigue grande y tocable;
+      el panel tapa unos 40 px menos de mesa. */
+.draw-panel {
+  flex-direction: row;
+  align-items: center;
+  width: min(94%, 440px);
+  padding: 9px 10px;
+  gap: 10px;
+}
+.draw-phrase {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+.draw-big-btn {
+  flex: 0 0 44%;
+  min-height: 54px;
+  padding: 10px 8px;
+  font-size: 1.05rem;
+}
+@media (orientation: landscape) and (max-width: 1000px) and (max-height: 600px) {
+  .draw-panel {
+    width: min(80%, 460px);
+    padding: 7px 9px;
+    gap: 8px;
+  }
+  .draw-phrase { font-size: 0.85rem; }
+  .draw-big-btn { min-height: 44px; font-size: 0.95rem; }
+}

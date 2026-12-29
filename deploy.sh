@@ -6,7 +6,7 @@
 # se actualiza sola en unos minutos.
 #
 # Recuerda: si has cambiado archivos del juego, sube antes el número
-# de versión de la caché en service-worker.js para que los teléfonos
+# de src/js/version.js para que los teléfonos
 # cojan la versión nueva entera.
 
 set -e

@@ -526,22 +526,34 @@ igual(ro.nombre, "Română", "nombre nativo ro");
 igual(pt.nombre, "Português", "nombre nativo pt");
 igual(it.nombre, "Italiano", "nombre nativo it");
 ok(Object.keys(es.textos).length > 100, "español completo");
-// Inglés completo desde la 0.27.0: mismas claves que el español,
-// mismos huecos {nombre} y ningún texto en español.
-igual(
-  Object.keys(en.textos).length,
-  Object.keys(es.textos).length,
-  "inglés: mismo número de claves que el español"
-);
+// Los seis idiomas completos (inglés desde la 0.27.0; francés,
+// rumano, portugués e italiano desde la candidata 0.28.0):
+// mismas claves que el español, mismo orden y mismos huecos.
 const huecos = (texto) =>
   [...texto.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
-for (const clave of Object.keys(es.textos)) {
-  ok(clave in en.textos, `inglés: existe la clave ${clave}`);
-  igual(huecos(en.textos[clave]), huecos(es.textos[clave]), `inglés: huecos de ${clave}`);
-  ok(!/[áéíóúñ¡¿]/.test(en.textos[clave]), `inglés: sin español en ${clave}`);
+for (const idioma of [en, fr, ro, pt, it]) {
+  igual(
+    Object.keys(idioma.textos).length,
+    Object.keys(es.textos).length,
+    `${idioma.codigo}: mismo número de claves que el español`
+  );
+  igual(
+    Object.keys(idioma.textos).join(","),
+    Object.keys(es.textos).join(","),
+    `${idioma.codigo}: claves en el mismo orden que el español`
+  );
+  for (const clave of Object.keys(es.textos)) {
+    ok(clave in idioma.textos, `${idioma.codigo}: existe la clave ${clave}`);
+    igual(
+      huecos(idioma.textos[clave]),
+      huecos(es.textos[clave]),
+      `${idioma.codigo}: huecos de ${clave}`
+    );
+    ok(idioma.textos[clave].trim().length > 0, `${idioma.codigo}: sin vacíos en ${clave}`);
+  }
 }
-for (const idioma of [fr, ro, pt, it]) {
-  igual(Object.keys(idioma.textos).length, 0, `${idioma.codigo}: aún sin traducir`);
+for (const clave of Object.keys(es.textos)) {
+  ok(!/[áéíóúñ¡¿]/.test(en.textos[clave]), `inglés: sin español en ${clave}`);
 }
 
 igual(detectarIdioma(["fr-FR", "es-ES"]), "fr", "detectar: primer idioma que vale");
@@ -570,10 +582,10 @@ igual(
   "▶️ Continue game (hand 2 · You 30 – AI 12)",
   "parámetros {nombre} se rellenan"
 );
-// Los idiomas aún sin traducir siguen cayendo al español.
+// Francés ya traducido: se ve en francés, no cae al español.
 igual(setIdioma("fr"), "fr", "elegir francés");
-igual(t("menu.ajustes"), "Ajustes", "sin traducción: cae al español");
-igual(idiomaEfectivo(), "es", "sin textos, el idioma efectivo es español");
+igual(t("menu.ajustes"), "Réglages", "francés: texto traducido");
+igual(idiomaEfectivo(), "fr", "con textos, el idioma efectivo es francés");
 igual(setIdioma("xx"), "es", "idioma no válido: español");
 igual(setIdioma("es"), "es", "volver al español");
 igual(t("menu.ajustes"), "Ajustes", "texto en español");
@@ -656,10 +668,10 @@ comprobaciones += 1;
 igual(selector.value, "fr", "selector: marca el elegido");
 
 igual(aplicarTextos(pantalla), 4, "aplicarTextos toca los marcados");
-igual(botonAjustes.textContent, "Ajustes", "data-i18n con caída al español");
-igual(botonSonido.getAttribute("title"), "Sonido sí o no", "data-i18n-title");
-igual(botonSonido.getAttribute("aria-label"), "Cerrar", "data-i18n-aria-label");
-igual(campo.getAttribute("placeholder"), "Cómo se juega", "data-i18n-placeholder");
+igual(botonAjustes.textContent, "Réglages", "data-i18n en francés");
+igual(botonSonido.getAttribute("title"), "Son oui ou non", "data-i18n-title");
+igual(botonSonido.getAttribute("aria-label"), "Fermer", "data-i18n-aria-label");
+igual(campo.getAttribute("placeholder"), "Comment jouer", "data-i18n-placeholder");
 
 // Cambio de idioma en mitad de partida: el estado no se toca
 // y la partida sigue.
@@ -670,7 +682,7 @@ const estadoAntes = JSON.stringify(getGameState());
 setIdioma("it");
 aplicarTextos(pantalla);
 igual(JSON.stringify(getGameState()), estadoAntes, "cambiar idioma no toca la partida");
-igual(t("mensaje.pistaNingunaRoba"), "Ninguna ficha encaja: roba del pozo.", "mensaje nuevo tras cambiar");
+igual(t("mensaje.pistaNingunaRoba"), "Nessuna tessera va bene: pesca dal monte.", "mensaje en italiano tras cambiar");
 setIdioma("en");
 igual(JSON.stringify(getGameState()), estadoAntes, "cambiar a inglés no toca la partida");
 igual(t("mensaje.pistaNingunaRoba"), "No tile matches: draw from the boneyard.", "mensaje en inglés tras cambiar");
@@ -680,8 +692,8 @@ setIdioma("es");
 // --- Toda clave usada existe en es.js ---
 const clavesUsadas = new Set();
 const patronClave =
-  /['"]((?:app|menu|dificultad|ajustes|como|juego|pasar|modal|nombres|confirmar|salida|mensaje|maquina|ui|reglas|robo|version)\.[a-zA-Z0-9]+(?:\.[a-zA-Z0-9]+)?)['"]/g;
-for (const ruta of ["index.html", "src/js/ui.js", "src/js/ai.js", "src/js/reglas.js", "src/js/version.js"]) {
+  /['"]((?:app|menu|dificultad|ajustes|como|juego|pasar|modal|nombres|confirmar|salida|mensaje|maquina|ui|reglas|robo|version|estadisticas|pista|deshacer|guiada)\.[a-zA-Z0-9]+(?:\.[a-zA-Z0-9]+)?)['"]/g;
+for (const ruta of ["index.html", "src/js/ui.js", "src/js/ai.js", "src/js/reglas.js", "src/js/version.js", "src/js/estadisticas.js", "src/js/pista.js", "src/js/deshacer.js", "src/js/guiada.js"]) {
   for (const coincidencia of leer(ruta).matchAll(patronClave)) {
     clavesUsadas.add(coincidencia[1]);
   }
@@ -903,8 +915,8 @@ const sw = leer("service-worker.js");
 ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
 ok(sw.includes("'domino-cache-b' + globalThis.CACHE_BUILD_JUEGO"), "caché formada con el contador interno");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = '0\.27\.1';/.test(versionJS), "versión visible 0.27.1");
-ok(/var CACHE_BUILD = 37;/.test(versionJS), "contador de caché subido");
+ok(/var VERSION = '0\.29\.0';/.test(versionJS), "versión visible 0.29.0");
+ok(/var CACHE_BUILD = 41;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 for (const ruta of [
   "./src/idiomas/es.js",

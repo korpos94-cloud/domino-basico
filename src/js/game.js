@@ -58,6 +58,9 @@ import {
  * @property {number} round - Número de mano actual
  * @property {number} playerWins - Manos ganadas por el jugador 1
  * @property {number} opponentWins - Manos ganadas por el jugador 2
+ * @property {string} matchId - Identificador único de esta partida
+ *   (se conserva entre manos y al continuar la guardada); las
+ *   estadísticas lo usan para contar cada partida una sola vez
  */
 
 // Estado global del juego
@@ -219,6 +222,13 @@ function decideFirstOpening(handsBySeat) {
  * @param {string|null} config.starter - Quién sale; null = primera mano
  *   (sale el doble más alto con ficha de apertura forzada)
  */
+function nuevoMatchId() {
+  try {
+    if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  } catch {}
+  return `partida-${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
+}
+
 function dealHand({
   options,
   round,
@@ -228,6 +238,7 @@ function dealHand({
   opponentWins = 0,
   starter = null,
   totalRounds = 1,
+  matchId = null,
 }) {
   // Mezclar una copia de las fichas (Fisher-Yates) para no compartir
   // objetos entre manos ni con la lista general.
@@ -265,6 +276,7 @@ function dealHand({
 
   gameState = {
     phase: "playing",
+    matchId: matchId || nuevoMatchId(),
     mode: options.mode,
     seats: seatList,
     hands,
@@ -366,6 +378,7 @@ export function restartGame() {
     opponentWins,
     starter,
     totalRounds: gameState.totalRounds,
+    matchId: gameState.matchId,
   });
 }
 
@@ -705,15 +718,42 @@ export function isMachineSeat(who) {
   return false;
 }
 
-/** Contexto visible para la máquina: pases oídos y cuentas. */
+/**
+ * Contexto visible para la máquina: SOLO información pública.
+ * Pases oídos, cuentas de fichas por asiento, cuántas quedan en
+ * el pozo (nunca cuáles ni su orden), quién juega después,
+ * marcador y reglas. Nunca manos ajenas: la máquina decide con
+ * su mano, la mesa y esto, igual que un jugador sentado enfrente.
+ * (Gancho de la tanda de dificultad: los campos nuevos permiten
+ * al nivel difícil contar fichas no vistas y distinguir Block
+ * sin pozo del individual con pozo; ai.js funciona también sin
+ * ellos, algo menos fino, por si la fusión los deja fuera.)
+ */
 function aiContextFor(who) {
   const partner = partnerSeat(who);
+  const reglas = reglasActuales();
   return {
+    seat: who,
+    seats: [...seats()],
+    nextSeat: nextSeat(who),
     passes: gameState.passes || [],
     partnerSeat: partner,
     rivalSeats: rivalSeats(who),
     partnerTiles: partner ? handOf(partner).length : null,
     rivalTiles: rivalSeats(who).map((seat) => handOf(seat).length),
+    tileCounts: Object.fromEntries(
+      seats().map((seat) => [seat, handOf(seat).length])
+    ),
+    stockCount: gameState.stock.length,
+    hasStock: reglas.pozo.presente,
+    drawRule: reglas.pozo.robo,
+    maxValue: reglas.valorMaximo,
+    blockedScoring: reglas.cierre.puntuacion,
+    scores: {
+      player: gameState.playerScore,
+      opponent: gameState.opponentScore,
+    },
+    targetScore: reglas.metaPuntos,
   };
 }
 
@@ -773,7 +813,7 @@ export function aiPlayStepFor(who) {
   if (gameState.board.tiles.length === 0) {
     tile = gameState.openingTileId
       ? hand.find((t) => t.id === gameState.openingTileId)
-      : selectOpeningMove(hand);
+      : selectOpeningMove(hand, aiContextFor(who));
     side = "left";
   } else {
     const bestMove = selectBestMove(gameState.board, hand, aiContextFor(who));

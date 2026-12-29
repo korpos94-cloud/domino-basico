@@ -19,6 +19,60 @@ en cada subida.
 
 ## Versiones
 
+### 0.29.0 — 29 de diciembre de 2026
+
+Tema oculto desbloqueable con código desde «Funciones
+especiales» en Ajustes, dibujado por código sin imágenes:
+mesa verde oscuro entera con decoración solo en bordes y
+menú, fichas marfil con detalles rojos y dorados y nieve
+suave en el fondo que respeta «menos movimiento». Sin
+desbloquear no aparece en el selector. Preparada en local;
+pendiente de confirmación de Petru antes de subir.
+
+### 0.28.2 — 29 de diciembre de 2026
+
+Revisión a fondo en local de la candidata 0.28.1, a petición de
+Petru, sin dar por bueno el resumen de la noche. Correcciones:
+botones de la barra que aún se cortaban en horizontal bajo
+(«Suggerimento»/«Ricomincia» en italiano a 640×360) y un recorte
+de 2 px en vertical de 360 («Recommencer» en francés), con el
+icono encima del texto también en horizontal; panel de
+robar/pasar en fila, unos 40 px más bajo, para tapar menos
+cadena sin dejar de ser grande; el foco entra en los carteles
+(fin de mano incluido) y Tab se queda dentro, con Escape y
+retorno del foco como antes; y la prueba de pista/deshacer ya
+no falla a veces por azar buscando un pase. El paquete de
+itch.io del dominó se pone al día con esta versión (su guion
+seguía esperando la 0.28.0). Preparada en local; pendiente de
+confirmación de Petru antes de subir.
+
+### 0.28.1 — 29 de diciembre de 2026
+
+Auditoría de ajustes en mitad de partida, adaptada de la copia
+antigua ya auditada (0.27.2) sin perder las funciones nuevas.
+La dificultad y las demás reglas (meta, robo, quién sale y
+puntos al cierre) ya quedaban bloqueadas con la partida en
+curso —selectores deshabilitados y manejadores que revierten
+cualquier cambio— y la comodidad (sonido, idioma, daltonismo,
+vista, velocidad de la máquina, tema y aspecto de las fichas,
+barajado y marca de la última ficha) ya se podía cambiar
+siempre; eso no se ha tocado. Dos arreglos: el atajo de la app
+instalada («Nivel Difícil») guarda la dificultad pedida antes
+de limpiar la URL, así que si hay partida en curso y se
+confirma abandonarla —contando el abandono en las
+estadísticas, como en el resto de la 0.28.0—, la nueva empieza
+de verdad con esa dificultad (antes no empezaba ninguna), y
+cancelar sigue sin tocar ni la partida ni la dificultad; y la
+nota de Ajustes que explica el bloqueo ahora nombra también
+la dificultad bloqueada y todo lo que sí se puede cambiar,
+idioma, barajado y marca de la última ficha incluidos, en los
+seis idiomas. Preparada en local; pendiente de confirmación
+de Petru antes de subir.
+
+### 0.28.0 — 29 de diciembre de 2026
+
+Seis idiomas completos (339 textos por idioma: español, inglés, francés, rumano, portugués e italiano). Estadísticas e historial locales con borrado, pista explicada con motivos, deshacer el último turno completo contra la máquina (individual y Block), dificultad fácil/medio/difícil rehecha sin ver fichas ocultas y primera partida guiada de 6 pasos saltable. Fuera la fuente externa de Google: se usa la del sistema, como en los demás juegos, sin peticiones fuera. Preparada en local en las tandas nocturnas; pendiente de confirmación de Petru antes de subir.
+
 ### 0.27.1 — 29 de diciembre de 2026
 
 Tapete liso en la primera versión, decisión de Petru:

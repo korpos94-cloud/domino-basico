@@ -38,9 +38,9 @@ Desde el menú, en **Ajustes**:
 - Tema visual: «Clásico» (tapete verde), «Madera y marfil» u «Oscuro moderno». Solo cambia los colores.
 - Animación de barajado y reparto al empezar cada mano, como en una mesa de verdad (fichas sólidas con el dorso del tema, removido en círculo y reparto a cada puesto; tocando la pantalla se salta): se puede desactivar, y se apaga sola si el teléfono pide menos movimiento.
 - Marcar la última ficha jugada: pulso suave al colocarse y marco fino con muesca hasta la siguiente jugada (en parejas, con el color del puesto). Activado por defecto y cambiable en mitad de partida.
-- Idioma: español, inglés, francés, rumano, portugués o italiano. De momento solo el español tiene los textos completos; los demás están preparados y, mientras se traducen por tandas, lo que falte se ve en español. La primera vez se detecta el idioma del teléfono.
+- Idioma: español, inglés, francés, rumano, portugués o italiano. Los seis idiomas tienen los textos completos (339 por idioma). La primera vez se detecta el idioma del teléfono.
 
-Las reglas se eligen antes de empezar y quedan bloqueadas durante la partida en curso: para cambiarlas hay que abandonar la partida y empezar otra. El sonido, la velocidad de la máquina, la vista de la mesa, el tema y el idioma se pueden cambiar en cualquier momento, también en mitad de la partida. Los ajustes se guardan en el navegador.
+La dificultad y las demás reglas se eligen antes de empezar y quedan bloqueadas durante la partida en curso: para cambiarlas hay que abandonar la partida y empezar otra. El sonido, el idioma, la ayuda para daltonismo, la vista de la mesa, la velocidad de la máquina, el tema y el aspecto de las fichas, el barajado y la marca de la última ficha se pueden cambiar en cualquier momento, también en mitad de la partida. Los ajustes se guardan en el navegador.
 
 En el menú también hay una pantalla de **Cómo se juega** que explica las reglas según los ajustes elegidos.
 
@@ -98,7 +98,7 @@ domino-basico/
 │   │   ├── layout.css      # Diseño general y adaptación a móvil y horizontal
 │   │   ├── tiles.css       # Aspecto de las fichas
 │   │   └── tiles-states.css# Estados de las fichas (jugable, seleccionada…)
-│   ├── idiomas/            # Textos por idioma (es completo; en, fr, ro, pt, it por rellenar)
+│   ├── idiomas/            # Textos por idioma (los seis completos)
 │   └── js/
 │       ├── version.js      # Versión visible y de la caché (única fuente)
 │       ├── i18n.js         # Motor de idiomas

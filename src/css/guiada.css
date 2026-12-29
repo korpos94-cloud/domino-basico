@@ -1,0 +1,215 @@
+/* ============================================================
+   PRIMERA PARTIDA GUIADA (guiada.js)
+   ------------------------------------------------------------
+   Tarjeta modal sobre el menú con la guía breve de 6 pasos.
+   Todo delimitado con el prefijo guiada- y con las variables
+   de tema de themes.css, para que valga en los tres temas.
+   Botones grandes, foco bien visible y sin animación si el
+   teléfono pide menos movimiento.
+   ============================================================ */
+
+.guiada-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(var(--overlay-rgb), 0.72);
+  overflow-y: auto;
+  animation: guiada-entrar 0.18s ease-out;
+}
+
+@keyframes guiada-entrar {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.guiada-tarjeta {
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  background: var(--card-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  padding: 22px 20px 18px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+
+.guiada-titulo {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-soft);
+  text-align: center;
+}
+
+.guiada-contador {
+  margin-top: 4px;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.guiada-cuerpo {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-top: 18px;
+}
+
+/* Número del paso en un círculo: el orden no depende del color,
+   el contador de arriba también lo dice con palabras. */
+.guiada-numero {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  font-weight: 700;
+  background: var(--btn-primary);
+  color: var(--btn-primary-text);
+}
+
+.guiada-paso-titulo {
+  font-size: 1.35rem;
+  line-height: 1.25;
+  outline: none;
+}
+
+.guiada-paso-texto {
+  margin-top: 8px;
+  font-size: 1.08rem;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.guiada-puntos {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 20px 0 16px;
+}
+
+.guiada-punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--text-muted);
+  background: transparent;
+}
+
+.guiada-punto-visto {
+  background: var(--text-muted);
+}
+
+.guiada-punto-actual {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.35);
+}
+
+.guiada-botones {
+  display: flex;
+  gap: 10px;
+}
+
+.guiada-btn {
+  min-height: 54px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--surface-bg);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.guiada-botones .guiada-btn {
+  flex: 1 1 0;
+}
+
+.guiada-btn-principal {
+  background: var(--btn-primary);
+  color: var(--btn-primary-text);
+  border-color: transparent;
+}
+
+.guiada-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.guiada-btn:focus-visible {
+  outline: 3px solid var(--accent-soft);
+  outline-offset: 2px;
+}
+
+/* Saltar: siempre visible y con el mismo tamaño táctil, en su
+   propia fila para que no se confunda con Siguiente. */
+.guiada-saltar {
+  width: 100%;
+  margin-top: 10px;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+/* Botón de «Cómo se juega» para volver a ver la guía. */
+.guiada-reabrir {
+  width: 100%;
+  margin: 10px 0 4px;
+}
+
+/* Móvil en horizontal: tarjeta más ancha y compacta, sin que
+   los botones queden fuera de la pantalla. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .guiada-tarjeta {
+    max-width: 620px;
+    padding: 14px 18px 12px;
+  }
+
+  .guiada-cuerpo {
+    margin-top: 10px;
+  }
+
+  .guiada-paso-titulo {
+    font-size: 1.15rem;
+  }
+
+  .guiada-paso-texto {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .guiada-puntos {
+    margin: 12px 0 10px;
+  }
+
+  .guiada-btn {
+    min-height: 48px;
+    padding: 8px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guiada-fondo {
+    animation: none;
+  }
+
+  .guiada-punto-actual {
+    transform: none;
+  }
+}

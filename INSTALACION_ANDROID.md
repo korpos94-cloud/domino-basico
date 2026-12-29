@@ -17,7 +17,7 @@ Después de la primera visita también funciona sin conexión.
 
 GitHub Pages publica el juego desde la rama `main` de este repositorio. Para publicar cambios basta con subirlos a `main`; la página se actualiza sola en unos minutos. El script `deploy.sh` hace esa subida y avisa si no estás en la rama correcta.
 
-Si cambias archivos del juego, sube antes el número de versión de la caché en `service-worker.js`, para que los teléfonos cojan la versión nueva entera y no mezclen archivos de dos versiones.
+Si cambias archivos del juego, sube antes el número de `src/js/version.js` (de ahí salen el indicador de la esquina y la caché), para que los teléfonos cojan la versión nueva entera y no mezclen archivos de dos versiones.
 
 ## Solución de problemas
 

@@ -29,12 +29,13 @@
     <link rel="stylesheet" href="src/css/layout.css" />
     <link rel="stylesheet" href="src/css/tiles.css" />
     <link rel="stylesheet" href="src/css/tiles-states.css" />
+    <link rel="stylesheet" href="src/css/estadisticas.css" />
+    <link rel="stylesheet" href="src/css/pista-deshacer.css" />
+    <link rel="stylesheet" href="src/css/guiada.css" />
 
-    <!-- Fuente moderna -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Sin fuente externa: se usa la del sistema (ver
+         --font-family en themes.css), como en los demás juegos,
+         para que funcione sin conexión y sin peticiones fuera. -->
 
     <style>
       * {
@@ -113,6 +114,7 @@
 
           <button class="menu-btn" id="btnSettings"><span aria-hidden="true">⚙️</span> <span data-i18n="menu.ajustes"></span></button>
           <button class="menu-btn" id="btnHowTo"><span aria-hidden="true">❓</span> <span data-i18n="menu.comoSeJuega"></span></button>
+          <button class="menu-btn" id="btnStats" aria-controls="statsPanel" aria-expanded="false"><span aria-hidden="true">📊</span> <span data-i18n="menu.estadisticas"></span></button>
         </div>
 
         <!-- Ajustes -->
@@ -243,6 +245,16 @@
             </select>
           </div>
 
+          <div class="setting-row" id="specialRow">
+            <button type="button" class="menu-btn" id="btnSpecial" data-i18n="ajustes.funcionesEspeciales"></button>
+          </div>
+          <div class="setting-row hidden" id="specialCodeRow">
+            <label for="specialCode"><span data-i18n="ajustes.codigoEspecial"></span></label>
+            <input type="text" id="specialCode" autocomplete="off" autocapitalize="characters" />
+            <button type="button" class="menu-btn" id="btnSpecialOk" data-i18n="ajustes.codigoAceptar"></button>
+          </div>
+          <p class="settings-note hidden" id="specialMsg" aria-live="polite"></p>
+
           <div class="setting-row">
             <label for="setLanguage"><span data-i18n="ajustes.idioma"></span></label>
             <!-- Las opciones las rellena el motor de idiomas con el
@@ -256,7 +268,19 @@
         <!-- Cómo se juega -->
         <div class="howto-panel hidden" id="howtoPanel">
           <h2 data-i18n="como.titulo"></h2>
+          <!-- Volver a ver la guía de la primera partida cuando
+               se quiera (guiada.js); sola solo sale la primera vez. -->
+          <button class="menu-btn guiada-reabrir" id="btnVerGuiada" data-i18n="guiada.verDeNuevo"></button>
           <div id="howtoText"></div>
+        </div>
+
+        <!-- Estadísticas e historial locales (solo este teléfono) -->
+        <div class="stats-panel hidden" id="statsPanel" aria-labelledby="statsTitle">
+          <h2 id="statsTitle" data-i18n="estadisticas.titulo"></h2>
+          <p class="stats-note" data-i18n="estadisticas.nota"></p>
+          <div id="statsContent"></div>
+          <p class="stats-live" id="statsLive" aria-live="polite"></p>
+          <button class="menu-btn stats-delete-btn hidden" id="btnDeleteStats"><span aria-hidden="true">🗑️</span> <span data-i18n="estadisticas.borrar"></span></button>
         </div>
       </div>
     </section>
@@ -335,6 +359,10 @@
             <span class="btn-icon" aria-hidden="true">💡</span>
             <span class="btn-text" data-i18n="juego.pista"></span>
           </button>
+          <button class="control-btn btn-undo" id="btn-undo" disabled data-i18n-title="juego.deshacerTitulo">
+            <span class="btn-icon" aria-hidden="true">↩️</span>
+            <span class="btn-text" data-i18n="juego.deshacer"></span>
+          </button>
           <button class="control-btn btn-reset" id="btnResetMatch" data-i18n-title="juego.reiniciarTitulo">
             <span class="btn-icon" aria-hidden="true">🔄</span>
             <span class="btn-text" data-i18n="juego.reiniciar"></span>
@@ -410,8 +438,15 @@
         setColorblindAid,
         setMarkLastTile,
         setTileStyle,
-        setDrawStreak
+        setDrawStreak,
+        setHintRecommendation,
+        setUndoChecker
       } from './src/js/ui.js'
+      import { recomendarPista } from './src/js/pista.js'
+      import {
+        crearHistorialDeshacer,
+        esModoDeshacible
+      } from './src/js/deshacer.js'
       import { initAudio } from './src/js/audio.js'
       import { pickBoardHalfTarget } from './src/js/drag.js'
       import { initConfetti, launchConfetti, stopConfetti } from './src/js/confetti.js'
@@ -421,6 +456,14 @@
         clearSavedGame
       } from './src/js/save.js'
       import {
+        cargarEstadisticas,
+        borrarEstadisticas,
+        registrarPartidaTerminada,
+        registrarAbandono,
+        resumenEstadisticas,
+        htmlEstadisticas
+      } from './src/js/estadisticas.js'
+      import {
         t,
         setIdioma,
         esIdiomaValido,
@@ -428,6 +471,7 @@
         aplicarTextos,
         rellenarSelectorIdioma
       } from './src/js/i18n.js'
+      import { iniciarGuiada } from './src/js/guiada.js'
 
       // ---------- Ajustes guardados ----------
       const DEFAULT_SETTINGS = {
@@ -442,6 +486,7 @@
         markLastTile: true,
         boardView: 'full',
         theme: 'clasico',
+        navidadDesbloqueado: false,
         colorblind: false,
         tileStyle: 'clasicas',
         tileNumberSize: 1,
@@ -478,7 +523,7 @@
             difficulty: ['easy', 'medium', 'hard'],
             aiSpeed: ['normal', 'fast'],
             boardView: ['full', 'large'],
-            theme: ['clasico', 'madera', 'oscuro'],
+            theme: ['clasico', 'madera', 'oscuro', 'navidad'],
             tileStyle: ['clasicas', 'puntos-numero', 'solo-numeros'],
             tileNumberSize: [0.85, 1, 1.25]
           }
@@ -490,6 +535,9 @@
           if (typeof saved.shuffle === 'boolean') clean.shuffle = saved.shuffle
           if (typeof saved.markLastTile === 'boolean') clean.markLastTile = saved.markLastTile
           if (typeof saved.colorblind === 'boolean') clean.colorblind = saved.colorblind
+          if (typeof saved.navidadDesbloqueado === 'boolean') clean.navidadDesbloqueado = saved.navidadDesbloqueado
+          // Sin desbloquear, el tema oculto no existe para el jugador.
+          if (clean.theme === 'navidad' && !clean.navidadDesbloqueado) clean.theme = 'clasico'
           if (esIdiomaValido(saved.language)) clean.language = saved.language
           return clean
         } catch {
@@ -548,6 +596,17 @@
       let shuffleStartedAt = 0
       let shuffleSoundStop = null
       let confettiLaunchedForHand = -1
+      // Deshacer seguro (src/js/deshacer.js): fotos del estado al
+      // empezar cada turno humano, solo contra la máquina. La
+      // clave de mano evita borrar el historial al ir al menú y
+      // volver a la misma mano; el temporizador reactiva el
+      // botón cuando termina el vuelo de una ficha.
+      const historialDeshacer = crearHistorialDeshacer()
+      let undoHandKey = null
+      let undoRefreshTimer = null
+      // Primera partida guiada (guiada.js): se monta al arrancar
+      // y solo se enseña sola la primera vez, sobre el menú.
+      let guiada = null
 
       const $ = (id) => document.getElementById(id)
 
@@ -617,6 +676,7 @@
         }
         aplicarTextos()
         renderHowTo()
+        if (!$('statsPanel').classList.contains('hidden')) renderStats()
         applySettingsToUI()
         refreshMenu()
         // La pantalla de juego se repinta si se está viendo. Si
@@ -648,6 +708,8 @@
         if ($('modalOverlay').classList.contains('show')) {
           showEndModal()
         }
+        // Y la guía de la primera partida, si está abierta.
+        guiada?.refrescar()
       }
 
       function setMessage(text) {
@@ -705,10 +767,10 @@
       // confirm nativo del navegador con el dominio en el título.
       // Botones grandes, Escape/clic fuera/✕ cancelan y el foco va
       // a Cancelar para no abandonar por un toque accidental.
-      function askConfirm({ title, text, confirmText, onConfirm }) {
+      function askConfirm({ title, text, confirmText, onConfirm, icon = '🏳️' }) {
         showModal({
           title,
-          icon: '🏳️',
+          icon,
           type: 'warning',
           body: `<p>${text}</p>`,
           buttons: [
@@ -722,11 +784,96 @@
       // Guarda la partida en curso en el teléfono tras cada acción,
       // para poder continuarla si se cierra el juego. Si la partida ya
       // se ganó, saveGame borra el guardado en vez de guardar.
+      // Estadísticas: si la partida llegó a la meta se registra
+      // aquí, que es por donde pasan todas las jugadas (también
+      // la última) y el cierre de la página. Es idempotente por
+      // matchId: llamarlo en cada guardado no cuenta dos veces.
+      function registrarFinSiProcede() {
+        registrarPartidaTerminada(
+          safeStorage(),
+          getGameState(),
+          settings.difficulty
+        )
+      }
+
+      // Rendirse/abandonar/reiniciar a mitad: cuenta como
+      // abandonada (nunca como victoria de nadie) si ya se había
+      // jugado algo; ver estadisticas.js.
+      function registrarAbandonoActual() {
+        // Si en realidad ya había terminado, se registra el fin
+        // y el abandono no hace nada (nunca cuentan las dos).
+        registrarFinSiProcede()
+        registrarAbandono(safeStorage(), getGameState(), settings.difficulty)
+      }
+
       function persistSavedGame() {
+        registrarFinSiProcede()
         saveGame(safeStorage(), getGameState(), {
           difficulty: settings.difficulty,
           finishedResultShown
         })
+      }
+
+      // ---------- Pista explicada y deshacer seguro ----------
+      // La recomendación de la pista se quita en cuanto deja de
+      // valer: al jugar, robar, pasar, deshacer o cambiar de mano.
+      function clearHintRecommendation() {
+        setHintRecommendation(null)
+      }
+
+      // ¿Hay algo en marcha que impida deshacer ahora? Turno de
+      // la máquina programado, barajado, arrastre o vuelo de una
+      // ficha. El estado ya es el final durante el vuelo, pero
+      // deshacer en mitad de la animación se vería raro.
+      function undoBusy() {
+        return (
+          screen !== 'game' ||
+          !!aiTimer ||
+          !!aiAnnounceTimer ||
+          shufflePending ||
+          Date.now() < shufflingUntil ||
+          !!dragState ||
+          !!document.querySelector('.tile-flight')
+        )
+      }
+
+      // Lo que ui.js pinta en el botón Deshacer en cada updateUI.
+      function undoInfo(state) {
+        if (document.querySelector('.tile-flight') && !undoRefreshTimer) {
+          undoRefreshTimer = setTimeout(() => {
+            undoRefreshTimer = null
+            refreshUndoButton()
+          }, 700)
+        }
+        return {
+          enabled: historialDeshacer.puedeDeshacer(state, undoBusy()),
+          title:
+            state && !esModoDeshacible(state.mode)
+              ? t('deshacer.noDisponibleModo')
+              : t('juego.deshacerTitulo')
+        }
+      }
+
+      function refreshUndoButton() {
+        const btn = $('btn-undo')
+        if (!btn) return
+        const info = undoInfo(getGameState())
+        btn.disabled = !info.enabled
+        btn.title = info.title
+      }
+
+      // Mano nueva, partida nueva o continuada: historial limpio
+      // y foto del primer turno humano si ya le toca. Sin forzar,
+      // volver del menú a la misma mano conserva el historial.
+      function syncUndoHand(force = false) {
+        const state = getGameState()
+        if (!state) return
+        const key = `${state.mode}|${state.round}|${state.starter}`
+        if (force || key !== undoHandKey) {
+          historialDeshacer.empezarMano(state)
+          undoHandKey = key
+        }
+        refreshUndoButton()
       }
 
       // ---------- Arranque ----------
@@ -747,6 +894,26 @@
           playerScore: $('playerScore'),
           opponentScore: $('opponentScore')
         })
+
+        // Guía de la primera partida: montada antes de enlazar
+        // los botones del menú (el de «Cómo se juega» la reabre).
+        // Si algo fallara al montarla, el juego sigue sin guía.
+        try {
+          guiada = iniciarGuiada({
+            t,
+            storage: safeStorage(),
+            hayPartidaGuardada: () => !!getGameState(),
+            // Solo se enseña sola en el menú y sin otro cartel
+            // abierto (p. ej. el atajo de partida nueva pidiendo
+            // abandonar la guardada): nunca sobre una partida.
+            puedeMostrar: () =>
+              screen === 'menu' &&
+              !$('modalOverlay').classList.contains('show'),
+            meta: () => settings.targetScore
+          })
+        } catch {
+          guiada = null
+        }
 
         bindMenu()
         bindGameButtons()
@@ -771,6 +938,10 @@
         applyLanguage(settings.language)
         showMenu()
         applyShortcutParams()
+        // Primera vez que se abre el juego: guía breve sobre el
+        // menú, saltable. Con partida guardada o si el atajo ya
+        // empezó una partida, no sale (guiada.js lo decide).
+        guiada?.mostrarSiToca()
         // Si cambia «menos movimiento» del teléfono con el juego
         // abierto, el aviso de Ajustes se actualiza al momento.
         window
@@ -805,32 +976,42 @@
       function applyShortcutParams() {
         const params = new URLSearchParams(window.location.search)
         if (params.get('action') !== 'new') return
+        // La dificultad pedida se guarda ANTES de limpiar la URL:
+        // si hay que preguntar por abandonar la partida en curso,
+        // al confirmar la URL ya no la lleva y volver a leerla
+        // dejaba el atajo sin empezar la partida prometida.
+        const difficulty = params.get('difficulty')
+        const startShortcutMatch = () => {
+          if (['easy', 'medium', 'hard'].includes(difficulty)) {
+            settings.difficulty = difficulty
+            saveSettings()
+            changeAIDifficulty(difficulty)
+            applySettingsToUI()
+          }
+          startMatch('ai')
+        }
         // Limpiar la URL para que recargar no empiece otra partida
         window.history.replaceState(null, '', window.location.pathname)
         // Si hay partida en curso, preguntar ANTES de tocar nada: la
         // dificultad está bloqueada durante la partida y antes el atajo
         // la cambiaba aunque luego se cancelara el abandono (tanda 4).
+        // Cancelar no toca ni la partida ni la dificultad; solo tras
+        // abandonar expresamente empieza la nueva, ya con la pedida.
         if (rulesLocked()) {
           askConfirm({
             title: t('confirmar.tituloAbandonar'),
             text: t('confirmar.abandonarYEmpezarOtra'),
             confirmText: t('confirmar.abandonarBoton'),
             onConfirm: () => {
+              registrarAbandonoActual()
               clearGame()
               clearSavedGame(safeStorage())
-              applyShortcutParams()
+              startShortcutMatch()
             }
           })
           return
         }
-        const difficulty = params.get('difficulty')
-        if (['easy', 'medium', 'hard'].includes(difficulty)) {
-          settings.difficulty = difficulty
-          saveSettings()
-          changeAIDifficulty(difficulty)
-          applySettingsToUI()
-        }
-        startMatch('ai')
+        startShortcutMatch()
       }
 
       // ---------- Menú ----------
@@ -845,6 +1026,7 @@
           const panel = $('settingsPanel')
           panel.classList.toggle('hidden')
           $('howtoPanel').classList.add('hidden')
+          hideStatsPanel()
           refreshMenu()
           if (!panel.classList.contains('hidden')) {
             panel.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -855,10 +1037,39 @@
           const panel = $('howtoPanel')
           panel.classList.toggle('hidden')
           $('settingsPanel').classList.add('hidden')
+          hideStatsPanel()
           if (!panel.classList.contains('hidden')) {
             panel.scrollIntoView({ behavior: 'smooth', block: 'start' })
           }
         })
+        $('btnStats').addEventListener('click', () => {
+          const panel = $('statsPanel')
+          const abrir = panel.classList.contains('hidden')
+          $('settingsPanel').classList.add('hidden')
+          $('howtoPanel').classList.add('hidden')
+          panel.classList.toggle('hidden', !abrir)
+          $('btnStats').setAttribute('aria-expanded', String(abrir))
+          if (abrir) {
+            renderStats()
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }
+        })
+        $('btnDeleteStats').addEventListener('click', () => {
+          askConfirm({
+            title: t('estadisticas.borrarTitulo'),
+            text: t('estadisticas.borrarTexto'),
+            confirmText: t('estadisticas.borrarBoton'),
+            icon: '🗑️',
+            onConfirm: () => {
+              // Solo su clave: ni la partida guardada ni ajustes.
+              borrarEstadisticas(safeStorage())
+              renderStats()
+              $('statsLive').textContent = t('estadisticas.borradas')
+              $('btnStats').focus()
+            }
+          })
+        })
+        $('btnVerGuiada').addEventListener('click', () => guiada?.abrir())
         document.querySelectorAll('[data-ayuda]').forEach((btn) => {
           btn.addEventListener('click', () => openSettingHelp(btn.dataset.ayuda))
         })
@@ -868,6 +1079,7 @@
             text: t('confirmar.abandonar'),
             confirmText: t('confirmar.abandonarBoton'),
             onConfirm: () => {
+              registrarAbandonoActual()
               clearGame()
               clearSavedGame(safeStorage())
               refreshMenu()
@@ -971,6 +1183,15 @@
         // puede cambiar en mitad de la partida.
         $('setLanguage').addEventListener('change', (e) => {
           applyLanguage(e.target.value)
+          refrescarTemaNavidad()
+        })
+        $('btnSpecial')?.addEventListener('click', () => {
+          $('specialCodeRow')?.classList.toggle('hidden')
+          $('specialCode')?.focus()
+        })
+        $('btnSpecialOk')?.addEventListener('click', intentarDesbloqueo)
+        $('specialCode')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') intentarDesbloqueo()
         })
       }
 
@@ -978,9 +1199,10 @@
       // atributo data-theme del <html> y las variables de
       // src/css/themes.css; no toca lógica ni reglas.
       function applyTheme(theme) {
-        settings.theme = ['clasico', 'madera', 'oscuro'].includes(theme)
-          ? theme
-          : 'clasico'
+        const temas = settings.navidadDesbloqueado
+          ? ['clasico', 'madera', 'oscuro', 'navidad']
+          : ['clasico', 'madera', 'oscuro']
+        settings.theme = temas.includes(theme) ? theme : 'clasico'
         document.documentElement.dataset.theme = settings.theme
         applyThemeColor()
         saveSettings()
@@ -991,7 +1213,7 @@
       // La barra del navegador sigue al tema (antes se quedaba en el
       // verde azulado antiguo, que ya no es ningún tema).
       function applyThemeColor() {
-        const colors = { clasico: '#14532d', madera: '#3f2718', oscuro: '#0f172a' }
+        const colors = { clasico: '#14532d', madera: '#3f2718', oscuro: '#0f172a', navidad: '#0b2e1a' }
         const meta = document.querySelector('meta[name="theme-color"]')
         if (meta) meta.setAttribute('content', colors[settings.theme] || colors.clasico)
       }
@@ -1036,6 +1258,43 @@
         updateUI()
       }
 
+
+      // Tema oculto tras código (cerradura de juguete, idea de
+      // Petru): sin desbloquear no aparece en el selector ni se
+      // anuncia; al acertar queda guardado en el aparato.
+      function refrescarTemaNavidad() {
+        const select = $('setTheme')
+        if (!select) return
+        let opt = select.querySelector('option[value="navidad"]')
+        if (settings.navidadDesbloqueado && !opt) {
+          opt = document.createElement('option')
+          opt.value = 'navidad'
+          opt.setAttribute('data-i18n', 'ajustes.temaNavidad')
+          opt.textContent = t('ajustes.temaNavidad')
+          select.appendChild(opt)
+        }
+        if (!settings.navidadDesbloqueado && opt) opt.remove()
+        select.value = settings.theme
+        $('specialRow')?.classList.toggle('hidden', settings.navidadDesbloqueado)
+      }
+
+      function intentarDesbloqueo() {
+        const input = $('specialCode')
+        const msg = $('specialMsg')
+        const codigo = (input?.value || '').trim().toUpperCase()
+        msg?.classList.remove('hidden')
+        if (codigo === 'NAVIDAD2026') {
+          settings.navidadDesbloqueado = true
+          saveSettings()
+          refrescarTemaNavidad()
+          applyTheme('navidad')
+          if (msg) msg.textContent = t('ajustes.codigoCorrecto')
+          $('specialCodeRow')?.classList.add('hidden')
+        } else if (msg) {
+          msg.textContent = t('ajustes.codigoIncorrecto')
+        }
+      }
+
       function applySettingsToUI() {
         $('setTargetScore').value = String(settings.targetScore)
         $('setDrawRule').value = settings.drawRule
@@ -1072,6 +1331,7 @@
         document.documentElement.dataset.theme = settings.theme
         applyThemeColor()
         $('setTheme').value = settings.theme
+        refrescarTemaNavidad()
         const viewBtn = $('btnBoardView')
         if (viewBtn) {
           viewBtn.textContent =
@@ -1083,6 +1343,24 @@
         if (languageSelect && languageSelect.options.length) {
           languageSelect.value = settings.language
         }
+      }
+
+      function hideStatsPanel() {
+        $('statsPanel').classList.add('hidden')
+        $('btnStats').setAttribute('aria-expanded', 'false')
+      }
+
+      function renderStats() {
+        const datos = cargarEstadisticas(safeStorage())
+        $('statsContent').innerHTML = htmlEstadisticas(datos, {
+          t,
+          idioma: settings.language
+        })
+        $('statsLive').textContent = ''
+        $('btnDeleteStats').classList.toggle(
+          'hidden',
+          resumenEstadisticas(datos).vacio
+        )
       }
 
       function refreshMenu() {
@@ -1289,6 +1567,7 @@
             text: t('confirmar.abandonarYEmpezarOtra'),
             confirmText: t('confirmar.abandonarBoton'),
             onConfirm: () => {
+              registrarAbandonoActual()
               clearGame()
               clearSavedGame(safeStorage())
               startMatch(mode)
@@ -1298,6 +1577,8 @@
         }
         initGame({ mode, rules: rulesFromSettings() })
         finishedResultShown = false
+        clearHintRecommendation()
+        syncUndoHand(true)
         persistSavedGame()
         enterGame(true)
       }
@@ -1597,6 +1878,10 @@
       function enterGame(isNewMatch) {
         screen = 'game'
         if (isNewMatch) finishedResultShown = false
+        // Continuar una guardada: sin historial de deshacer de
+        // antes de cerrar (las fotos no se guardan). Volver del
+        // menú a la misma mano lo conserva (syncUndoHand).
+        if (!isNewMatch) syncUndoHand()
         $('menuScreen').classList.add('hidden')
         $('gameContainer').classList.remove('hidden')
         hideModal()
@@ -1650,6 +1935,8 @@
         cancelShuffle()
         restartGame()
         finishedResultShown = false
+        clearHintRecommendation()
+        syncUndoHand(true)
         persistSavedGame()
         hideModal()
         resetDrawStreak()
@@ -1658,6 +1945,7 @@
       }
 
       function resetMatch(applyCurrentSettings = false) {
+        registrarAbandonoActual()
         cancelPendingEnd(false)
         cancelShuffle()
         if (applyCurrentSettings) {
@@ -1670,6 +1958,8 @@
           resetGame()
         }
         finishedResultShown = false
+        clearHintRecommendation()
+        syncUndoHand(true)
         persistSavedGame()
         hideModal()
         resetDrawStreak()
@@ -1724,8 +2014,11 @@
             text: t('confirmar.rendirse'),
             confirmText: t('confirmar.rendirseBoton'),
             onConfirm: () => {
+              registrarAbandonoActual()
               cancelPendingEnd(false)
               cancelAiSequence()
+              clearHintRecommendation()
+              undoHandKey = null
               clearGame()
               clearSavedGame(safeStorage())
               showMenu()
@@ -1735,6 +2028,13 @@
         $('btn-draw').addEventListener('click', handleDrawTile)
         $('btn-pass').addEventListener('click', handlePassTurn)
         $('btn-hint').addEventListener('click', handleHint)
+        setUndoChecker(undoInfo)
+        $('btn-undo').addEventListener('click', (e) => {
+          // Sin propagar: el clic en el contenedor cancelaría la
+          // elección de extremo y borraría el mensaje de deshecho.
+          e.stopPropagation()
+          handleUndo()
+        })
         $('btnPassReady').addEventListener('click', () => {
           $('passScreen').classList.add('hidden')
           $('gameContainer').classList.remove('hidden')
@@ -2136,6 +2436,8 @@
           $('playerHand')?.querySelector(`.player-tile[data-id="${tileId}"]`)
         )
         if (playTile(who, tileId, side)) {
+          historialDeshacer.registrarAccionHumana()
+          clearHintRecommendation()
           resetDrawStreak()
           audioManager?.playSFX('place')
           setMessage('')
@@ -2168,6 +2470,8 @@
         const fromRect = stockRect()
         const drawn = drawTile(who)
         if (!drawn) return
+        historialDeshacer.registrarAccionHumana()
+        clearHintRecommendation()
         audioManager?.playSFX('draw')
 
         const after = getGameState()
@@ -2211,6 +2515,8 @@
         const who = state.currentPlayer
 
         if (passTurn(who)) {
+          historialDeshacer.registrarAccionHumana()
+          clearHintRecommendation()
           resetDrawStreak()
           audioManager?.playSFX('pass')
           setMessage(t('mensaje.pasa', { quien: names(state)[who] }))
@@ -2234,26 +2540,110 @@
         const who = state.currentPlayer
         const playable = getPlayableFor(who)
         if (playable.length === 0) {
+          clearHintRecommendation()
           setMessage(
             hasBoneyard(state) && state.stock.length > 0
               ? t('mensaje.pistaNingunaRoba')
               : t(hasBoneyard(state) ? 'mensaje.pistaNingunaPasa' : 'mensaje.pistaNingunaPasaSinPozo')
           )
-        } else {
-          setMessage(
-            t(
-              settings.colorblind
-                ? playable.length > 1
-                  ? 'mensaje.pistaVariasDaltonismo'
-                  : 'mensaje.pistaUnaDaltonismo'
-                : playable.length > 1
-                  ? 'mensaje.pistaVariasVerde'
-                  : 'mensaje.pistaUnaVerde',
-              { n: playable.length }
-            )
-          )
-          highlightPlayableTiles()
+          updateUI()
+          return
         }
+        // Pista explicada (src/js/pista.js): una jugada concreta
+        // y el porqué, solo con tu mano, la mesa y los pases
+        // oídos. La ficha queda marcada con ◆ y borde doble, y
+        // el mensaje va en la zona aria-live: el lector de
+        // pantalla lo anuncia igual que se lee.
+        const seats = state.seats?.length ? state.seats : ['player', 'opponent']
+        const hand =
+          state.hands?.[seats.indexOf(who)] ||
+          (who === 'opponent' ? state.opponentHand : state.playerHand)
+        const recomendacion = recomendarPista({
+          board: state.board,
+          hand,
+          playable,
+          passes: state.passes || [],
+          partnerSeat: state.mode === 'pairs' ? 'partner' : null,
+          rivalSeats:
+            state.mode === 'pairs'
+              ? ['rival1', 'rival2']
+              : seats.filter((seat) => seat !== who),
+          salidaForzada:
+            state.board.tiles.length === 0 &&
+            !!state.openingTileId &&
+            playable.length === 1 &&
+            playable[0].tile.id === state.openingTileId,
+          valorMaximo: state.options?.reglas?.valorMaximo ?? 6
+        })
+        if (!recomendacion) {
+          clearHintRecommendation()
+          updateUI()
+          return
+        }
+        setHintRecommendation({
+          tileId: recomendacion.tile.id,
+          who,
+          side: recomendacion.side
+        })
+        const motivos = recomendacion.motivos
+          .map((motivo) => t(motivo.clave, motivo.params))
+          .join(' ')
+        setMessage(
+          (recomendacion.salida
+            ? t('pista.recomiendaSalida', {
+                a: recomendacion.tile.a,
+                b: recomendacion.tile.b
+              })
+            : t('pista.recomienda', {
+                a: recomendacion.tile.a,
+                b: recomendacion.tile.b,
+                extremo: t(
+                  recomendacion.side === 'right'
+                    ? 'pista.extremoDerecho'
+                    : 'pista.extremoIzquierdo'
+                )
+              })) +
+            ' ' +
+            motivos
+        )
+        updateUI()
+        highlightPlayableTiles()
+      }
+
+      // Deshacer seguro: revierte tu último turno completo y la
+      // respuesta de la máquina, restaurando la foto exacta de
+      // antes de ese turno. Sin confirmación: no se pierde nada
+      // que no sea ese turno, y se puede volver a jugar. Al
+      // restaurar se guarda enseguida la partida, así que cerrar
+      // y reabrir no resucita el turno deshecho.
+      function handleUndo() {
+        const state = getGameState()
+        if (!historialDeshacer.puedeDeshacer(state, undoBusy())) {
+          setMessage(
+            state && !esModoDeshacible(state.mode)
+              ? t('deshacer.noDisponibleModo')
+              : t('deshacer.nada')
+          )
+          refreshUndoButton()
+          return
+        }
+        const foto = historialDeshacer.deshacer()
+        if (!foto || !restoreGame(foto)) {
+          setMessage(t('deshacer.nada'))
+          refreshUndoButton()
+          return
+        }
+        cancelPendingEnd(false)
+        cancelAiSequence()
+        clearHintRecommendation()
+        resetDrawStreak()
+        aiDrawnThisTurn = 0
+        finishedResultShown = false
+        persistSavedGame()
+        updateUI()
+        setMessage(t('deshacer.hecho'))
+        refreshUndoButton()
+        audioManager?.playSFX('click')
       }
 
       // ---------- Turno de la máquina ----------
@@ -2335,6 +2725,20 @@
         if (Date.now() < shufflingUntil) return
         cancelAiSequence()
         const state = getGameState()
+        // Deshacer: solo cuando la máquina acaba de responder y
+        // el turno vuelve a ti se completa tu turno anterior y
+        // se fotografía el nuevo. En cualquier otro aviso (la
+        // revisión periódica, continuar, salir tú) no se toca:
+        // fotografiar a mitad de tu turno tras robar rompería
+        // el deshacer.
+        if (
+          options.afterMachine &&
+          state?.phase === 'playing' &&
+          state.currentPlayer === 'player'
+        ) {
+          historialDeshacer.alEmpezarTurnoHumano(state)
+          refreshUndoButton()
+        }
         // Si la secuencia de máquinas terminó y te toca a ti, el
         // mensaje no puede quedarse con el último jugador máquina.
         if (

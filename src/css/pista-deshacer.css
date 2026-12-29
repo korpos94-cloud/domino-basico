@@ -1,0 +1,77 @@
+/* ========================================
+   PISTA EXPLICADA Y DESHACER SEGURO
+   (tandas noche 2, en local; CSS delimitado
+   en este archivo para integrarlo sin tocar
+   el resto de hojas)
+   ======================================== */
+
+/* Botón Deshacer, en la barra inferior junto a Pista.
+   Mismo tamaño que los demás: la barra reparte el ancho
+   entre los cuatro botones. */
+.btn-undo {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: white;
+  box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.4);
+}
+
+/* En pantallas muy estrechas, «Deshacer» no debe empujar
+   a los demás botones fuera de la barra. */
+@media (max-width: 380px) {
+  .btn-undo .btn-text {
+    font-size: 0.72rem;
+  }
+}
+
+/* Ficha recomendada por la pista: no se distingue solo por
+   color. Lleva insignia ◆ siempre visible y borde doble
+   grueso; se levanta como las demás jugables (más se
+   cortaría con el borde superior de la fila de la mano). */
+.player-hand-area .player-tile.tile-recommended {
+  transform: translateY(-5px);
+  z-index: 2;
+}
+
+.player-hand-area .tile-recommended .domino-tile {
+  outline: 4px double #111111;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 8px 16px var(--shadow-color);
+}
+
+.hint-indicator {
+  position: absolute;
+  top: -8px;
+  left: -5px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #111111;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Con la ayuda para daltonismo, la ◆ se queda donde está
+   (esquina contraria al ✓ de jugable) y el borde doble se
+   refuerza en blanco sobre negro, como el resto de marcas. */
+html[data-colorblind="on"] .tile-recommended .domino-tile {
+  outline: 5px double #ffffff;
+  box-shadow:
+    0 0 0 3px #111111,
+    0 0 0 5px #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-hand-area .player-tile.tile-recommended {
+    transform: none;
+  }
+}

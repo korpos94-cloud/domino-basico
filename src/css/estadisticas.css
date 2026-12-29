@@ -1,0 +1,137 @@
+/* ============================================================
+   estadisticas.css — Panel de estadísticas e historial locales
+   (menú principal). Solo usa variables de themes.css, como el
+   resto del diseño. El resultado se distingue por símbolo y
+   palabra (✓ victoria, ✕ derrota, ↩ abandonada), nunca solo
+   por el color.
+   ============================================================ */
+
+.stats-panel {
+  background: rgba(var(--overlay-rgb), 0.55);
+  border: 1px solid rgba(var(--accent-rgb), 0.3);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--text-soft);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.stats-panel h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--accent-soft);
+}
+
+.stats-note,
+.stats-empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.stats-block h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.stats-block h4 {
+  margin: 10px 0 4px;
+  font-size: 0.9rem;
+  color: var(--accent-soft);
+}
+
+.stats-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.stats-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(var(--border-rgb), 0.35);
+}
+
+.stats-row:last-child {
+  border-bottom: none;
+}
+
+.stats-row dt {
+  color: var(--text-muted);
+}
+
+.stats-row dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.stats-history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stats-history-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  padding: 8px 10px;
+  border: 1px solid rgba(var(--border-rgb), 0.45);
+  border-left: 4px solid var(--border-color);
+  border-radius: 8px;
+  background: rgba(var(--card-rgb), 0.5);
+}
+
+.stats-history-item.stats-victoria {
+  border-left-color: var(--success);
+}
+
+.stats-history-item.stats-derrota {
+  border-left-color: var(--danger);
+}
+
+.stats-history-item.stats-abandonada {
+  border-left-style: dashed;
+}
+
+.stats-history-result {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.stats-history-mode,
+.stats-history-score {
+  color: var(--text-soft);
+}
+
+.stats-history-item time {
+  margin-left: auto;
+  color: var(--text-faint);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.stats-delete-btn {
+  border-color: rgba(var(--danger-rgb), 0.55);
+}
+
+.stats-live {
+  margin: 0;
+  min-height: 1.2em;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}

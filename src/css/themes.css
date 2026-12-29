@@ -303,3 +303,121 @@
   --radius-card: 16px;
   --radius-btn: 10px;
 }
+
+/* ---------- Tema Navidad (oculto, desbloqueable con código) ----------
+   Mesa verde oscuro entera, decoración solo en bordes y menú:
+   la zona jugable no se encoge (decisión de Petru, 0.27.1). */
+:root[data-theme='navidad'] {
+  --bg-gradient: linear-gradient(135deg, #0b2e1a 0%, #123f26 100%);
+  --board-bg: #0f3d22;
+  --board-bg-soft: rgba(15, 61, 34, 0.55);
+  --card-bg: #0a2a18;
+  --card-rgb: 10, 42, 24;
+  --surface-bg: #0f3520;
+  --surface-rgb: 15, 53, 32;
+  --overlay-rgb: 4, 18, 10;
+  --text-primary: #fffaf0;
+  --text-soft: #fdf3e0;
+  --text-muted: #e8dcc0;
+  --text-secondary: #cdbd97;
+  --text-faint: #a8946c;
+  --accent: #d4af37;
+  --accent-rgb: 212, 175, 55;
+  --accent-soft: #e8c96a;
+  --accent-strong: #b8860b;
+  --accent-deep: #8a6508;
+  --border-color: #7a1f1f;
+  --border-rgb: 122, 31, 31;
+  --muted-rgb: 205, 189, 151;
+  --btn-primary: linear-gradient(135deg, #b91c1c, #7f1d1d);
+  --btn-primary-text: #fffaf0;
+  --btn-primary-shadow: rgba(185, 28, 28, 0.45);
+  --btn-success: linear-gradient(135deg, #15803d, #14532d);
+  --btn-success-shadow: rgba(21, 128, 61, 0.4);
+  --btn-warning: linear-gradient(135deg, #d4af37, #b8860b);
+  --btn-warning-shadow: rgba(212, 175, 55, 0.4);
+  --btn-violet: linear-gradient(135deg, #7a1f1f, #5c1515);
+  --btn-violet-shadow: rgba(122, 31, 31, 0.4);
+  --btn-accent: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+  --success: #4ade80;
+  --success-soft: #86efac;
+  --success-rgb: 74, 222, 128;
+  --danger: #f87171;
+  --danger-soft: #fca5a5;
+  --danger-rgb: 248, 113, 113;
+  --danger-soft-rgb: 252, 165, 165;
+  --warning: #e8c96a;
+  --warning-rgb: 232, 201, 106;
+  --tile-bg: #fffaf0;
+  --tile-bg-soft: #fdf3e0;
+  --tile-border: #b8860b;
+  --tile-pip: #7f1d1d;
+  --tile-divider: #d4af37;
+  --tile-shadow: rgba(0, 0, 0, 0.45);
+  --tile-back: linear-gradient(150deg, #b91c1c, #7f1d1d);
+  --tile-back-border: #d4af37;
+  --tile-back-panel: linear-gradient(150deg, #14532d, #0b2e1a);
+  --tile-back-dot: #e8c96a;
+  --seat-player: #e8c96a;
+  --seat-partner: #7dd3fc;
+  --seat-rival1: #fca5a5;
+  --seat-rival2: #d8b4fe;
+  --seat-opponent: #fca5a5;
+  --end-left: #4ade80;
+  --end-left-rgb: 74, 222, 128;
+  --end-right: #f87171;
+  --end-right-rgb: 248, 113, 113;
+  --playable: #d4af37;
+  --playable-rgb: 212, 175, 55;
+  --mat-bg: #0f3d22;
+  --mat-pattern: none;
+  --mat-pattern-size: auto;
+  --mat-border: #7a1f1f;
+  --mat-stitch: #d4af37;
+  --mat-motif: transparent;
+  --mat-motif-soft: transparent;
+  --shadow-color: rgba(0, 0, 0, 0.45);
+  --font-family: Georgia, 'Times New Roman', Times, serif;
+  --radius-card: 16px;
+  --radius-btn: 10px;
+}
+/* Acebo en los bordes de la mesa y del menú: puntos rojos y
+   hojas verdes dibujados con gradientes, fuera de la cadena. */
+:root[data-theme='navidad'] .board-area {
+  box-shadow: inset 0 0 0 3px #7a1f1f, inset 0 0 0 6px #d4af37;
+}
+:root[data-theme='navidad'] .menu-card,
+:root[data-theme='navidad'] .settings-panel {
+  border: 2px solid #d4af37;
+  box-shadow: 0 0 0 2px #7a1f1f, 0 10px 30px rgba(0,0,0,0.45);
+}
+/* Nieve suave solo en el fondo del menú; nunca sobre la mesa
+   y nunca con menos movimiento. */
+:root[data-theme='navidad'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,0.7) 1.5px, transparent 2px),
+    radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1.6px);
+  background-size: 90px 90px, 60px 60px;
+  animation: navidad-nieve 14s linear infinite;
+  z-index: 0;
+}
+@keyframes navidad-nieve {
+  from { background-position: 0 -90px, 30px -60px; }
+  to { background-position: 25px 90px, 55px 60px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='navidad'] body::before { animation: none; }
+}
+/* Funciones especiales: botón discreto y código, sin desbordar */
+#specialRow .menu-btn { width: 100%; }
+#specialCodeRow { flex-wrap: wrap; }
+#specialCodeRow input {
+  flex: 1 1 40%; min-width: 0; padding: 8px 10px;
+  border-radius: 8px; border: 1px solid var(--border-color);
+  background: var(--surface-bg); color: var(--text-primary);
+  text-transform: uppercase;
+}

@@ -32,13 +32,14 @@ export default {
     "menu.proximamente": "Próximamente",
     "menu.ajustes": "Ajustes",
     "menu.comoSeJuega": "Cómo se juega",
+    "menu.estadisticas": "Estadísticas",
 
     "dificultad.facil": "Fácil",
     "dificultad.medio": "Medio",
     "dificultad.dificil": "Difícil",
-    "dificultad.facilDescripcion": "Juega aleatoriamente sin estrategia",
-    "dificultad.medioDescripcion": "Usa heurísticas para evaluar jugadas",
-    "dificultad.dificilDescripcion": "Algoritmo minimax con planificación futura",
+    "dificultad.facilDescripcion": "Juega como un principiante: a veces no ve la mejor jugada y se guarda los dobles",
+    "dificultad.medioDescripcion": "Juega sólido: suelta dobles y puntos y conserva fichas para los extremos que deja",
+    "dificultad.dificilDescripcion": "Cuenta las fichas que quedan, aprovecha los pases y cuida el final de la mano, sin ver tus fichas",
 
     "ajustes.titulo": "Ajustes",
     "ajustes.idioma": "Idioma",
@@ -92,9 +93,15 @@ export default {
     "ajustes.temaClasico": "Clásico",
     "ajustes.temaMadera": "Madera y marfil",
     "ajustes.temaOscuro": "Oscuro moderno",
+    "ajustes.temaNavidad": "Navidad",
+    "ajustes.funcionesEspeciales": "Funciones especiales",
+    "ajustes.codigoEspecial": "Código",
+    "ajustes.codigoAceptar": "Aceptar",
+    "ajustes.codigoCorrecto": "¡Código correcto! Tema Navidad desbloqueado.",
+    "ajustes.codigoIncorrecto": "Código incorrecto.",
     "ajustes.abandonar": "Abandonar la partida en curso",
     "ajustes.notaBloqueadas":
-      "Hay una partida en curso: las reglas están bloqueadas. Para cambiarlas, abandona la partida y empieza otra. El sonido, la velocidad de la máquina, la vista de la mesa, el tema, la ayuda para daltonismo y el aspecto de las fichas sí puedes cambiarlos.",
+      "Hay una partida en curso: la dificultad y las demás reglas están bloqueadas. Para cambiarlas, abandona la partida y empieza otra. Sí puedes cambiar el sonido, el idioma, la ayuda para daltonismo, la vista de la mesa, la velocidad de la máquina, el tema y el aspecto de las fichas, el barajado y la marca de la última ficha.",
     "ajustes.notaProximaPartida":
       "Las reglas se aplican a la próxima partida que empieces.",
 
@@ -258,13 +265,50 @@ export default {
       "Ninguna ficha encaja y el pozo está vacío: pasa.",
     "mensaje.pistaNingunaPasaSinPozo":
       "Ninguna ficha encaja y no hay pozo: pasa.",
-    "mensaje.pistaUnaDaltonismo":
-      "Tienes {n} ficha jugable, marcada con ✓.",
-    "mensaje.pistaVariasDaltonismo":
-      "Tienes {n} fichas jugables, marcadas con ✓.",
-    "mensaje.pistaUnaVerde": "Tienes {n} ficha jugable, marcada en verde.",
-    "mensaje.pistaVariasVerde":
-      "Tienes {n} fichas jugables, marcadas en verde.",
+
+    "juego.deshacer": "Deshacer",
+    "juego.deshacerTitulo":
+      "Deshace tu último turno completo y la respuesta de la máquina",
+    "deshacer.noDisponibleModo":
+      "Deshacer solo está disponible contra la máquina: en parejas y en local enseñaría fichas ya vistas.",
+    "deshacer.hecho": "Turno deshecho. Tu turno.",
+    "deshacer.nada": "No hay ningún turno completo que deshacer.",
+
+    "pista.recomienda":
+      "Te recomiendo el {a}-{b} en el extremo {extremo}, marcado con ◆.",
+    "pista.recomiendaSalida":
+      "Te recomiendo salir con el {a}-{b}, marcado con ◆.",
+    "pista.extremoIzquierdo": "izquierdo",
+    "pista.extremoDerecho": "derecho",
+    "pista.recomendadaAria":
+      "Ficha {a}-{b} recomendada por la pista, para el extremo {extremo}",
+    "pista.motivo.ganaMano":
+      "Con esa ficha te quedas sin fichas y ganas la mano.",
+    "pista.motivo.muchosPuntos":
+      "Te quitas {n} puntos de encima, que es lo que más pesa si la mano se cierra.",
+    "pista.motivo.esDoble":
+      "Es un doble: solo encaja por el {valor}, mejor soltarlo ahora que quedártelo esperando.",
+    "pista.motivo.teDejaSeguir":
+      "Te deja seguir jugando: te quedan {n} fichas que encajan en los extremos que deja.",
+    "pista.motivo.sinRespuesta":
+      "Te deja sin respuesta a tus propios extremos, pero es la que menos te perjudica de las que encajan.",
+    "pista.motivo.extremosIguales":
+      "Deja los dos extremos con el {valor}: al rival solo le vale ese número.",
+    "pista.motivo.cierraExtremo":
+      "Cierra ese extremo: ya no queda fuera ninguna ficha con el {valor}, así que el rival no puede jugar por ahí.",
+    "pista.motivo.rivalPaso":
+      "El rival ya pasó al {valor} y esta jugada se lo deja en un extremo: puede hacerle pasar otra vez.",
+    "pista.motivo.cuidaCompanero":
+      "No le deja a tu compañero los números a los que ya pasó.",
+    "pista.motivo.unicaJugada": "Es tu única jugada posible.",
+    "pista.motivo.salidaForzada":
+      "Es la ficha de salida de la primera mano: hay que salir con ella.",
+    "pista.motivo.salidaConRespuesta":
+      "Te quedan {n} fichas que comparten número con ella, así conservas respuesta.",
+    "pista.motivo.salidaEquilibrada":
+      "Es la salida que mejor te deja de tu mano.",
+    "pista.motivo.equilibrada":
+      "Es la que mejor te deja de las que encajan.",
 
     "maquina.noPuedeRoba": "La máquina no puede jugar: roba del pozo…",
     "maquina.robaUltima": "La máquina roba la última ficha del pozo.",
@@ -353,6 +397,62 @@ export default {
     "modal.fichasRestantesDe": "Fichas restantes de {quien}",
     "modal.sinFichasRestantes": "Sin fichas restantes",
     "modal.suman": "suman {n}",
+
+    "estadisticas.titulo": "Estadísticas",
+    "estadisticas.nota":
+      "Se guardan solo en este teléfono. En los modos locales, el marcador es Jugador 1 – Jugador 2 y la victoria es de Jugador 1.",
+    "estadisticas.sinDatos":
+      "Todavía no hay partidas registradas. Termina una partida y aquí verás tus números.",
+    "estadisticas.total": "Total",
+    "estadisticas.partidasTerminadas": "Partidas terminadas",
+    "estadisticas.ganadas": "Ganadas",
+    "estadisticas.perdidas": "Perdidas",
+    "estadisticas.abandonadas": "Abandonadas",
+    "estadisticas.rachaActual": "Racha actual de victorias",
+    "estadisticas.mejorRacha": "Mejor racha de victorias",
+    "estadisticas.manos": "Manos",
+    "estadisticas.manosValor": "{ganadas} ganadas – {perdidas} perdidas",
+    "estadisticas.puntos": "Puntos",
+    "estadisticas.puntosValor": "{favor} a favor – {contra} en contra",
+    "estadisticas.dificultadValor": "Dificultad: {dificultad}",
+    "estadisticas.historial": "Últimas partidas",
+    "estadisticas.victoria": "Victoria",
+    "estadisticas.derrota": "Derrota",
+    "estadisticas.abandonada": "Abandonada",
+    "estadisticas.modoConDificultad": "{modo} ({dificultad})",
+    "estadisticas.marcador":
+      "Marcador {jugador}–{oponente} · manos {manosJugador}–{manosOponente}",
+    "estadisticas.borrar": "Borrar estadísticas",
+    "estadisticas.borrarTitulo": "¿Borrar las estadísticas?",
+    "estadisticas.borrarTexto":
+      "Se borrarán las estadísticas y el historial de este teléfono. No se borra la partida guardada ni tus ajustes. No se puede deshacer.",
+    "estadisticas.borrarBoton": "Sí, borrar",
+    "estadisticas.borradas": "Estadísticas borradas.",
+    "guiada.titulo": "Tu primera partida",
+    "guiada.contador": "Paso {actual} de {total}",
+    "guiada.anterior": "Anterior",
+    "guiada.siguiente": "Siguiente",
+    "guiada.saltar": "Saltar la guía",
+    "guiada.empezar": "¡A jugar!",
+    "guiada.verDeNuevo": "Ver la guía de la primera partida",
+    "guiada.paso1Titulo": "El objetivo",
+    "guiada.paso1Texto":
+      "En la mesa se forma una cadena de fichas. En tu turno colocas una ficha tuya pegada a uno de los dos extremos de la cadena, haciendo coincidir los números que se tocan. Gana la mano quien se quede sin fichas.",
+    "guiada.paso2Titulo": "Toca una ficha jugable",
+    "guiada.paso2Texto":
+      "Tus fichas están abajo. Las que puedes colocar en este turno se iluminan (y llevan un ✓ si activaste la ayuda para daltonismo en Ajustes). Toca una de ellas para jugarla, o arrástrala con el dedo hasta la mesa.",
+    "guiada.paso3Titulo": "Elige el extremo",
+    "guiada.paso3Texto":
+      "Si tu ficha encaja en los dos extremos de la cadena, los dos se iluminan: toca el extremo donde quieres ponerla. Si solo encaja en uno, se coloca sola al tocar la ficha.",
+    "guiada.paso4Titulo": "Si no puedes jugar, roba o pasa",
+    "guiada.paso4Texto":
+      "Si ninguna ficha tuya encaja, aparecerá un botón grande para robar una ficha del pozo. Si el pozo se vacía, o juegas un modo sin pozo como Block o Parejas, pasas el turno. Si tienes una ficha jugable, estás obligado a jugarla.",
+    "guiada.paso5Titulo": "Ganar la mano",
+    "guiada.paso5Texto":
+      "Quien coloca su última ficha gana la mano y suma los puntos de las fichas que le queden al rival. Si nadie puede mover, hay cierre: gana la mano quien tenga menos puntos en la mano.",
+    "guiada.paso6Titulo": "Llegar a la meta",
+    "guiada.paso6Texto":
+      "Las manos se van sumando y gana la partida quien llegue a {meta} puntos. Puedes cambiar la meta y otras reglas en Ajustes, y volver a ver esta guía cuando quieras desde «Cómo se juega». ¡A jugar!",
 
     "reglas.nombre.espanola": "Dominó español",
     "reglas.nombre.parejas": "Parejas españolas",

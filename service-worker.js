@@ -30,6 +30,9 @@ const ASSETS_TO_CACHE = [
   './src/css/layout.css',
   './src/css/tiles.css',
   './src/css/tiles-states.css',
+  './src/css/estadisticas.css',
+  './src/css/pista-deshacer.css',
+  './src/css/guiada.css',
   './src/idiomas/es.js',
   './src/idiomas/en.js',
   './src/idiomas/fr.js',
@@ -41,15 +44,19 @@ const ASSETS_TO_CACHE = [
   './src/js/reglas.js',
   './src/js/game.js',
   './src/js/save.js',
+  './src/js/estadisticas.js',
   './src/js/board.js',
   './src/js/tiles.js',
   './src/js/render.js',
   './src/js/ui.js',
   './src/js/drag.js',
+  './src/js/pista.js',
+  './src/js/deshacer.js',
   './src/js/snake-layout.js',
   './src/js/ai.js',
   './src/js/audio.js',
-  './src/js/confetti.js'
+  './src/js/confetti.js',
+  './src/js/guiada.js'
 ];
 
 // Instalación del Service Worker

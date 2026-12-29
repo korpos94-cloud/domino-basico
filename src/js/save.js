@@ -10,6 +10,7 @@
  * Qué se guarda: manos, pozo, mesa (con el orden de colocación, para que
  * la serpiente siga centrada en la ficha de salida), turno, quién salió,
  * ficha de salida forzada, marcador, manos ganadas, número de mano, modo,
+ * identificador de la partida (matchId, para las estadísticas),
  * dificultad de la máquina y las reglas con las que empezó la partida
  * (options), para que al continuar no cambien aunque los ajustes del
  * menú sean otros. Se aceptan las dos formas de options: la vieja
@@ -183,7 +184,7 @@ export function cleanGameState(state) {
   if (!state || typeof state !== "object") return null;
 
   const {
-    phase, mode, currentPlayer, starter, openingTileId,
+    phase, mode, matchId, currentPlayer, starter, openingTileId,
     winner, winnerSeat, matchWinner, lastHandPoints, isBlocked,
     playerScore, opponentScore, playerWins, opponentWins,
     round, totalRounds, lastAction,
@@ -191,6 +192,11 @@ export function cleanGameState(state) {
 
   if (phase !== "playing" && phase !== "finished") return null;
   if (!MODES.includes(mode)) return null;
+  // matchId: en guardados anteriores a las estadísticas no
+  // venía; se le pone uno nuevo al cargar para que esa partida
+  // también se cuente una sola vez al terminar.
+  if (matchId !== undefined && matchId !== null &&
+      (typeof matchId !== "string" || !matchId || matchId.length > 80)) return null;
   const seats = mode === "pairs" ? SEATS_4 : SEATS_2;
   if (!seats.includes(currentPlayer) || !seats.includes(starter)) return null;
   if (winnerSeat !== undefined && winnerSeat !== null && !seats.includes(winnerSeat)) return null;
@@ -347,6 +353,7 @@ export function cleanGameState(state) {
   return {
     phase,
     mode,
+    matchId: matchId || `partida-${Date.now()}-${Math.floor(Math.random() * 1e9)}`,
     seats: [...seats],
     hands,
     currentPlayer,

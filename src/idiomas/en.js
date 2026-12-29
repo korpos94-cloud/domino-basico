@@ -33,13 +33,14 @@ export default {
     "menu.proximamente": "Coming soon",
     "menu.ajustes": "Settings",
     "menu.comoSeJuega": "How to play",
+    "menu.estadisticas": "Statistics",
 
     "dificultad.facil": "Easy",
     "dificultad.medio": "Medium",
     "dificultad.dificil": "Hard",
-    "dificultad.facilDescripcion": "Plays at random, no strategy",
-    "dificultad.medioDescripcion": "Uses heuristics to judge moves",
-    "dificultad.dificilDescripcion": "Minimax algorithm with lookahead",
+    "dificultad.facilDescripcion": "Plays like a beginner: sometimes misses the best move and holds on to doubles",
+    "dificultad.medioDescripcion": "Plays solidly: sheds doubles and points and keeps tiles for the ends it leaves",
+    "dificultad.dificilDescripcion": "Counts the tiles still out, uses passes and manages the end of the hand, without seeing your tiles",
 
     "ajustes.titulo": "Settings",
     "ajustes.idioma": "Language",
@@ -92,9 +93,15 @@ export default {
     "ajustes.temaClasico": "Classic",
     "ajustes.temaMadera": "Wood and ivory",
     "ajustes.temaOscuro": "Modern dark",
+    "ajustes.temaNavidad": "Christmas",
+    "ajustes.funcionesEspeciales": "Special features",
+    "ajustes.codigoEspecial": "Code",
+    "ajustes.codigoAceptar": "OK",
+    "ajustes.codigoCorrecto": "Correct code! Christmas theme unlocked.",
+    "ajustes.codigoIncorrecto": "Incorrect code.",
     "ajustes.abandonar": "Abandon the current game",
     "ajustes.notaBloqueadas":
-      "A game is in progress: the rules are locked. To change them, abandon the game and start another. Sound, computer speed, table view, theme, colour-blind help and tile look can still be changed.",
+      "A game is in progress: difficulty and the other rules are locked. To change them, abandon the game and start another. You can still change sound, language, colour-blind help, table view, computer speed, theme and tile look, shuffling and the last-tile mark.",
     "ajustes.notaProximaPartida":
       "The rules apply to the next game you start.",
 
@@ -257,12 +264,50 @@ export default {
       "No tile matches and the boneyard is empty: pass.",
     "mensaje.pistaNingunaPasaSinPozo":
       "No tile matches and there is no boneyard: pass.",
-    "mensaje.pistaUnaDaltonismo": "You have {n} playable tile, marked ✓.",
-    "mensaje.pistaVariasDaltonismo":
-      "You have {n} playable tiles, marked ✓.",
-    "mensaje.pistaUnaVerde": "You have {n} playable tile, marked in green.",
-    "mensaje.pistaVariasVerde":
-      "You have {n} playable tiles, marked in green.",
+
+    "juego.deshacer": "Undo",
+    "juego.deshacerTitulo":
+      "Undoes your last full turn and the computer's reply",
+    "deshacer.noDisponibleModo":
+      "Undo is only available against the computer: in pairs and local play it would reveal tiles already seen.",
+    "deshacer.hecho": "Turn undone. Your turn.",
+    "deshacer.nada": "There is no full turn to undo.",
+
+    "pista.recomienda":
+      "I recommend the {a}-{b} on the {extremo} end, marked with ◆.",
+    "pista.recomiendaSalida":
+      "I recommend leading with the {a}-{b}, marked with ◆.",
+    "pista.extremoIzquierdo": "left",
+    "pista.extremoDerecho": "right",
+    "pista.recomendadaAria":
+      "Tile {a}-{b} recommended by the hint, for the {extremo} end",
+    "pista.motivo.ganaMano":
+      "That tile empties your hand and wins the hand.",
+    "pista.motivo.muchosPuntos":
+      "It gets {n} points off your hand, which matters most if the hand gets blocked.",
+    "pista.motivo.esDoble":
+      "It is a double: it only fits on the {valor}, so better to play it now than keep waiting with it.",
+    "pista.motivo.teDejaSeguir":
+      "It keeps you in the game: you still have {n} tiles that fit the ends it leaves.",
+    "pista.motivo.sinRespuesta":
+      "It leaves you with no answer to your own ends, but it is the least harmful of the tiles that fit.",
+    "pista.motivo.extremosIguales":
+      "It leaves both ends on {valor}: only that number works for your opponent.",
+    "pista.motivo.cierraExtremo":
+      "It closes that end: no tile with {valor} is left unseen, so your opponent cannot play there.",
+    "pista.motivo.rivalPaso":
+      "Your opponent already passed on {valor} and this move leaves it on an end: it may make them pass again.",
+    "pista.motivo.cuidaCompanero":
+      "It does not leave your partner the numbers they already passed on.",
+    "pista.motivo.unicaJugada": "It is your only possible move.",
+    "pista.motivo.salidaForzada":
+      "It is the opening tile of the first hand: you have to lead with it.",
+    "pista.motivo.salidaConRespuesta":
+      "You still have {n} tiles sharing a number with it, so you keep an answer.",
+    "pista.motivo.salidaEquilibrada":
+      "It is the lead that leaves your hand best off.",
+    "pista.motivo.equilibrada":
+      "It is the one that leaves you best off among the tiles that fit.",
 
     "maquina.noPuedeRoba": "The computer cannot play: drawing from the boneyard…",
     "maquina.robaUltima": "The computer draws the last tile from the boneyard.",
@@ -350,6 +395,62 @@ export default {
     "modal.fichasRestantesDe": "{quien}'s remaining tiles",
     "modal.sinFichasRestantes": "No tiles remaining",
     "modal.suman": "add up to {n}",
+
+    "estadisticas.titulo": "Statistics",
+    "estadisticas.nota":
+      "They are kept only on this phone. In local modes, the score is Player 1 – Player 2 and a win belongs to Player 1.",
+    "estadisticas.sinDatos":
+      "No games recorded yet. Finish a game and your numbers will show up here.",
+    "estadisticas.total": "Total",
+    "estadisticas.partidasTerminadas": "Games finished",
+    "estadisticas.ganadas": "Won",
+    "estadisticas.perdidas": "Lost",
+    "estadisticas.abandonadas": "Abandoned",
+    "estadisticas.rachaActual": "Current winning streak",
+    "estadisticas.mejorRacha": "Best winning streak",
+    "estadisticas.manos": "Hands",
+    "estadisticas.manosValor": "{ganadas} won – {perdidas} lost",
+    "estadisticas.puntos": "Points",
+    "estadisticas.puntosValor": "{favor} for – {contra} against",
+    "estadisticas.dificultadValor": "Difficulty: {dificultad}",
+    "estadisticas.historial": "Latest games",
+    "estadisticas.victoria": "Win",
+    "estadisticas.derrota": "Loss",
+    "estadisticas.abandonada": "Abandoned",
+    "estadisticas.modoConDificultad": "{modo} ({dificultad})",
+    "estadisticas.marcador":
+      "Score {jugador}–{oponente} · hands {manosJugador}–{manosOponente}",
+    "estadisticas.borrar": "Delete statistics",
+    "estadisticas.borrarTitulo": "Delete the statistics?",
+    "estadisticas.borrarTexto":
+      "The statistics and history on this phone will be deleted. Your saved game and settings will not be deleted. This cannot be undone.",
+    "estadisticas.borrarBoton": "Yes, delete",
+    "estadisticas.borradas": "Statistics deleted.",
+    "guiada.titulo": "Your first game",
+    "guiada.contador": "Step {actual} of {total}",
+    "guiada.anterior": "Back",
+    "guiada.siguiente": "Next",
+    "guiada.saltar": "Skip the guide",
+    "guiada.empezar": "Let's play!",
+    "guiada.verDeNuevo": "See the first-game guide",
+    "guiada.paso1Titulo": "The goal",
+    "guiada.paso1Texto":
+      "A chain of tiles forms on the table. On your turn you place one of your tiles against one of the two ends of the chain, matching the touching numbers. Whoever runs out of tiles wins the hand.",
+    "guiada.paso2Titulo": "Tap a playable tile",
+    "guiada.paso2Texto":
+      "Your tiles are at the bottom. The ones you can place this turn light up (and carry a ✓ if you turned on the colour-blind aid in Settings). Tap one to play it, or drag it with your finger onto the table.",
+    "guiada.paso3Titulo": "Choose the end",
+    "guiada.paso3Texto":
+      "If your tile fits both ends of the chain, both ends light up: tap the end where you want to put it. If it only fits one end, it is placed by itself when you tap the tile.",
+    "guiada.paso4Titulo": "If you cannot play, draw or pass",
+    "guiada.paso4Texto":
+      "If none of your tiles fits, a big button appears to draw a tile from the boneyard. If the boneyard runs out, or you are playing a mode without one like Block or Pairs, you pass your turn. If you have a playable tile, you must play it.",
+    "guiada.paso5Titulo": "Winning the hand",
+    "guiada.paso5Texto":
+      "Whoever places their last tile wins the hand and scores the points of the tiles left in the opponent's hand. If nobody can move, the hand is blocked: whoever holds fewer points wins the hand.",
+    "guiada.paso6Titulo": "Reaching the target",
+    "guiada.paso6Texto":
+      "Hands add up, and whoever reaches {meta} points wins the game. You can change the target and other rules in Settings, and see this guide again whenever you like from “How to play”. Let's play!",
 
     "reglas.nombre.espanola": "Spanish dominoes",
     "reglas.nombre.parejas": "Spanish partners",

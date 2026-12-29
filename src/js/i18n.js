@@ -3,10 +3,9 @@
  *
  * Los textos viven en archivos separados (src/idiomas/es.js,
  * en.js, fr.js, ro.js, pt.js, it.js), cada uno con su código,
- * su nombre nativo y su diccionario de textos. El español y
- * el inglés están completos; francés, rumano, portugués e
- * italiano están preparados para rellenarse por tandas. Si en
- * el idioma elegido falta un
+ * su nombre nativo y su diccionario de textos. Los seis
+ * idiomas están completos (mismas claves que el español).
+ * Si en el idioma elegido faltara un
  * texto, se enseña el español, y si tampoco estuviera en
  * español se devuelve la clave (así un olvido se ve en las
  * pruebas y no queda un hueco en blanco en la pantalla).
@@ -38,8 +37,8 @@ export function nombreIdioma(codigo) {
 
 /**
  * Idioma de los textos que de verdad se están viendo: si el
- * idioma elegido todavía no tiene ningún texto (como ahora
- * pasa con los cinco nuevos), todo cae al español y el idioma
+ * idioma elegido no tuviera ningún texto, todo caería al
+ * español y el idioma
  * efectivo es el español. En cuanto un idioma tenga textos,
  * el efectivo pasa a ser él, aunque alguna clave suelta
  * siga cayendo al español.

@@ -64,6 +64,35 @@ export function updateBoardOnly() {
 }
 
 /**
+ * Jugada recomendada por la pista explicada (src/js/pista.js):
+ * {tileId, who, side} o null. Lo pone index.html al pedir la
+ * pista y lo quita al jugar, robar, pasar o cambiar de mano.
+ * Aquí solo se dibuja: insignia ◆, borde doble y etiqueta para
+ * el lector de pantalla, nunca solo color.
+ */
+let hintRecommendation = null;
+
+export function setHintRecommendation(recommendation) {
+  hintRecommendation = recommendation || null;
+}
+
+export function getHintRecommendation() {
+  return hintRecommendation;
+}
+
+/**
+ * Quién decide si el botón Deshacer está activo: index.html,
+ * que lleva el historial (src/js/deshacer.js) y sabe si la
+ * máquina o una animación están en marcha. Aquí solo se pinta
+ * el botón con lo que devuelva: {enabled, title}.
+ */
+let undoChecker = null;
+
+export function setUndoChecker(checker) {
+  undoChecker = typeof checker === "function" ? checker : null;
+}
+
+/**
  * Robos seguidos del humano en este turno (0 = aún no ha robado).
  * Lo lleva index.html y aquí decide la frase del botón grande de
  * robar: la primera, la segunda y luego frases rotando.
@@ -584,6 +613,15 @@ function updateButtons() {
   }
   if (btnHint) btnHint.disabled = !humanTurn;
 
+  // Deshacer: lo decide index.html (historial, animaciones y
+  // modo); sin comprobador registrado queda desactivado.
+  const btnUndo = document.getElementById("btn-undo");
+  if (btnUndo) {
+    const info = undoChecker ? undoChecker(gameState) : null;
+    btnUndo.disabled = !info?.enabled;
+    if (info?.title) btnUndo.title = info.title;
+  }
+
   if (panel) panel.classList.toggle("hidden", !(canDraw || canPass));
   if (phrase && (canDraw || canPass)) {
     // Frase según el robo seguido: la primera, la segunda y de
@@ -1059,12 +1097,30 @@ function updatePlayerHand() {
         pendingEndSelection?.who === bottom) ||
       (dragSelection?.tileId === tile.id && dragSelection?.who === bottom);
     const isDrawn = animateDraw && tile.id === drawnTileId;
+    // Recomendada por la pista: ◆ y borde doble, no solo color.
+    const isRecommended =
+      isTheirTurn &&
+      hintRecommendation?.who === bottom &&
+      hintRecommendation?.tileId === tile.id;
+    const recommendedLabel = isRecommended
+      ? ` aria-label="${escapeHTML(
+          t("pista.recomendadaAria", {
+            a: tile.a,
+            b: tile.b,
+            extremo: t(
+              hintRecommendation.side === "right"
+                ? "pista.extremoDerecho"
+                : "pista.extremoIzquierdo"
+            ),
+          })
+        )}"`
+      : "";
 
     handHTML += `
-            <div class="tile-wrapper player-tile ${isPlayable ? "tile-playable" : isTheirTurn ? "tile-dimmed" : ""} ${isSelected ? "tile-selected" : ""} ${isDrawn ? "drawn" : ""}"
+            <div class="tile-wrapper player-tile ${isPlayable ? "tile-playable" : isTheirTurn ? "tile-dimmed" : ""} ${isSelected ? "tile-selected" : ""} ${isDrawn ? "drawn" : ""} ${isRecommended ? "tile-recommended" : ""}"
                  data-id="${tile.id}"
                  data-owner="${bottom}"
-                 data-playable="${isPlayable}"
+                 data-playable="${isPlayable}"${recommendedLabel}
                  style="flex:0 0 auto;width:${size.width}px;height:${size.height}px;margin-right:${index === hand.length - 1 ? 0 : size.gap}px"
                  onclick="window.handleTileClick('${tile.id}')">
                 ${renderTile(tile, {
@@ -1077,6 +1133,7 @@ function updatePlayerHand() {
                   style: "width:100%;height:100%;max-width:none;display:block",
                 })}
                 ${isPlayable ? '<div class="playable-indicator" aria-hidden="true">✓</div>' : ""}
+                ${isRecommended ? '<div class="hint-indicator" aria-hidden="true">◆</div>' : ""}
             </div>
         `;
   });
@@ -1455,6 +1512,23 @@ export function highlightPlayableTiles() {
       const indicator = tileElement.querySelector(".playable-indicator");
       if (indicator) indicator.remove();
     }
+
+    // La recomendada de la pista conserva su ◆ al resaltar.
+    const isRecommended =
+      isTheirTurn &&
+      hintRecommendation?.who === bottom &&
+      hintRecommendation?.tileId === tileId;
+    tileElement.classList.toggle("tile-recommended", !!isRecommended);
+    if (isRecommended && !tileElement.querySelector(".hint-indicator")) {
+      const badge = document.createElement("div");
+      badge.className = "hint-indicator";
+      badge.setAttribute("aria-hidden", "true");
+      badge.textContent = "◆";
+      tileElement.appendChild(badge);
+    }
+    if (!isRecommended) {
+      tileElement.querySelector(".hint-indicator")?.remove();
+    }
   });
 }
 
@@ -1587,11 +1661,32 @@ export function showModal(config) {
     // Mostrar modal
     overlay.classList.add('show');
 
+    // El foco entra en el modal (primer botón del pie) para que
+    // el lector de pantalla y el teclado no queden en la mesa de
+    // detrás; quien llama puede moverlo después (Cancelar en las
+    // confirmaciones, ✕ en la ayuda). Al cerrar vuelve a quien
+    // lo abrió (hideModal).
+    footerEl.querySelector('button')?.focus({ preventScroll: true });
+
     // Un solo listener de cada tipo, reutilizado en cada apertura
-    // (antes se acumulaba uno nuevo por modal).
-    document.onkeydown = dismissible
-        ? (e) => { if (e.key === 'Escape') hideModal(); }
-        : null;
+    // (antes se acumulaba uno nuevo por modal). Escape cierra si
+    // se puede cerrar, y Tab se queda dentro del modal.
+    document.onkeydown = (e) => {
+        if (e.key === 'Escape' && dismissible) { hideModal(); return; }
+        if (e.key !== 'Tab') return;
+        const focusables = [...overlay.querySelectorAll('button')]
+            .filter((b) => b.getClientRects().length > 0 && !b.disabled);
+        if (!focusables.length) return;
+        const primero = focusables[0];
+        const ultimo = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === primero) {
+            e.preventDefault(); ultimo.focus();
+        } else if (!e.shiftKey && document.activeElement === ultimo) {
+            e.preventDefault(); primero.focus();
+        } else if (!overlay.contains(document.activeElement)) {
+            e.preventDefault(); primero.focus();
+        }
+    };
     overlay.onclick = dismissible
         ? (e) => { if (e.target === overlay) hideModal(); }
         : null;
