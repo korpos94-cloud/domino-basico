@@ -656,3 +656,152 @@
   z-index: 0;
   pointer-events: none;
 }
+
+/* Menú navideño (0.29.3), mezcla de las seis referencias de
+   Petru: el bastón de caramelo es ahora el RELLENO completo
+   del botón, alternando rojo/blanco y rojo/verde. Para que el
+   texto se lea perfecto va una banda central oscura
+   semitransparente sobre las franjas —se siguen viendo
+   atenuadas— más sombra/contorno fuerte. Esquinas de bastón
+   en los extremos (primera referencia), nieve posada y acebo
+   (Gemini), bastones junto al título y laterales discretos
+   que no encogen nada: todo es fondo, el tamaño de toque y la
+   geometría no cambian. */
+:root[data-theme='navidad'] .menu-card {
+  background-image:
+    repeating-linear-gradient(45deg, #d62626 0 8px, #fff8e7 8px 16px, #1f7a45 16px 24px, #fff8e7 24px 32px),
+    repeating-linear-gradient(45deg, #d62626 0 8px, #fff8e7 8px 16px, #1f7a45 16px 24px, #fff8e7 24px 32px);
+  background-size: 10px 100%, 10px 100%;
+  background-position: left top, right top;
+  background-repeat: no-repeat;
+}
+/* Bastones junto al título, como en las referencias. */
+:root[data-theme='navidad'] .menu-title::before,
+:root[data-theme='navidad'] .menu-title::after {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 40px;
+  vertical-align: -8px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.55));
+}
+:root[data-theme='navidad'] .menu-title::before {
+  margin-right: 6px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 64'%3E%3Cpath d='M27 60 V22 a10 10 0 1 0-20 0' fill='none' stroke='%23fff8e7' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M22 52 l10-6 M22 38 l10-6 M22 24 l9-5 M14 12 l8 6 M8 20 l7 6' stroke='%231f7a45' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+:root[data-theme='navidad'] .menu-title::after {
+  margin-left: 6px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 64'%3E%3Cpath d='M13 60 V22 a10 10 0 1 1 20 0' fill='none' stroke='%23fff8e7' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M8 52 l10-6 M8 38 l10-6 M9 24 l9-5 M18 12 l8 6 M25 20 l7 6' stroke='%23d62626' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+/* Botones: relleno de bastón rojo/blanco… */
+:root[data-theme='navidad'] .menu-card .menu-btn {
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow:
+    0 0 3px rgba(0,0,0,0.95), 0 0 6px rgba(0,0,0,0.85),
+    1px 1px 0 rgba(0,0,0,0.9), -1px 1px 0 rgba(0,0,0,0.9),
+    1px -1px 0 rgba(0,0,0,0.9), -1px -1px 0 rgba(0,0,0,0.9),
+    0 2px 5px rgba(0,0,0,0.8);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='40' viewBox='0 0 54 40'%3E%3Cg fill='%232f9e5f' stroke='%23b7e4c7' stroke-opacity='.6'%3E%3Cellipse cx='16' cy='24' rx='16' ry='7' transform='rotate(-30 16 24)'/%3E%3Cellipse cx='34' cy='16' rx='16' ry='7' transform='rotate(22 34 16)'/%3E%3C/g%3E%3Ccircle cx='24' cy='28' r='5.5' fill='%23e03131'/%3E%3Ccircle cx='34' cy='31' r='4.5' fill='%23ff6b6b'/%3E%3Ccircle cx='29' cy='21' r='4' fill='%23c81e1e'/%3E%3C/svg%3E") left 4px bottom 2px / 42px 31px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='46' viewBox='0 0 34 46'%3E%3Cpath d='M17 0 v9' stroke='%23ffe08a' stroke-width='2'/%3E%3Crect x='12' y='9' width='10' height='6' rx='1.5' fill='%23f2c94c'/%3E%3Ccircle cx='17' cy='29' r='13' fill='%23e03131' stroke='%23ffe08a' stroke-width='1.6'/%3E%3Cpath d='M6 24 Q17 32 28 24' fill='none' stroke='%23ffe08a' stroke-width='2'/%3E%3Ccircle cx='12' cy='23' r='2.6' fill='%23ffffff' fill-opacity='.9'/%3E%3C/svg%3E") right 8px top 0 / 25px 34px no-repeat,
+    linear-gradient(90deg, rgba(255,248,231,0.28), transparent 34px, transparent calc(100% - 34px), rgba(255,248,231,0.28)) padding-box,
+    linear-gradient(180deg, transparent 0%, rgba(3,38,20,0.66) 16%, rgba(3,38,20,0.8) 50%, rgba(3,38,20,0.66) 84%, transparent 100%) padding-box,
+    repeating-linear-gradient(45deg, #d62626 0 16px, #fff8e7 16px 32px) padding-box,
+    repeating-linear-gradient(45deg, #d62626 0 9px, #fff8e7 9px 18px, #1f7a45 18px 27px, #fff8e7 27px 36px) border-box;
+}
+/* …alternando con rojo/verde en los pares. */
+:root[data-theme='navidad'] .menu-card .menu-btn:nth-of-type(even) {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='40' viewBox='0 0 54 40'%3E%3Cg fill='%232f9e5f' stroke='%23b7e4c7' stroke-opacity='.6'%3E%3Cellipse cx='16' cy='24' rx='16' ry='7' transform='rotate(-30 16 24)'/%3E%3Cellipse cx='34' cy='16' rx='16' ry='7' transform='rotate(22 34 16)'/%3E%3C/g%3E%3Ccircle cx='24' cy='28' r='5.5' fill='%23ffe08a'/%3E%3Ccircle cx='34' cy='31' r='4.5' fill='%23ffffff'/%3E%3Ccircle cx='29' cy='21' r='4' fill='%23e03131'/%3E%3C/svg%3E") left 4px bottom 2px / 42px 31px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='46' viewBox='0 0 34 46'%3E%3Cpath d='M17 0 v9' stroke='%23ffe08a' stroke-width='2'/%3E%3Crect x='12' y='9' width='10' height='6' rx='1.5' fill='%23f2c94c'/%3E%3Ccircle cx='17' cy='29' r='13' fill='%232f9e5f' stroke='%23ffe08a' stroke-width='1.6'/%3E%3Cpath d='M6 24 Q17 32 28 24' fill='none' stroke='%23ffe08a' stroke-width='2'/%3E%3Ccircle cx='12' cy='23' r='2.6' fill='%23ffffff' fill-opacity='.9'/%3E%3C/svg%3E") right 8px top 0 / 25px 34px no-repeat,
+    linear-gradient(90deg, rgba(255,248,231,0.28), transparent 34px, transparent calc(100% - 34px), rgba(255,248,231,0.28)) padding-box,
+    linear-gradient(180deg, transparent 0%, rgba(3,38,20,0.66) 16%, rgba(3,38,20,0.8) 50%, rgba(3,38,20,0.66) 84%, transparent 100%) padding-box,
+    repeating-linear-gradient(45deg, #d62626 0 16px, #1f9d55 16px 32px) padding-box,
+    repeating-linear-gradient(45deg, #d62626 0 9px, #fff8e7 9px 18px, #1f7a45 18px 27px, #fff8e7 27px 36px) border-box;
+}
+/* Principales: mismo relleno, marco más ancho y filo dorado. */
+:root[data-theme='navidad'] .menu-card .menu-btn-primary {
+  border-width: 7px;
+  box-shadow: inset 0 0 0 2px rgba(212,175,55,0.9), 0 5px 16px rgba(0,0,0,0.42);
+}
+/* Online deshabilitado: relleno escarchado, texto aún legible. */
+:root[data-theme='navidad'] .menu-card .menu-btn-disabled {
+  color: #eef6f2;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.34), rgba(20,60,52,0.55) 30%, rgba(20,60,52,0.62) 70%, rgba(255,255,255,0.22)) padding-box,
+    repeating-linear-gradient(45deg, rgba(180,60,60,0.75) 0 16px, rgba(226,238,234,0.9) 16px 32px) padding-box,
+    repeating-linear-gradient(45deg, rgba(214,38,38,0.55) 0 9px, rgba(255,248,231,0.7) 9px 18px) border-box;
+}
+/* Selector de dificultad: marco de bastón, centro oscuro liso. */
+:root[data-theme='navidad'] .menu-card select {
+  border: 4px solid transparent;
+  border-radius: 12px;
+  color: #fffaf0;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  background:
+    linear-gradient(160deg, rgba(10,42,24,0.98), rgba(6,30,17,0.98)) padding-box,
+    repeating-linear-gradient(45deg, #d62626 0 8px, #fff8e7 8px 16px, #1f7a45 16px 24px, #fff8e7 24px 32px) border-box;
+}
+
+/* Dado del título en Navidad: dibujado por código, con el
+   punto rojo convertido en una bolita de árbol del mismo
+   tamaño. Solo en este tema parece pulsable. */
+:root[data-theme='navidad'] .menu-dice {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.18em;
+  color: transparent;
+  font-size: 1em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='5' y='7' width='54' height='52' rx='11' fill='%23fffaf0' stroke='%23c9b896' stroke-width='2.5'/%3E%3Cpath d='M5 18 Q32 8 59 18 L59 13 Q59 7 53 7 L11 7 Q5 7 5 13Z' fill='%23ffffff'/%3E%3Cg fill='%23222222'%3E%3Ccircle cx='17' cy='30' r='4.4'/%3E%3Ccircle cx='47' cy='30' r='4.4'/%3E%3Ccircle cx='32' cy='43' r='4.4'/%3E%3Ccircle cx='17' cy='53' r='3.6'/%3E%3Ccircle cx='47' cy='53' r='3.6'/%3E%3C/g%3E%3Crect x='29.4' y='10.5' width='5.2' height='3.4' rx='1' fill='%23f2c94c' stroke='%23b8860b' stroke-width='.7'/%3E%3Ccircle cx='32' cy='19' r='5' fill='%23d62626' stroke='%23ffe08a' stroke-width='1.1'/%3E%3Cpath d='M27.6 17.4 Q32 20.4 36.4 17.4' fill='none' stroke='%23ffe08a' stroke-width='1.2'/%3E%3Ccircle cx='30.2' cy='16.8' r='1.4' fill='%23ffffff'/%3E%3C/svg%3E") center / contain no-repeat;
+  cursor: pointer;
+  border-radius: 22%;
+  transition: transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+:root[data-theme='navidad'] .menu-dice:hover { transform: scale(1.1) rotate(-4deg); }
+:root[data-theme='navidad'] .menu-dice:active { transform: scale(0.94); }
+:root[data-theme='navidad'] .menu-dice:focus-visible {
+  outline: 3px solid #ffe08a;
+  outline-offset: 3px;
+}
+/* Trineo de Papá Noel: capa por encima, sin capturar toques. */
+.navidad-trineo {
+  position: fixed;
+  top: 14%;
+  left: 0;
+  width: min(540px, 92vw);
+  z-index: 80;
+  pointer-events: none;
+  animation: navidad-trineo-cruza 4.6s ease-in-out forwards;
+  filter: drop-shadow(0 8px 14px rgba(0,0,0,0.45));
+}
+.navidad-trineo svg { display: block; width: 100%; height: auto; animation: navidad-trineo-vaiven 0.9s ease-in-out infinite alternate; }
+@keyframes navidad-trineo-cruza {
+  from { transform: translateX(-105%); opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  to { transform: translateX(105vw); opacity: 0; }
+}
+@keyframes navidad-trineo-vaiven {
+  from { transform: translateY(-5px) rotate(-0.6deg); }
+  to { transform: translateY(5px) rotate(0.6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .navidad-trineo {
+    left: 50%;
+    animation: navidad-trineo-quieto 3.2s ease forwards;
+  }
+  .navidad-trineo svg { animation: none; }
+  :root[data-theme='navidad'] .menu-dice { transition: none; }
+  :root[data-theme='navidad'] .menu-dice:hover { transform: none; }
+}
+@keyframes navidad-trineo-quieto {
+  from { transform: translateX(-50%); opacity: 0; }
+  15%, 85% { transform: translateX(-50%); opacity: 1; }
+  to { transform: translateX(-50%); opacity: 0; }
+}

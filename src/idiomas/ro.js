@@ -99,6 +99,8 @@ export default {
     "ajustes.temaOscuro": "Întunecată modernă",
     "ajustes.temaNavidad": "Crăciun",
     "ajustes.funcionesEspeciales": "Funcții speciale",
+    "navidad.dado": "Apasă zarul de Crăciun",
+    "navidad.trineo": "Moș Crăciun traversează cu sania, renii și sacii cu cadouri.",
     "ajustes.codigoEspecial": "Cod",
     "ajustes.codigoAceptar": "OK",
     "ajustes.codigoCorrecto": "Cod corect! Tema de Crăciun este deblocată.",

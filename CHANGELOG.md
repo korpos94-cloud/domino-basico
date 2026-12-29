@@ -19,6 +19,22 @@ en cada subida.
 
 ## Versiones
 
+### 0.29.3 — 29 de diciembre de 2026
+
+Menú navideño ajustado a la mezcla de las seis referencias de
+Petru: el bastón de caramelo es el relleno completo de cada
+botón, alternando rojo/blanco y rojo/verde, con banda central
+oscura semitransparente y sombra fuerte para que el texto se
+lea perfecto (contraste calculado 8,7:1 en el centro).
+Esquinas de bastón, nieve posada, acebo, bola colgando,
+bastones junto al título y laterales discretos de fondo, sin
+encoger nada ni cambiar el tamaño de toque. Solo tema Navidad.
+El punto rojo del dado del título es una bolita de árbol del
+mismo tamaño y, solo en este tema, al pulsar el dado cruza el
+trineo de Papá Noel con los renos y los sacos de regalos,
+dibujado por código, sin bloquear toques, con anuncio para
+lector de pantalla y quieto si hay «menos movimiento».
+
 ### 0.29.2 — 29 de diciembre de 2026
 
 Menú del tema Navidad inspirado en las referencias que generó

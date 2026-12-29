@@ -195,3 +195,108 @@
     { attributes: true, attributeFilter: ['class', 'style'] });
   revisar();
 })();
+
+/* Función especial solo del tema Navidad: al pulsar el dado
+   del título —con su bolita de árbol— cruza el trineo de
+   Papá Noel con los renos y los sacos de regalos, dibujado
+   por código como capa por encima que no captura toques.
+   Con «menos movimiento» aparece quieto unos segundos.
+   Se anuncia para lector de pantalla; sin sonido. */
+(function () {
+  'use strict';
+  if (typeof document === 'undefined') return;
+  var dado = document.getElementById('menuDice');
+  if (!dado) return;
+  var cruzando = false;
+
+  function reno(x, y, escala, narizRoja) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + escala + ')">' +
+      '<path d="M6 34 L-8 58 M16 36 L8 60 M44 36 L38 60 M54 34 L62 58" stroke="#7a4a21" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="30" cy="28" rx="30" ry="15" fill="#a9713c"/>' +
+      '<path d="M52 22 L72 2 L82 8 L64 30Z" fill="#a9713c"/>' +
+      '<ellipse cx="80" cy="8" rx="11" ry="8" fill="#b97f47" transform="rotate(24 80 8)"/>' +
+      '<path d="M74 -2 q-8-16-20-20 M74 -2 q2-16-6-26 M66-14 l-10-4 M70-20 l-8-8" fill="none" stroke="#e8c39a" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<circle cx="76" cy="5" r="2.2" fill="#222"/>' +
+      '<circle cx="89" cy="12" r="3.6" fill="' + (narizRoja ? '#e03131' : '#5b3a1a') + '"/>' +
+      '<path d="M2 24 q-10-4-12-14 l14 6Z" fill="#8a5a33"/>' +
+      '<rect x="48" y="18" width="10" height="16" rx="4" fill="#c81e1e" transform="rotate(28 53 26)"/>' +
+      '<circle cx="57" cy="34" r="3.4" fill="#f2c94c"/></g>';
+  }
+
+  function svgTrineo() {
+    return '<svg viewBox="0 0 560 170" aria-hidden="true">' +
+      '<path d="M120 62 L268 52 M128 78 L262 70" stroke="#f2c94c" stroke-width="2.6" stroke-dasharray="1 7" stroke-linecap="round"/>' +
+      reno(6, 34, 0.92, true) + reno(104, 52, 0.82, false) + reno(196, 38, 0.88, false) +
+      /* Trineo */
+      '<g transform="translate(300 18)">' +
+      '<path d="M8 118 Q120 132 218 112 q26-5 30-26" fill="none" stroke="#f2c94c" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M34 104 L44 84 M196 100 L190 82" stroke="#b8860b" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M18 84 Q14 44 58 40 L196 40 Q228 44 224 72 Q222 96 188 100 L52 100 Q24 98 18 84Z" fill="#c81e1e" stroke="#ffe08a" stroke-width="3"/>' +
+      '<path d="M18 84 Q110 98 224 72" fill="none" stroke="#ffe08a" stroke-width="3"/>' +
+      /* Sacos de regalos */
+      '<path d="M150 44 q-6-30 22-34 q30 2 28 34Z" fill="#1f7a45"/>' +
+      '<rect x="160" y="2" width="26" height="22" rx="3" fill="#2f9e5f" stroke="#ffe08a" stroke-width="2"/>' +
+      '<path d="M173 2 v22 M160 13 h26" stroke="#f2c94c" stroke-width="3"/>' +
+      '<rect x="188" y="14" width="22" height="18" rx="3" fill="#d62626" stroke="#ffe08a" stroke-width="2"/>' +
+      '<path d="M199 14 v18 M188 23 h22" stroke="#fff8e7" stroke-width="2.6"/>' +
+      '<circle cx="146" cy="16" r="9" fill="#f2c94c" stroke="#fff8e7" stroke-width="2"/>' +
+      /* Papá Noel */
+      '<path d="M52 46 q-4-34 26-38 q32 0 34 38Z" fill="#d62626"/>' +
+      '<path d="M80 8 v38" stroke="#fff8e7" stroke-width="7"/>' +
+      '<circle cx="82" cy="-16" r="17" fill="#ffd9b3"/>' +
+      '<path d="M64 -12 q18 26 36 0 q-4 30-18 34 q-14-4-18-34Z" fill="#ffffff"/>' +
+      '<path d="M63 -28 q19-20 38 0 l4 8 q-23-8-46 0Z" fill="#d62626"/>' +
+      '<rect x="60" y="-24" width="44" height="9" rx="4.5" fill="#ffffff"/>' +
+      '<circle cx="104" cy="-34" r="7" fill="#ffffff"/>' +
+      '<circle cx="76" cy="-18" r="2.2" fill="#222"/><circle cx="89" cy="-18" r="2.2" fill="#222"/>' +
+      '<circle cx="82" cy="-11" r="3" fill="#f2a65a"/>' +
+      '<path d="M104 22 q30-8 42 8" fill="none" stroke="#d62626" stroke-width="13" stroke-linecap="round"/>' +
+      '<circle cx="148" cy="31" r="7" fill="#ffffff"/>' +
+      '</g></svg>';
+  }
+
+  function anunciar() {
+    var vivo = document.getElementById('navidadLive');
+    if (!vivo) return;
+    var texto = vivo.textContent;
+    vivo.textContent = '';
+    setTimeout(function () { vivo.textContent = texto; }, 60);
+  }
+
+  function cruzar() {
+    if (document.documentElement.dataset.theme !== 'navidad' || cruzando) return;
+    cruzando = true;
+    var capa = document.createElement('div');
+    capa.className = 'navidad-trineo';
+    capa.setAttribute('aria-hidden', 'true');
+    capa.innerHTML = svgTrineo();
+    document.body.appendChild(capa);
+    anunciar();
+    var menos = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(function () {
+      capa.remove();
+      cruzando = false;
+    }, menos ? 3300 : 4700);
+  }
+
+  function ajustarDado() {
+    var navidad = document.documentElement.dataset.theme === 'navidad';
+    if (navidad) {
+      dado.removeAttribute('aria-hidden');
+      dado.setAttribute('role', 'button');
+      dado.setAttribute('tabindex', '0');
+    } else {
+      dado.setAttribute('aria-hidden', 'true');
+      dado.removeAttribute('role');
+      dado.removeAttribute('tabindex');
+    }
+  }
+
+  dado.addEventListener('click', cruzar);
+  dado.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cruzar(); }
+  });
+  new MutationObserver(ajustarDado).observe(document.documentElement,
+    { attributes: true, attributeFilter: ['data-theme'] });
+  ajustarDado();
+})();

@@ -95,6 +95,8 @@ export default {
     "ajustes.temaOscuro": "Oscuro moderno",
     "ajustes.temaNavidad": "Navidad",
     "ajustes.funcionesEspeciales": "Funciones especiales",
+    "navidad.dado": "Pulsar el dado de Navidad",
+    "navidad.trineo": "Papá Noel cruza en su trineo con los renos y los sacos de regalos.",
     "ajustes.codigoEspecial": "Código",
     "ajustes.codigoAceptar": "Aceptar",
     "ajustes.codigoCorrecto": "¡Código correcto! Tema Navidad desbloqueado.",

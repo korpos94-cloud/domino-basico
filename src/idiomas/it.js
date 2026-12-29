@@ -98,6 +98,8 @@ export default {
     "ajustes.temaOscuro": "Scuro moderno",
     "ajustes.temaNavidad": "Natale",
     "ajustes.funcionesEspeciales": "Funzioni speciali",
+    "navidad.dado": "Tocca il dado di Natale",
+    "navidad.trineo": "Babbo Natale attraversa con la slitta, le renne e i sacchi di regali.",
     "ajustes.codigoEspecial": "Codice",
     "ajustes.codigoAceptar": "OK",
     "ajustes.codigoCorrecto": "Codice corretto! Tema Natale sbloccato.",

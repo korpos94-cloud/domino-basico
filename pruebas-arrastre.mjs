@@ -73,7 +73,7 @@ ok(css.includes(".tile-drag-clone") && css.includes("touch-action: none"), "CSS 
 ok(css.includes("orientation: portrait") && css.includes(".score-chip"), "marcador de parejas en vertical");
 ok(leer("src/idiomas/es.js").includes("arrastrarla con el dedo"), "Cómo se juega explica arrastrar");
 ok(leer("src/idiomas/es.js").includes("el centro de la mesa manda"), "Cómo se juega explica las mitades siempre");
-ok(leer("src/js/version.js").includes("'0.29.2'"), "versión 0.29.2");
+ok(leer("src/js/version.js").includes("'0.29.3'"), "versión 0.29.3");
 // Tapete sobre la mesa: capa decorativa que ocupa casi toda
 // la mesa sin robar zona jugable (0.27.1) y ficha --mat-*
 // por tema.

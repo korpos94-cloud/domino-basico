@@ -102,6 +102,8 @@ export default {
     "ajustes.temaOscuro": "Sombre moderne",
     "ajustes.temaNavidad": "Noël",
     "ajustes.funcionesEspeciales": "Fonctions spéciales",
+    "navidad.dado": "Toucher le dé de Noël",
+    "navidad.trineo": "Le Père Noël traverse dans son traîneau avec les rennes et les sacs de cadeaux.",
     "ajustes.codigoEspecial": "Code",
     "ajustes.codigoAceptar": "Valider",
     "ajustes.codigoCorrecto": "Code correct ! Thème Noël débloqué.",

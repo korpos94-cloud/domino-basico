@@ -98,6 +98,8 @@ export default {
     "ajustes.temaOscuro": "Escuro moderno",
     "ajustes.temaNavidad": "Natal",
     "ajustes.funcionesEspeciales": "Funções especiais",
+    "navidad.dado": "Tocar no dado de Natal",
+    "navidad.trineo": "O Pai Natal atravessa no trenó com as renas e os sacos de prendas.",
     "ajustes.codigoEspecial": "Código",
     "ajustes.codigoAceptar": "Aceitar",
     "ajustes.codigoCorrecto": "Código correto! Tema Natal desbloqueado.",

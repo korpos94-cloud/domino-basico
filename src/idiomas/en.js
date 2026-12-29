@@ -95,6 +95,8 @@ export default {
     "ajustes.temaOscuro": "Modern dark",
     "ajustes.temaNavidad": "Christmas",
     "ajustes.funcionesEspeciales": "Special features",
+    "navidad.dado": "Tap the Christmas die",
+    "navidad.trineo": "Father Christmas crosses in his sleigh with the reindeer and the sacks of presents.",
     "ajustes.codigoEspecial": "Code",
     "ajustes.codigoAceptar": "OK",
     "ajustes.codigoCorrecto": "Correct code! Christmas theme unlocked.",
