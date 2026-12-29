@@ -747,45 +747,58 @@
     repeating-linear-gradient(45deg, #d62626 0 8px, #fff8e7 8px 16px, #1f7a45 16px 24px, #fff8e7 24px 32px) border-box;
 }
 
-/* Dado del título en Navidad: dibujado por código, con el
-   punto rojo convertido en una bolita de árbol del mismo
-   tamaño. Solo en este tema parece pulsable. */
-:root[data-theme='navidad'] .menu-dice {
-  display: inline-block;
-  width: 1.15em;
-  height: 1.15em;
-  vertical-align: -0.18em;
-  color: transparent;
-  font-size: 1em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='5' y='7' width='54' height='52' rx='11' fill='%23fffaf0' stroke='%23c9b896' stroke-width='2.5'/%3E%3Cpath d='M5 18 Q32 8 59 18 L59 13 Q59 7 53 7 L11 7 Q5 7 5 13Z' fill='%23ffffff'/%3E%3Cg fill='%23222222'%3E%3Ccircle cx='17' cy='30' r='4.4'/%3E%3Ccircle cx='47' cy='30' r='4.4'/%3E%3Ccircle cx='32' cy='43' r='4.4'/%3E%3Ccircle cx='17' cy='53' r='3.6'/%3E%3Ccircle cx='47' cy='53' r='3.6'/%3E%3C/g%3E%3Crect x='29.4' y='10.5' width='5.2' height='3.4' rx='1' fill='%23f2c94c' stroke='%23b8860b' stroke-width='.7'/%3E%3Ccircle cx='32' cy='19' r='5' fill='%23d62626' stroke='%23ffe08a' stroke-width='1.1'/%3E%3Cpath d='M27.6 17.4 Q32 20.4 36.4 17.4' fill='none' stroke='%23ffe08a' stroke-width='1.2'/%3E%3Ccircle cx='30.2' cy='16.8' r='1.4' fill='%23ffffff'/%3E%3C/svg%3E") center / contain no-repeat;
-  cursor: pointer;
-  border-radius: 22%;
-  transition: transform 0.15s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-:root[data-theme='navidad'] .menu-dice:hover { transform: scale(1.1) rotate(-4deg); }
-:root[data-theme='navidad'] .menu-dice:active { transform: scale(0.94); }
-:root[data-theme='navidad'] .menu-dice:focus-visible {
-  outline: 3px solid #ffe08a;
-  outline-offset: 3px;
-}
+/* Dado del título: diseño original en todos los temas.
+   En Navidad solo cambia el punto rojo: lleva el detalle de
+   bolita de árbol dentro del mismo tamaño del punto. */
+.dice-original { display: block; width: 1.12em; height: 1.12em; }
+.dice-bauble-detail { display: none; }
+:root[data-theme='navidad'] .dice-bauble-detail { display: block; }
 /* Trineo de Papá Noel: capa por encima, sin capturar toques. */
 .navidad-trineo {
   position: fixed;
-  top: 14%;
+  top: 2%;
   left: 0;
-  width: min(540px, 92vw);
+  width: min(700px, 96vw);
   z-index: 80;
   pointer-events: none;
-  animation: navidad-trineo-cruza 4.6s ease-in-out forwards;
+  animation: navidad-trineo-diagonal-a 6s ease-in-out forwards;
   filter: drop-shadow(0 8px 14px rgba(0,0,0,0.45));
 }
-.navidad-trineo svg { display: block; width: 100%; height: auto; animation: navidad-trineo-vaiven 0.9s ease-in-out infinite alternate; }
-@keyframes navidad-trineo-cruza {
-  from { transform: translateX(-105%); opacity: 0; }
+/* Ilustración de Petru (Gemini) con la estela por código detrás. */
+.navidad-trineo-interior { position: relative; animation: navidad-trineo-vaiven 0.9s ease-in-out infinite alternate; }
+.navidad-trineo-img { display: block; width: 100%; height: auto; position: relative; }
+.navidad-trineo-estela { position: absolute; left: -14%; top: 0; width: 114%; height: 100%; overflow: visible; }
+/* Diagonal completa de esquina a esquina, alternando sentido
+   en cada pulsación; el trineo va orientado según la marcha,
+   con los renos siempre delante tirando. */
+.navidad-trineo--diagonal-a { animation-name: navidad-trineo-diagonal-a; }
+.navidad-trineo--diagonal-b { animation-name: navidad-trineo-diagonal-b; }
+@keyframes navidad-trineo-diagonal-a {
+  from { transform: translate(-110%, -30%) scale(1, 1) rotate(9deg); opacity: 0; }
+  7% { opacity: 1; }
+  93% { opacity: 1; }
+  to { transform: translate(105vw, 78vh) scale(1, 1) rotate(9deg); opacity: 0; }
+}
+@keyframes navidad-trineo-diagonal-b {
+  from { transform: translate(105vw, -30%) scale(-1, 1) rotate(9deg); opacity: 0; }
+  7% { opacity: 1; }
+  93% { opacity: 1; }
+  to { transform: translate(-110%, 78vh) scale(-1, 1) rotate(9deg); opacity: 0; }
+}
+
+.navidad-trineo--zigzag { animation-name: navidad-trineo-zigzag; animation-duration: 11s; }
+/* Zigzag redondeado descendente, como acercándose: aparece
+   pequeño arriba, gira en curvas suaves orientado según la
+   marcha (renos siempre delante) y desaparece más grande. */
+@keyframes navidad-trineo-zigzag {
+  0% { transform: translate(-60%, -45%) scale(0.5, 0.5) rotate(7deg); opacity: 0; }
   8% { opacity: 1; }
-  92% { opacity: 1; }
-  to { transform: translateX(105vw); opacity: 0; }
+  28% { transform: translate(34vw, 16vh) scale(0.68, 0.68) rotate(3deg); opacity: 1; }
+  42% { transform: translate(44vw, 30vh) scale(-0.8, 0.8) rotate(7deg); opacity: 1; }
+  64% { transform: translate(2vw, 52vh) scale(-0.98, 0.98) rotate(3deg); opacity: 1; }
+  78% { transform: translate(-8vw, 64vh) scale(1.1, 1.1) rotate(7deg); opacity: 1; }
+  93% { opacity: 1; }
+  100% { transform: translate(72vw, 90vh) scale(1.28, 1.28) rotate(7deg); opacity: 0; }
 }
 @keyframes navidad-trineo-vaiven {
   from { transform: translateY(-5px) rotate(-0.6deg); }
@@ -796,7 +809,7 @@
     left: 50%;
     animation: navidad-trineo-quieto 3.2s ease forwards;
   }
-  .navidad-trineo svg { animation: none; }
+  .navidad-trineo-interior { animation: none; }
   :root[data-theme='navidad'] .menu-dice { transition: none; }
   :root[data-theme='navidad'] .menu-dice:hover { transform: none; }
 }
@@ -845,8 +858,6 @@
   75% { transform: rotate(335deg) translateY(-0.05em); filter: brightness(1.2); }
   100% { transform: rotate(360deg) translateY(0); filter: brightness(1); }
 }
-/* En Navidad el dado dibujado por código sustituye al emoji. */
-:root[data-theme='navidad'] .menu-dice > span { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .menu-dice { transition: none; }
   .menu-dice:hover { transform: none; }

@@ -19,6 +19,64 @@ en cada subida.
 
 ## Versiones
 
+### 0.30.5 — 30 de diciembre de 2026
+
+El trineo del tema Navidad ya no se dibuja por código: es la
+ilustración que Petru generó con Gemini, con el fondo negro
+recortado a transparencia y optimizada a 1000 px en WebP,
+incrustada como texto en `src/js/trineo-imagen.js` para que
+sobreviva la subida a GitHub (que es solo de texto) y cargada
+solo al pulsar el dado. Se mantienen los tres recorridos
+(diagonales de unos 6 segundos y zigzag de unos 11 creciendo),
+la estela de estrellitas y el polvo dorado de las pezuñas por
+código detrás de la imagen, el volteo en los recorridos hacia
+la izquierda con los renos siempre delante, «menos movimiento»
+quieto y el dado original con su bolita.
+
+### 0.30.4 — 30 de diciembre de 2026
+
+Redibujado el trineo del tema Navidad tras verlo Petru en el
+render: renos bien separados entre sí, Papá Noel con pelo blanco
+bajo el gorro y gorro icónico bien formado, y sombreado con
+degradados, brillos y volúmenes en renos, trineo y traje para
+acercarse algo a una figura realista sin copiar ninguna imagen.
+El primer reno sigue con la nariz roja.
+
+### 0.30.3 — 29 de diciembre de 2026
+
+Pulido el trineo del tema Navidad con las referencias que mandó
+Petru, como inspiración fusionada y sin copiar ninguna imagen:
+ornamento dorado en remolinos en el costado, farol encendido
+colgando de la parte trasera, bastones de caramelo asomando del
+saco, arnés de los renos con fila de cascabeles dorados y estela
+de estrellitas parpadeantes detrás y polvo dorado saliendo de las
+pezuñas de los renos. Duraciones a su gusto: diagonales de unos
+6 segundos y zigzag de unos 11. Renos más grandes y casco del
+trineo con respaldo y morro enroscado. Sigue en local, sin subir,
+hasta que Petru lo autorice.
+
+### 0.30.2 — 29 de diciembre de 2026
+
+Corregido el trineo de Papá Noel del tema Navidad: ahora los
+renos van delante tirando con las riendas visibles, el trineo
+detrás, Papá Noel más grande y con detalle —sombrero rojo
+icónico con borla bien visible, barba, cinturón y mano con las
+riendas— y el saco de regalos en la parte trasera sin taparlo.
+El cruce dura unos 9 segundos, con calma, en diagonal de
+esquina a esquina alternando el sentido en cada pulsación,
+con el trineo orientado según la marcha y un tercer recorrido
+en zigzag redondeado descendente, apareciendo pequeño arriba
+y desapareciendo más grande abajo, como acercándose; con «menos
+movimiento» sigue apareciendo quieto unos segundos.
+
+### 0.30.1 — 29 de diciembre de 2026
+
+Restaurado el diseño original del dado del título en todos
+los temas, tal como le gustaba a Petru. En Navidad el único
+cambio visual es que el punto rojo lleva el detalle de una
+bolita de árbol dentro de su mismo tamaño; la función de
+botón por tema se mantiene.
+
 ### 0.30.0 — 29 de diciembre de 2026
 
 El dado del título pasa a ser un botón del sistema de temas
