@@ -576,7 +576,19 @@
         // guardada), al continuar enterGame() la repinta ya en el
         // idioma nuevo; dibujarla oculta consumiría la animación
         // de entrada de la última ficha colocada o robada.
-        if (screen === 'game' && getGameState()) updateUI()
+        if (screen === 'game' && getGameState()) {
+          updateUI()
+          // El mensaje de turno no se queda en el idioma anterior
+          // ni diciendo que juega otro: se repone según a quién
+          // le toque ahora (la salida ya la anuncia su mensaje).
+          const estadoIdioma = getGameState()
+          if (
+            estadoIdioma.phase === 'playing' &&
+            estadoIdioma.board.tiles.length > 0
+          ) {
+            if (!announceTurnMessage()) announceMachineTurn(estadoIdioma)
+          }
+        }
         // Si se está pasando el teléfono, su pantalla también
         // cambia de idioma sin enseñar ninguna ficha.
         if (!$('passScreen').classList.contains('hidden')) {
@@ -605,6 +617,40 @@
           void el.offsetWidth
           el.classList.add('message-in')
         }
+      }
+
+      // Mensaje de a quién le toca ahora (v26). Antes, al terminar
+      // la secuencia de máquinas, el mensaje se quedaba con el
+      // último jugador máquina («Rival 2 juega») y nunca decía
+      // que volvía tu turno (Petru). Ahora la última acción se
+      // conserva y se le añade «Tu turno.»: se sabe quién jugó y
+      // que te toca a ti. En local nombra a quien le toca tras
+      // pasar el teléfono. El mensaje va en la zona aria-live,
+      // así el lector de pantalla lo anuncia igual.
+      function announceTurnMessage(actionText = '') {
+        const state = getGameState()
+        if (!state || state.phase !== 'playing') return false
+        if (isLocalMode(state)) {
+          setMessage(
+            t('ui.turnoDe', { quien: names(state)[state.currentPlayer] })
+          )
+          return true
+        }
+        if (state.currentPlayer === 'player') {
+          setMessage(
+            actionText
+              ? t('mensaje.tuTurnoTrasAccion', { accion: actionText })
+              : t('mensaje.tuTurno')
+          )
+          return true
+        }
+        return false
+      }
+
+      // Mensaje de una acción máquina: si con ella el turno vuelve
+      // a ti, se le añade «Tu turno.» en el mismo aviso.
+      function setActionMessage(actionText) {
+        if (!announceTurnMessage(actionText)) setMessage(actionText)
       }
 
       // Guarda la partida en curso en el teléfono tras cada acción,
@@ -1079,6 +1125,9 @@
         resetDrawStreak()
         updateUI()
         announceOpening()
+        // Al continuar una partida guardada justo en tu turno, el
+        // mensaje lo dice; no se queda el de la última máquina.
+        if (getGameState()?.board.tiles.length > 0) announceTurnMessage()
         if (isNewMatch) maybeShuffle()
         maybeShowPassScreen()
         maybeScheduleAi()
@@ -1094,16 +1143,25 @@
         const state = getGameState()
         if (!state || state.board.tiles.length > 0) return
         const who = names(state)[state.starter]
+        let openingText
         if (state.openingTileId) {
           const [a, b] = state.openingTileId.split('-')
-          setMessage(
+          openingText =
             a === b
               ? t('salida.conDoble', { quien: who, valor: a })
               : t('salida.conMasPuntos', { quien: who, a, b })
-          )
         } else {
-          setMessage(t('salida.simple', { quien: who }))
+          openingText = t('salida.simple', { quien: who })
         }
+        // Si sales tú contra la máquina, que se lea también que
+        // es tu turno; en local lo dice la pantalla de pasar el
+        // teléfono y el mensaje al pulsar «Estoy listo».
+        if (!isLocalMode(state) && state.starter === 'player') {
+          openingText = t('mensaje.tuTurnoTrasAccion', {
+            accion: openingText
+          })
+        }
+        setMessage(openingText)
       }
 
       function nextHand() {
@@ -1115,6 +1173,7 @@
         resetDrawStreak()
         updateUI()
         announceOpening()
+        if (getGameState()?.board.tiles.length > 0) announceTurnMessage()
         maybeShuffle()
         maybeShowPassScreen()
         maybeScheduleAi()
@@ -1137,6 +1196,7 @@
         resetDrawStreak()
         updateUI()
         announceOpening()
+        if (getGameState()?.board.tiles.length > 0) announceTurnMessage()
         maybeShuffle()
         maybeShowPassScreen()
         maybeScheduleAi()
@@ -1196,6 +1256,7 @@
           $('passScreen').classList.add('hidden')
           $('gameContainer').classList.remove('hidden')
           updateUI()
+          announceTurnMessage()
           if (shufflePending) {
             shufflePending = false
             maybeShuffle()
@@ -1288,6 +1349,13 @@
         }
         updateUI()
         if (!state || state.phase === 'finished') return
+        if (
+          isLocalMode(state) &&
+          state.phase === 'playing' &&
+          state.currentPlayer !== previousPlayer
+        ) {
+          announceTurnMessage()
+        }
         if (isMachineSeat(state.currentPlayer)) {
           maybeScheduleAi()
         }
@@ -1571,6 +1639,18 @@
         if (Date.now() < shufflingUntil) return
         cancelAiSequence()
         const state = getGameState()
+        // Si la secuencia de máquinas terminó y te toca a ti, el
+        // mensaje no puede quedarse con el último jugador máquina.
+        if (
+          options.afterMachine &&
+          screen === 'game' &&
+          state?.phase === 'playing' &&
+          !isLocalMode(state) &&
+          state.currentPlayer === 'player' &&
+          !$('gameMessage').textContent.includes(t('ui.tuTurno'))
+        ) {
+          announceTurnMessage()
+        }
         if (
           screen !== 'game' ||
           !state ||
@@ -1642,24 +1722,24 @@
           aiDrawnThisTurn += 1
           audioManager?.playSFX('draw')
           const after = getGameState()
+          let drawText
           if (after.phase !== 'playing') {
-            setMessage(t('maquina.robaUltima'))
+            drawText = t('maquina.robaUltima')
           } else if (after.currentPlayer !== who) {
-            setMessage(t('maquina.robaUnaPasa'))
+            drawText = t('maquina.robaUnaPasa')
             audioManager?.playSFX('pass')
           } else if (getPlayableFor(who).length > 0) {
-            setMessage(
+            drawText =
               aiDrawnThisTurn > 1
                 ? t('maquina.robaOtraYPuede', { n: aiDrawnThisTurn })
                 : t('maquina.robaUnaYPuede')
-            )
           } else {
-            setMessage(
+            drawText =
               aiDrawnThisTurn > 1
                 ? t('maquina.sigueRobaOtra', { n: aiDrawnThisTurn })
                 : t('maquina.robaUnaPozo')
-            )
           }
+          setActionMessage(drawText)
           persistSavedGame()
           updateUI()
           animateDrawFlight(
@@ -1680,7 +1760,7 @@
 
         if (result.action === 'play') {
           audioManager?.playSFX('place')
-          setMessage(
+          setActionMessage(
             before.mode === 'pairs'
               ? t('maquina.juega', { quien: whoLabel })
               : t('maquina.juegaMaquina')
@@ -1690,7 +1770,7 @@
           animatePlacementFlight(result.tile?.id, handRect, aiPace().flight)
         } else if (result.action === 'pass') {
           audioManager?.playSFX('pass')
-          setMessage(
+          setActionMessage(
             before.mode === 'pairs'
               ? t('maquina.pasa', { quien: whoLabel })
               : t('maquina.noPuedePasa')

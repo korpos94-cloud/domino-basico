@@ -207,6 +207,8 @@ export default {
     "mensaje.hasRobadoPasaTurno":
       "Has robado y sigue sin encajar: pasa el turno.",
     "mensaje.pasa": "{quien} pasa.",
+    "mensaje.tuTurno": "Tu turno.",
+    "mensaje.tuTurnoTrasAccion": "{accion} Tu turno.",
     "mensaje.tienesJugableNoPasar":
       "Tienes una ficha jugable: no puedes pasar.",
     "mensaje.quedanPozoRobar":

@@ -721,12 +721,112 @@ ok(restoreGame(guardadoSecuencia.state), "reabrir durante la secuencia");
 igual(getGameState().currentPlayer, turnoMaquina, "reapertura en el mismo puesto");
 jugarManoNueva("pairs");
 
+
+// --- Mensaje «Tu turno» al volver el turno (v26) ---
+// Petru: «Cuando me vuelve a tocar pone el nombre del último
+// jugador y que este juega, nunca pone un mensaje de "tu turno"».
+igual(t("mensaje.tuTurno"), "Tu turno.", "texto de tu turno");
+igual(
+  t("mensaje.tuTurnoTrasAccion", { accion: "Rival 2 juega." }),
+  "Rival 2 juega. Tu turno.",
+  "última acción y tu turno en el mismo aviso"
+);
+ok(html.includes("function announceTurnMessage"), "anuncio de turno central");
+ok(html.includes("function setActionMessage"), "acción máquina con tu turno");
+igual(
+  (html.match(/setActionMessage\(/g) || []).length,
+  4,
+  "robo, jugada y pase máquina pasan por setActionMessage"
+);
+ok(
+  html.includes("options.afterMachine") &&
+    html.includes("includes(t('ui.tuTurno'))"),
+  "red de seguridad al acabar la secuencia de máquinas"
+);
+ok(
+  html.includes('id="gameMessage" aria-live="polite"'),
+  "mensaje de turno anunciado al lector de pantalla"
+);
+ok(
+  uiJS.includes('return t("mensaje.tuTurno")'),
+  "indicador superior dice «Tu turno» cuando te toca"
+);
+ok(
+  (html.match(/announceTurnMessage\(\)/g) || []).length >= 6,
+  "tu turno al entrar, reabrir, pasar el teléfono y cambiar idioma"
+);
+
+// Simulación por modo: cada vez que una máquina devuelve el turno
+// al humano, el aviso compuesto termina en «Tu turno.»; entre
+// máquinas no. Y guardar/reabrir justo en tu turno lo conserva.
+for (const modo of ["ai", "block", "pairs"]) {
+  sembrar(20261229 + modo.length * 131);
+  initGame({ mode: modo, rules: { targetScore: 100 } });
+  let vueltasAlHumano = 0;
+  let entreMaquinas = 0;
+  for (let paso = 0; paso < 400; paso++) {
+    const antes = getGameState();
+    if (antes.phase !== "playing") break;
+    const quienAntes = antes.currentPlayer;
+    unaAccion(modo);
+    const despues = getGameState();
+    if (!isMachineSeat(quienAntes) || despues.phase !== "playing") continue;
+    const accion =
+      modo === "pairs" ? "Rival 2 juega." : "La máquina juega.";
+    if (despues.currentPlayer === "player") {
+      vueltasAlHumano += 1;
+      ok(
+        t("mensaje.tuTurnoTrasAccion", { accion }).endsWith("Tu turno."),
+        `${modo}: al volver a ti, el aviso dice «Tu turno»`
+      );
+    } else if (isMachineSeat(despues.currentPlayer)) {
+      entreMaquinas += 1;
+      ok(
+        !accion.includes("Tu turno"),
+        `${modo}: entre máquinas no se anuncia tu turno`
+      );
+    }
+  }
+  ok(vueltasAlHumano > 0, `${modo}: hubo vueltas al humano (${vueltasAlHumano})`);
+  if (modo === "pairs") {
+    ok(entreMaquinas > 0, `pairs: hubo turnos entre máquinas (${entreMaquinas})`);
+  }
+
+  // Guardar y reabrir justo en tu turno, con la mesa empezada.
+  sembrar(4242 + modo.length);
+  initGame({ mode: modo, rules: { targetScore: 100 } });
+  for (let paso = 0; paso < 400; paso++) {
+    const estado = getGameState();
+    if (
+      estado.phase === "playing" &&
+      estado.currentPlayer === "player" &&
+      estado.board.tiles.length > 0
+    ) {
+      break;
+    }
+    if (estado.phase !== "playing") break;
+    unaAccion(modo);
+  }
+  igual(getGameState().currentPlayer, "player", `${modo}: guardado en tu turno`);
+  const guardadoTuTurno = parseSave(
+    serializeSave(getGameState(), { difficulty: "medium" })
+  );
+  ok(guardadoTuTurno, `${modo}: guardar en tu turno`);
+  ok(restoreGame(guardadoTuTurno.state), `${modo}: reabrir en tu turno`);
+  igual(
+    getGameState().currentPlayer,
+    "player",
+    `${modo}: al reabrir sigue siendo tu turno`
+  );
+  jugarManoNueva(modo);
+}
+
 // --- Service worker: precache nueva y versión subida ---
 const sw = leer("service-worker.js");
 ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
 ok(sw.includes("'domino-cache-v' + globalThis.VERSION_JUEGO"), "caché formada con la versión única");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = 25;/.test(versionJS), "versión visible subida a v25");
+ok(/var VERSION = 26;/.test(versionJS), "versión visible subida a v26");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 for (const ruta of [
   "./src/idiomas/es.js",

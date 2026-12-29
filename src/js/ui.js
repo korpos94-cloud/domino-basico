@@ -429,6 +429,25 @@ export function updateUI() {
 }
 
 /**
+ * Texto del indicador superior de turno. Contra la máquina, al
+ * volver el turno al humano dice «Tu turno» tal cual, igual que
+ * el mensaje de la mesa; en local nombra a quien le toca.
+ */
+function turnIndicatorText(gameState) {
+  if (gameState.phase === "finished") {
+    return gameState.matchWinner
+      ? t("ui.partidaTerminada")
+      : t("ui.manoTerminada");
+  }
+  if (!isLocalMode(gameState) && gameState.currentPlayer === "player") {
+    return t("mensaje.tuTurno");
+  }
+  return t("juego.turno", {
+    quien: getLabel(gameState, gameState.currentPlayer),
+  });
+}
+
+/**
  * Etiquetas dinámicas según el modo (si los elementos existen en el DOM).
  * Arriba se muestra la mano contraria a la inferior.
  */
@@ -488,12 +507,7 @@ function updateLabels() {
     });
   }
   if (turnIndicator) {
-    turnIndicator.textContent =
-      gameState.phase === "finished"
-        ? gameState.matchWinner
-          ? t("ui.partidaTerminada")
-          : t("ui.manoTerminada")
-        : t("juego.turno", { quien: getLabel(gameState, gameState.currentPlayer) });
+    turnIndicator.textContent = turnIndicatorText(gameState);
   }
 }
 
@@ -1210,12 +1224,7 @@ function updateCurrentPlayerIndicator() {
 
   // En mano terminada no hay turno: decir «Turno: ...» contradecía
   // las etiquetas (auditoría tanda 4). Mismo texto que updateLabels.
-  const text =
-    gameState.phase === "finished"
-      ? gameState.matchWinner
-        ? t("ui.partidaTerminada")
-        : t("ui.manoTerminada")
-      : t("juego.turno", { quien: getLabel(gameState, gameState.currentPlayer) });
+  const text = turnIndicatorText(gameState);
 
   if (domRefs.currentPlayer) domRefs.currentPlayer.textContent = text;
   const turnIndicator = document.getElementById("turnIndicator");
