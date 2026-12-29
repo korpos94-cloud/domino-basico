@@ -176,8 +176,18 @@
 
           <div class="setting-row">
             <label for="setShuffle"><span data-i18n="ajustes.barajado"></span></label>
-            <input type="checkbox" id="setShuffle" checked />
+            <input
+              type="checkbox"
+              id="setShuffle"
+              checked
+              aria-describedby="shuffleReducedMotionNote"
+            />
           </div>
+          <p
+            class="setting-note hidden"
+            id="shuffleReducedMotionNote"
+            data-i18n="ajustes.barajadoMenosMovimiento"
+          ></p>
 
           <div class="setting-row">
             <label for="setMarkLastTile"><span data-i18n="ajustes.marcarUltimaFicha"></span></label>
@@ -742,6 +752,11 @@
         applyLanguage(settings.language)
         showMenu()
         applyShortcutParams()
+        // Si cambia «menos movimiento» del teléfono con el juego
+        // abierto, el aviso de Ajustes se actualiza al momento.
+        window
+          .matchMedia?.('(prefers-reduced-motion: reduce)')
+          ?.addEventListener?.('change', applySettingsToUI)
 
         gameInterval = setInterval(updateGameState, 1000)
 
@@ -1009,6 +1024,13 @@
         $('setAiSpeed').value = settings.aiSpeed
         $('setSound').checked = settings.sound
         $('setShuffle').checked = settings.shuffle
+        // El interruptor refleja el valor guardado real; si el
+        // teléfono pide menos movimiento, el aviso lo dice claro
+        // para que no parezca activado sin verse (0.26.3).
+        $('shuffleReducedMotionNote')?.classList.toggle(
+          'hidden',
+          !aiReducedMotion()
+        )
         $('setMarkLastTile').checked = settings.markLastTile
         setMarkLastTile(settings.markLastTile)
         $('setColorblind').checked = settings.colorblind
@@ -1265,23 +1287,30 @@
         const state = getGameState()
         if (!overlay || !state || !shuffleWanted()) return false
         if (state.board.tiles.length > 0) return false
-        const rect = overlay.getBoundingClientRect()
-        if (!rect.width || !rect.height) return false
         cancelShuffle()
         const token = shuffleToken
-        shuffleDone = done
         const destinations = dealDestinations(state)
         const total = destinations.length
-        if (!total) {
-          shuffleDone = null
+        if (!total) return false
+        // Mostrar la capa ANTES de medirla (0.26.3): con la clase
+        // hidden (display:none) getBoundingClientRect mide cero y
+        // el barajado se cancelaba siempre sin verse, aunque el
+        // ajuste estuviera activado (Petru, 0.26.1 y 0.26.2). La
+        // causa no era el fotograma de arranque.
+        overlay.innerHTML = ''
+        $('gameContainer').classList.add('is-dealing')
+        overlay.classList.remove('hidden')
+        const rect = overlay.getBoundingClientRect()
+        if (!rect.width || !rect.height) {
+          hideShuffle()
           return false
         }
+        shuffleDone = done
         const tileW = Math.max(
           22,
           Math.min(36, rect.width / 11, rect.height / 8.5)
         )
         const tileH = tileW * 2
-        overlay.innerHTML = ''
         const tiles = []
         for (let i = 0; i < total; i++) {
           const tile = document.createElement('div')
@@ -1293,8 +1322,6 @@
           overlay.appendChild(tile)
           tiles.push(tile)
         }
-        $('gameContainer').classList.add('is-dealing')
-        overlay.classList.remove('hidden')
         $('shuffleLive').textContent = t('robo.barajando')
         shufflingUntil = Date.now() + 1650
         shuffleStartedAt = Date.now()

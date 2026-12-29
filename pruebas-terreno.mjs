@@ -880,8 +880,8 @@ const sw = leer("service-worker.js");
 ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
 ok(sw.includes("'domino-cache-b' + globalThis.CACHE_BUILD_JUEGO"), "caché formada con el contador interno");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = '0\.26\.2';/.test(versionJS), "versión visible 0.26.2");
-ok(/var CACHE_BUILD = 30;/.test(versionJS), "contador de caché subido");
+ok(/var VERSION = '0\.26\.3';/.test(versionJS), "versión visible 0.26.3");
+ok(/var CACHE_BUILD = 31;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 for (const ruta of [
   "./src/idiomas/es.js",
@@ -909,6 +909,24 @@ ok(html.includes("menu.siguienteManoDetalle"), "continuar tras fin de mano dice 
 ok(html.includes("stopConfetti()"), "confeti se para al volver al menú");
 ok(leer("src/js/ui.js").includes("fichasText"), "singular 1 ficha");
 ok(leer("src/css/layout.css").includes(".shuffle-label"), "rótulo de barajando");
+
+// --- Corrección 0.26.3: el barajado se medía oculto ---
+// Causa raíz: startShuffle medía la capa con .hidden
+// (display:none -> rect 0) y se cancelaba siempre sin verse.
+const cuerpoShuffle = html.split("function startShuffle")[1].split("function presentNewHand")[0];
+ok(
+  cuerpoShuffle.indexOf("overlay.classList.remove('hidden')") <
+    cuerpoShuffle.indexOf("overlay.getBoundingClientRect()"),
+  "la capa del barajado se muestra antes de medirla"
+);
+ok(html.includes('id="shuffleReducedMotionNote"'), "aviso de menos movimiento en Ajustes");
+ok(html.includes("ajustes.barajadoMenosMovimiento"), "texto del aviso en idioma");
+igual(
+  t("ajustes.barajadoMenosMovimiento"),
+  "Tu teléfono pide menos movimiento: el barajado está apagado aunque el interruptor esté encendido.",
+  "aviso claro de menos movimiento"
+);
+ok(html.includes("aiReducedMotion()"), "el aviso lee el ajuste real del teléfono");
 
 // --- Sintaxis de todos los JS y del script de index.html ---
 const archivosJS = ["service-worker.js"];

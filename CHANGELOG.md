@@ -19,6 +19,19 @@ en cada subida.
 
 ## Versiones
 
+### 0.26.3 — 29 de diciembre de 2026
+
+El barajado seguía sin verse en el móvil de Petru aunque el
+interruptor estaba activado. Causa raíz encontrada: la capa del
+barajado se medía estando oculta (`display:none`), así que medía
+cero y la animación se cancelaba siempre antes de mostrarse; no
+era el fotograma de arranque, como se creyó en la 0.26.2. Ahora
+la capa se muestra antes de medirla y el barajado se ve en todos
+los modos. Además, si el teléfono pide menos movimiento, Ajustes
+lo avisa junto al interruptor («Tu teléfono pide menos
+movimiento: el barajado está apagado aunque el interruptor esté
+encendido») en vez de parecer activado sin efecto.
+
 ### 0.26.2 — 29 de diciembre de 2026
 
 Correcciones de la prueba en vídeo de Petru antes de itch.io. El

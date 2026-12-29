@@ -59,6 +59,8 @@ export default {
     "ajustes.velocidadRapida": "Rápida",
     "ajustes.sonido": "Sonido",
     "ajustes.barajado": "Animación de barajado",
+    "ajustes.barajadoMenosMovimiento":
+      "Tu teléfono pide menos movimiento: el barajado está apagado aunque el interruptor esté encendido.",
     "ajustes.marcarUltimaFicha": "Marcar la última ficha jugada",
     "ajustes.vistaMesa": "Vista de la mesa",
     "ajustes.vistaMesaCompleta": "Mesa completa",

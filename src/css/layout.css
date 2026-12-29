@@ -1774,6 +1774,16 @@
   color: var(--text-primary);
 }
 
+/* Aviso bajo un ajuste cuando el teléfono manda otra cosa
+   (p. ej. menos movimiento apaga el barajado): que el
+   interruptor no parezca encendido sin efecto. */
+.setting-note {
+  margin: -2px 0 2px;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
 /* Pantalla de paso de teléfono (modo local) */
 .pass-screen {
   position: fixed;
