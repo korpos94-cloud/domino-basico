@@ -80,9 +80,15 @@
   --tile-pip: #111111;
   --tile-divider: #d4d4d4;
   --tile-shadow: rgba(0, 0, 0, 0.35);
-  --tile-back: linear-gradient(145deg, #14532d, #0f3d22);
-  --tile-back-border: #f59e0b;
-  --tile-back-dot: #f59e0b;
+  --tile-back: linear-gradient(150deg, #fffdf4, #e9e1ca);
+  --tile-back-border: #8a7a52;
+  --tile-back-panel: linear-gradient(150deg, #1b6b3a, #0f3d22);
+  --tile-back-dot: #e8cf8f;
+  --seat-player: #f59e0b;
+  --seat-partner: #38bdf8;
+  --seat-rival1: #fb7185;
+  --seat-rival2: #c084fc;
+  --seat-opponent: #fb7185;
 
   /* Extremos jugables y huecos de elección */
   --end-left: #22c55e;
@@ -154,9 +160,15 @@
   --tile-pip: #3b2416;
   --tile-divider: #d9c48a;
   --tile-shadow: rgba(0, 0, 0, 0.4);
-  --tile-back: linear-gradient(145deg, #5b3a29, #3f2718);
-  --tile-back-border: #c9a227;
-  --tile-back-dot: #c9a227;
+  --tile-back: linear-gradient(150deg, #fff6dd, #ecd9ae);
+  --tile-back-border: #8a5a33;
+  --tile-back-panel: linear-gradient(150deg, #7a4a2b, #4a2e1e);
+  --tile-back-dot: #e3c565;
+  --seat-player: #c9a227;
+  --seat-partner: #7fb069;
+  --seat-rival1: #e07a5f;
+  --seat-rival2: #bc6c25;
+  --seat-opponent: #e07a5f;
 
   --end-left: #a3c14a;
   --end-left-rgb: 163, 193, 74;
@@ -228,9 +240,15 @@
   --tile-pip: #0f172a;
   --tile-divider: #cbd5e1;
   --tile-shadow: rgba(0, 0, 0, 0.45);
-  --tile-back: linear-gradient(145deg, #1e293b, #0f172a);
-  --tile-back-border: #a78bfa;
-  --tile-back-dot: #a78bfa;
+  --tile-back: linear-gradient(150deg, #f2f5fa, #cbd5e1);
+  --tile-back-border: #64748b;
+  --tile-back-panel: linear-gradient(150deg, #334155, #16213e);
+  --tile-back-dot: #a8c3e0;
+  --seat-player: #22d3ee;
+  --seat-partner: #34d399;
+  --seat-rival1: #fb7185;
+  --seat-rival2: #a78bfa;
+  --seat-opponent: #fb7185;
 
   --end-left: #10b981;
   --end-left-rgb: 16, 185, 129;

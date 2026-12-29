@@ -180,6 +180,11 @@
           </div>
 
           <div class="setting-row">
+            <label for="setMarkLastTile"><span data-i18n="ajustes.marcarUltimaFicha"></span></label>
+            <input type="checkbox" id="setMarkLastTile" checked />
+          </div>
+
+          <div class="setting-row">
             <label for="setBoardView"><span data-i18n="ajustes.vistaMesa"></span></label>
             <select id="setBoardView">
               <option value="full" selected data-i18n="ajustes.vistaMesaCompleta"></option>
@@ -381,6 +386,7 @@
         animatePlacementFlight,
         animateDrawFlight,
         setColorblindAid,
+        setMarkLastTile,
         setTileStyle,
         setDrawStreak
       } from './src/js/ui.js'
@@ -410,6 +416,7 @@
         aiSpeed: 'normal',
         sound: true,
         shuffle: true,
+        markLastTile: true,
         boardView: 'full',
         theme: 'clasico',
         colorblind: false,
@@ -458,6 +465,7 @@
           }
           if (typeof saved.sound === 'boolean') clean.sound = saved.sound
           if (typeof saved.shuffle === 'boolean') clean.shuffle = saved.shuffle
+          if (typeof saved.markLastTile === 'boolean') clean.markLastTile = saved.markLastTile
           if (typeof saved.colorblind === 'boolean') clean.colorblind = saved.colorblind
           if (esIdiomaValido(saved.language)) clean.language = saved.language
           return clean
@@ -500,6 +508,14 @@
       let humanDrawStreak = 0
       let shufflingUntil = 0
       let shufflePending = false
+      // Barajado en curso: el número invalida secuencias viejas
+      // si se salta, se va al menú o empieza otra mano; los
+      // temporizadores se guardan para poder pararlos, y la
+      // continuación (mensaje de salida y primer turno) espera
+      // a que termine el reparto.
+      let shuffleToken = 0
+      let shuffleTimers = []
+      let shuffleDone = null
 
       const $ = (id) => document.getElementById(id)
 
@@ -824,9 +840,21 @@
         })
 
         // Barajado animado: solo es una animación, cambiable siempre.
+        // Si se apaga en mitad del barajado, este termina al momento.
         $('setShuffle').addEventListener('change', (e) => {
           settings.shuffle = e.target.checked
           saveSettings()
+          if (!settings.shuffle) finishShuffle(shuffleToken)
+        })
+
+        // Marcar la última ficha jugada: pulso y marco suave.
+        // Cambiable en mitad de partida: al apagarlo desaparecen
+        // y al encenderlo vuelve el marco sobre la última ficha.
+        $('setMarkLastTile').addEventListener('change', (e) => {
+          settings.markLastTile = e.target.checked
+          saveSettings()
+          setMarkLastTile(settings.markLastTile)
+          updateUI()
         })
 
         // Velocidad de la máquina: solo cambia el ritmo entre
@@ -947,6 +975,8 @@
         $('setAiSpeed').value = settings.aiSpeed
         $('setSound').checked = settings.sound
         $('setShuffle').checked = settings.shuffle
+        $('setMarkLastTile').checked = settings.markLastTile
+        setMarkLastTile(settings.markLastTile)
         $('setColorblind').checked = settings.colorblind
         document.documentElement.dataset.colorblind = settings.colorblind
           ? 'on'
@@ -1035,6 +1065,7 @@
           t('como.aspectoFichas'),
           t('como.robar'),
           t('como.barajado'),
+          t('como.ultimaFicha'),
           t('como.velocidadMaquina'),
           t('como.guardado'),
           t('como.parejas'),
@@ -1047,6 +1078,7 @@
 
       function showMenu() {
         cancelPendingEnd(false)
+        cancelShuffle()
         screen = 'menu'
         cancelAiSequence()
         hideModal()
@@ -1080,40 +1112,235 @@
         setDrawStreak(0)
       }
 
-      // Barajado al empezar la mano: fichas boca abajo desparramadas
-      // sobre la mesa que se recogen. Desactivable en Ajustes y
-      // apagado solo si el teléfono pide menos movimiento. Bloquea
-      // los toques mientras dura (menos de un segundo) y la máquina
-      // espera a que termine.
-      function maybeShuffle() {
+      // ---------- Barajado y reparto al empezar la mano ----------
+      // Como en una mesa de verdad (0.26.1): las 28 fichas sólidas
+      // boca abajo, con el dorso del tema, se extienden en el
+      // centro, se remueven en círculo, se recogen en un montón y
+      // se reparten volando a cada puesto (y al pozo, o apartadas
+      // en Block). Las manos y el mensaje de salida aparecen solo
+      // al terminar el reparto. Tocando la pantalla se salta.
+      // Desactivable en Ajustes y apagado si el teléfono pide
+      // menos movimiento: entonces la mano empieza directa.
+      // La partida ya está guardada antes de animar, así que
+      // cerrar en mitad del barajado y reabrir deja la mano tal
+      // cual, sin repetir ni perder fichas.
+      function shuffleWanted() {
+        return settings.shuffle && !aiReducedMotion()
+      }
+
+      function clearShuffleTimers() {
+        shuffleTimers.forEach(clearTimeout)
+        shuffleTimers = []
+      }
+
+      function hideShuffle() {
         const overlay = $('shuffleOverlay')
-        if (!overlay) return
-        if (!settings.shuffle || aiReducedMotion()) return
-        // En local manda primero pasar el teléfono: el barajado
-        // espera a que quien sale pulse «Estoy listo».
-        if (!$('passScreen').classList.contains('hidden')) {
-          shufflePending = true
-          return
-        }
+        overlay.classList.add('hidden')
         overlay.innerHTML = ''
-        for (let i = 0; i < 14; i++) {
+        $('gameContainer').classList.remove('is-dealing')
+        $('shuffleLive').textContent = ''
+        shufflingUntil = 0
+      }
+
+      // Termina el barajado ya (salto tocando la pantalla o fin
+      // natural) y sigue con lo que esperaba: mensaje de salida
+      // y primer turno.
+      function finishShuffle(token) {
+        if (token !== shuffleToken || !shuffleDone) return
+        clearShuffleTimers()
+        hideShuffle()
+        const done = shuffleDone
+        shuffleDone = null
+        done()
+      }
+
+      // Cancela sin continuar: al ir al menú o empezar otra mano.
+      function cancelShuffle() {
+        shuffleToken += 1
+        clearShuffleTimers()
+        shuffleDone = null
+        shufflePending = false
+        hideShuffle()
+      }
+
+      // A dónde vuela cada ficha al repartir, en fracciones de la
+      // mesa: tú abajo, compañero o rival arriba, rivales de
+      // parejas a los lados y el pozo en su esquina.
+      function dealDestinations(state) {
+        const seats = state.seats?.length ? state.seats : ['player', 'opponent']
+        const bottom =
+          isLocalMode(state) && state.currentPlayer === 'opponent'
+            ? 'opponent'
+            : 'player'
+        const top =
+          state.mode === 'pairs'
+            ? 'partner'
+            : bottom === 'player'
+              ? 'opponent'
+              : 'player'
+        const spots = {
+          [bottom]: { x: 0.5, y: 1.04 },
+          [top]: { x: 0.5, y: -0.04 },
+          rival1: { x: 0.05, y: 0.16 },
+          rival2: { x: 0.95, y: 0.16 },
+          stock: { x: 0.93, y: 0.09 }
+        }
+        const counts = {}
+        seats.forEach((seat, i) => {
+          counts[seat] = state.hands?.[i]?.length ?? 0
+        })
+        // Reparto de una en una por turnos, como en la mesa, y
+        // al final las del pozo (o las apartadas en Block).
+        const queue = []
+        const maxHand = Math.max(0, ...Object.values(counts))
+        for (let i = 0; i < maxHand; i++) {
+          for (const seat of seats) {
+            if (i < counts[seat]) queue.push(spots[seat])
+          }
+        }
+        for (let i = 0; i < (state.stock?.length ?? 0); i++) {
+          queue.push(spots.stock)
+        }
+        return queue
+      }
+
+      function startShuffle(done) {
+        const overlay = $('shuffleOverlay')
+        const state = getGameState()
+        if (!overlay || !state || !shuffleWanted()) return false
+        if (state.board.tiles.length > 0) return false
+        const rect = overlay.getBoundingClientRect()
+        if (!rect.width || !rect.height) return false
+        cancelShuffle()
+        const token = shuffleToken
+        shuffleDone = done
+        const destinations = dealDestinations(state)
+        const total = destinations.length
+        if (!total) {
+          shuffleDone = null
+          return false
+        }
+        const tileW = Math.max(
+          22,
+          Math.min(36, rect.width / 11, rect.height / 8.5)
+        )
+        const tileH = tileW * 2
+        overlay.innerHTML = ''
+        const tiles = []
+        for (let i = 0; i < total; i++) {
           const tile = document.createElement('div')
           tile.className = 'shuffle-tile'
-          tile.style.left = `${8 + Math.random() * 78}%`
-          tile.style.top = `${10 + Math.random() * 68}%`
-          tile.style.setProperty('--rot', `${Math.round(Math.random() * 140 - 70)}deg`)
-          tile.style.animationDelay = `${Math.round(Math.random() * 180)}ms`
+          tile.style.width = `${tileW}px`
+          tile.style.height = `${tileH}px`
+          tile.style.marginLeft = `${-tileW / 2}px`
+          tile.style.marginTop = `${-tileH / 2}px`
           overlay.appendChild(tile)
+          tiles.push(tile)
         }
+        $('gameContainer').classList.add('is-dealing')
         overlay.classList.remove('hidden')
         $('shuffleLive').textContent = t('robo.barajando')
-        shufflingUntil = Date.now() + 950
-        setTimeout(() => {
-          overlay.classList.add('hidden')
-          overlay.innerHTML = ''
-          $('shuffleLive').textContent = ''
+        shufflingUntil = Date.now() + 1650
+
+        const place = (x, y, rot, scale = 1, opacity = 1) => ({
+          transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${scale})`,
+          opacity
+        })
+        // Extender y remover en círculo: cada ficha parte de un
+        // punto de la espiral y gira alrededor del centro unas
+        // vueltas suaves, con su propio giro, antes de recogerse.
+        const gatherAt = 1180
+        tiles.forEach((tile, i) => {
+          const frac = Math.sqrt((i + 0.5) / total)
+          const angle = i * 2.399963
+          const rx = Math.cos(angle) * rect.width * 0.37 * frac
+          const ry = Math.sin(angle) * rect.height * 0.35 * frac
+          const baseRot = ((i * 47) % 140) - 70
+          const orbit = (deg) => {
+            const a = angle + (deg * Math.PI) / 180
+            return place(
+              Math.cos(a) * rect.width * 0.37 * frac,
+              Math.sin(a) * rect.height * 0.35 * frac,
+              baseRot + deg * 0.55
+            )
+          }
+          const stackX = ((i % 5) - 2) * 2.5
+          const stackY = ((i % 3) - 1) * 2.5
+          tile.dataset.gather = JSON.stringify(
+            place(stackX, stackY, baseRot + 176)
+          )
+          tile.animate(
+            [
+              { ...place(rx * 0.25, ry * 0.25, baseRot, 0.8, 0), offset: 0 },
+              { ...place(rx, ry, baseRot), offset: 0.16 },
+              { ...orbit(80), offset: 0.36 },
+              { ...orbit(165), offset: 0.55 },
+              { ...orbit(255), offset: 0.74 },
+              { ...orbit(330), offset: 0.88 },
+              { ...place(stackX, stackY, baseRot + 176), offset: 1 }
+            ],
+            {
+              duration: gatherAt,
+              delay: i * 4,
+              easing: 'cubic-bezier(0.3, 0.7, 0.3, 1)',
+              fill: 'forwards'
+            }
+          )
+        })
+        // Reparto: del montón a cada puesto, de una en una.
+        shuffleTimers.push(
+          setTimeout(() => {
+            if (token !== shuffleToken) return
+            $('shuffleLive').textContent = t('robo.repartiendo')
+            tiles.forEach((tile, i) => {
+              const dest = destinations[i]
+              const from = JSON.parse(tile.dataset.gather)
+              tile.animate(
+                [
+                  from,
+                  place(
+                    (dest.x - 0.5) * rect.width,
+                    (dest.y - 0.5) * rect.height,
+                    0,
+                    0.62,
+                    0
+                  )
+                ],
+                {
+                  duration: 330,
+                  delay: i * 7,
+                  easing: 'cubic-bezier(0.3, 0.7, 0.3, 1)',
+                  fill: 'forwards'
+                }
+              )
+            })
+          }, gatherAt + 40)
+        )
+        shuffleTimers.push(
+          setTimeout(() => finishShuffle(token), gatherAt + 470)
+        )
+        return true
+      }
+
+      // Presentación de una mano nueva: primero barajar y
+      // repartir, después manos, mensaje de salida y turno. En
+      // local manda primero pasar el teléfono: el barajado
+      // espera a que quien sale pulse «Estoy listo», para que
+      // nadie vea las fichas del otro.
+      function presentNewHand() {
+        const state = getGameState()
+        if (state && isLocalMode(state)) {
+          maybeShowPassScreen()
+          if (!$('passScreen').classList.contains('hidden')) {
+            shufflePending = shuffleWanted()
+            return
+          }
+        }
+        const after = () => {
+          announceOpening()
           maybeScheduleAi()
-        }, 950)
+        }
+        if (!startShuffle(after)) after()
       }
 
       function enterGame(isNewMatch) {
@@ -1124,13 +1351,16 @@
         hideModal()
         resetDrawStreak()
         updateUI()
-        announceOpening()
-        // Al continuar una partida guardada justo en tu turno, el
-        // mensaje lo dice; no se queda el de la última máquina.
-        if (getGameState()?.board.tiles.length > 0) announceTurnMessage()
-        if (isNewMatch) maybeShuffle()
-        maybeShowPassScreen()
-        maybeScheduleAi()
+        if (isNewMatch) {
+          presentNewHand()
+        } else {
+          announceOpening()
+          // Al continuar una partida guardada justo en tu turno, el
+          // mensaje lo dice; no se queda el de la última máquina.
+          if (getGameState()?.board.tiles.length > 0) announceTurnMessage()
+          maybeShowPassScreen()
+          maybeScheduleAi()
+        }
         // Si volvemos a una mano ya terminada y anunciada, se reenseña el
         // cartel de resultado (por si se cerró) sin repetir sonido/confeti.
         const state = getGameState()
@@ -1166,21 +1396,19 @@
 
       function nextHand() {
         cancelPendingEnd(false)
+        cancelShuffle()
         restartGame()
         finishedResultShown = false
         persistSavedGame()
         hideModal()
         resetDrawStreak()
         updateUI()
-        announceOpening()
-        if (getGameState()?.board.tiles.length > 0) announceTurnMessage()
-        maybeShuffle()
-        maybeShowPassScreen()
-        maybeScheduleAi()
+        presentNewHand()
       }
 
       function resetMatch(applyCurrentSettings = false) {
         cancelPendingEnd(false)
+        cancelShuffle()
         if (applyCurrentSettings) {
           // Partida terminada: la siguiente es una partida nueva, así que
           // mandan los ajustes actuales (meta, reglas), no los de la
@@ -1195,11 +1423,7 @@
         hideModal()
         resetDrawStreak()
         updateUI()
-        announceOpening()
-        if (getGameState()?.board.tiles.length > 0) announceTurnMessage()
-        maybeShuffle()
-        maybeShowPassScreen()
-        maybeScheduleAi()
+        presentNewHand()
       }
 
       document.addEventListener('newGameRequested', () => {
@@ -1256,16 +1480,27 @@
           $('passScreen').classList.add('hidden')
           $('gameContainer').classList.remove('hidden')
           updateUI()
-          announceTurnMessage()
           if (shufflePending) {
             shufflePending = false
-            maybeShuffle()
+            if (!startShuffle(() => announceTurnMessage())) {
+              announceTurnMessage()
+            }
+          } else {
+            announceTurnMessage()
           }
         })
         $('modalClose').addEventListener('click', hideModal)
         $('btnBoardView').addEventListener('click', () => {
           applyBoardView(settings.boardView === 'large' ? 'full' : 'large')
         })
+        // Tocar la pantalla salta el barajado y el reparto.
+        $('gameContainer').addEventListener(
+          'pointerdown',
+          () => {
+            if (shuffleDone) finishShuffle(shuffleToken)
+          },
+          true
+        )
         // Tocar fuera de la mano y de los extremos cancela la
         // elección de lado (tocar otra ficha la cambia o la juega).
         $('gameContainer').addEventListener('click', (e) => {

@@ -324,6 +324,26 @@ export function cleanGameState(state) {
     }
   }
 
+  // Última ficha jugada (para el marco de la mesa). En
+  // guardados anteriores a 0.26.1 no venía: se deduce de la
+  // última acción si fue una colocación, y si no, sin marco
+  // hasta la siguiente jugada.
+  let lastPlayedTile = null;
+  if (state.lastPlayedTile !== undefined && state.lastPlayedTile !== null) {
+    const lp = state.lastPlayedTile;
+    if (
+      !lp || typeof lp !== "object" ||
+      !seats.includes(lp.seat) ||
+      !boardById.has(lp.tileId)
+    ) return null;
+    lastPlayedTile = { seat: lp.seat, tileId: lp.tileId };
+  } else if (boardTiles.length > 0) {
+    const m = /^([a-z0-9]+)_played_(\d+-\d+)_(left|right|first)$/.exec(lastAction);
+    if (m && seats.includes(m[1]) && boardById.has(m[2])) {
+      lastPlayedTile = { seat: m[1], tileId: m[2] };
+    }
+  }
+
   return {
     phase,
     mode,
@@ -338,6 +358,7 @@ export function cleanGameState(state) {
     stock,
     board: { tiles: boardTiles, leftValue, rightValue, history },
     lastAction,
+    lastPlayedTile,
     winner,
     winnerSeat: winnerSeat ?? null,
     matchWinner,

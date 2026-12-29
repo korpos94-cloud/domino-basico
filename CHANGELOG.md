@@ -19,6 +19,22 @@ en cada subida.
 
 ## Versiones
 
+### 0.26.1 — 29 de diciembre de 2026
+
+Corrección visual del barajado, que se veía raro: fichas
+transparentes con borde neón desparramadas mientras la mano ya
+estaba repartida. Ahora las fichas son sólidas, con el dorso del
+tema, se remueven en círculo en el centro de la mesa, se recogen
+y se reparten volando a cada puesto; las manos y el mensaje de
+salida aparecen al terminar el reparto. Tocando la pantalla se
+salta, y sigue desactivable en Ajustes y apagado con «menos
+movimiento». También cambia la marca de la última ficha jugada:
+fuera la estrella, ahora un pulso suave de luz al colocarse y un
+marco fino doble con muesca en la esquina hasta la siguiente
+jugada, con el color del puesto en parejas y ajuste propio en
+Ajustes («Marcar la última ficha jugada», activado por defecto).
+No cambia cómo se juega.
+
 > **Cambio de numeración (29 de diciembre de 2026):** hasta ahora contábamos las subidas de prueba y este juego iba por la «v26» interna (que venía de la «v25» que probó Petru, con el ritmo de máquinas ya dentro, más el aviso «Tu turno»). Desde hoy se usa el sistema serio de tres números y esa misma versión se ve como **0.26.0**. Es solo un cambio de nombre de la versión: no cambia cómo se juega.
 
 ### 0.26.0 — 29 de diciembre de 2026

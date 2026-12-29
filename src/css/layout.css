@@ -3166,41 +3166,79 @@ html[data-colorblind="on"] .control-btn:disabled {
 .control-buttons { gap: 6px; }
 .btn-surrender { color: var(--danger-soft); }
 
-/* Barajado: fichas boca abajo desparramadas que se recogen */
+/* Barajado como en una mesa de verdad (0.26.1): fichas sólidas
+   boca abajo con el dorso del tema —cuerpo claro, panel interior
+   del color del tema y marca central discreta, sin bordes neón
+   ni transparencias— que se extienden, se remueven en círculo,
+   se recogen y se reparten volando a cada puesto. La secuencia
+   la mueve index.html; mientras dura, las manos están ocultas
+   y solo aparecen al terminar el reparto. */
 .shuffle-overlay {
   position: absolute;
   inset: 0;
   z-index: 30;
   overflow: hidden;
   border-radius: inherit;
-  background: rgba(var(--overlay-rgb), 0.25);
+  background: radial-gradient(ellipse at center, rgba(var(--overlay-rgb), 0.12), rgba(var(--overlay-rgb), 0.32));
+  cursor: pointer;
+}
+.shuffle-tile,
+.opponent-tile .tile-back {
+  border-radius: 7px;
+  background: var(--tile-back-panel);
+  border: 1px solid var(--tile-back-border);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  box-shadow: 0 5px 12px var(--shadow-color), inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 .shuffle-tile {
   position: absolute;
-  width: 34px;
-  height: 68px;
-  border-radius: 7px;
-  background: var(--tile-back);
-  border: 2px solid var(--tile-back-border);
-  box-shadow: 0 6px 14px var(--shadow-color);
-  animation: shuffleSettle 0.9s cubic-bezier(0.22, 0.9, 0.32, 1) both;
+  left: 50%;
+  top: 50%;
+  will-change: transform, opacity;
 }
-.shuffle-tile::after {
+.shuffle-tile::before,
+.opponent-tile .tile-back::before {
+  content: "";
+  position: absolute;
+  inset: 12% 16%;
+  border-radius: 4px;
+  background: var(--tile-back-panel);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.shuffle-tile::after,
+.opponent-tile .tile-back::after {
   content: "";
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: 22%;
+  aspect-ratio: 1;
   background: var(--tile-back-dot);
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) rotate(45deg);
 }
-@keyframes shuffleSettle {
-  0% { opacity: 0; transform: translate(0, -26px) rotate(0deg) scale(0.7); }
-  35% { opacity: 1; }
-  70% { transform: translate(6px, 4px) rotate(var(--rot, 20deg)) scale(1.04); }
-  100% { opacity: 1; transform: translate(0, 0) rotate(var(--rot, 20deg)) scale(1); }
+.opponent-tile { position: relative; }
+.opponent-tile .tile-back {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* Mientras se baraja y se reparte no se ve ninguna mano ni el
+   mensaje de salida: aparecen al terminar, como en la mesa. */
+.game-container.is-dealing .hand-content,
+.game-container.is-dealing .hand-count,
+.game-container.is-dealing .pairs-rivals,
+.game-container.is-dealing .board-content,
+.game-container.is-dealing .board-view-btn,
+.game-container.is-dealing .game-message,
+.game-container.is-dealing .turn-chip,
+.game-container.is-dealing #stockCount {
+  visibility: hidden;
+}
+.game-container.is-dealing .player-hand-area,
+.game-container.is-dealing .ai-hand-area,
+.game-container.is-dealing .pairs-rivals,
+.game-container.is-dealing .control-panel {
+  pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .shuffle-overlay { display: none; }
@@ -3618,37 +3656,105 @@ html[data-colorblind="on"] .control-btn:disabled {
 
 /* --- Ritmo de parejas y ficha sin corte (v25) ---
    Puesto en turno iluminado con borde grueso (el ▶ va en el
-   nombre, desde ui.js) y última ficha colocada marcada con
-   ★ y contorno, para seguir la ronda máquina a máquina sin
-   depender solo del color. */
+   nombre, desde ui.js) para seguir la ronda máquina a máquina
+   sin depender solo del color. */
 .ai-hand-area.is-turn,
 .player-hand-area.is-turn {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.65);
 }
-.snake-tile.new-tile .domino-tile {
-  outline: 3px solid var(--accent);
-  outline-offset: 1px;
-}
-.last-tile-marker {
+
+/* --- Última ficha jugada: marco suave y pulso (0.26.1) ---
+   Sin estrella encima de los puntos: al colocarse, un pulso
+   suave de luz una sola vez, y después un marco fino doble
+   alrededor con una pequeña muesca triangular en la esquina
+   superior derecha, fuera de la ficha, hasta la siguiente
+   jugada. En parejas el marco lleva el color del puesto que
+   la jugó —el mismo punto de color que acompaña a su nombre—
+   además de la muesca, para no depender solo del color. Se
+   apaga en Ajustes («Marcar la última ficha jugada») y con
+   «menos movimiento» queda el marco estático, sin pulso. */
+.snake-tile.new-tile { --last-seat-color: var(--accent); z-index: 9; }
+.snake-tile.last-seat-player { --last-seat-color: var(--seat-player); }
+.snake-tile.last-seat-partner { --last-seat-color: var(--seat-partner); }
+.snake-tile.last-seat-rival1 { --last-seat-color: var(--seat-rival1); }
+.snake-tile.last-seat-rival2 { --last-seat-color: var(--seat-rival2); }
+.snake-tile.last-seat-opponent { --last-seat-color: var(--seat-opponent); }
+.last-tile-frame {
   position: absolute;
-  top: -9px;
-  right: -7px;
+  inset: -4px;
   z-index: 8;
-  width: 18px;
-  height: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: #111111;
-  color: #ffffff;
-  border: 2px solid #ffffff;
-  font-size: 11px;
-  line-height: 1;
+  border: 1.5px solid var(--last-seat-color);
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 1.5px rgba(var(--overlay-rgb), 0.55),
+    0 0 0 3px var(--last-seat-color);
   pointer-events: none;
 }
-html[data-colorblind="on"] .snake-tile.new-tile .domino-tile {
-  outline: 3px solid #ffffff;
-  box-shadow: 0 0 0 5px #111111;
+.last-tile-frame::after {
+  /* Muesca triangular fuera de la esquina superior derecha */
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-top: 8px solid var(--last-seat-color);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
 }
+@keyframes lastTilePulse {
+  0% {
+    box-shadow:
+      0 0 0 1.5px rgba(var(--overlay-rgb), 0.55),
+      0 0 0 3px var(--last-seat-color),
+      0 0 0 3px var(--last-seat-color);
+    opacity: 1;
+  }
+  100% {
+    box-shadow:
+      0 0 0 1.5px rgba(var(--overlay-rgb), 0.55),
+      0 0 0 3px var(--last-seat-color),
+      0 0 0 14px transparent;
+    opacity: 1;
+  }
+}
+.snake-tile.tile-just-placed .last-tile-frame {
+  animation: lastTilePulse 0.7s ease-out 1;
+}
+html[data-colorblind="on"] .last-tile-frame {
+  border-color: #ffffff;
+  box-shadow:
+    0 0 0 1.5px #111111,
+    0 0 0 3px #ffffff,
+    0 0 0 4.5px #111111;
+}
+html[data-colorblind="on"] .last-tile-frame::after {
+  border-top-color: #ffffff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .snake-tile.tile-just-placed .last-tile-frame { animation: none; }
+}
+/* Punto de color de cada puesto, junto a su nombre */
+.seat-dot {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+.pairs-rival.seat-rival1 .seat-dot { background: var(--seat-rival1); }
+.pairs-rival.seat-rival2 .seat-dot { background: var(--seat-rival2); }
+.hand-title[data-seat]::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  vertical-align: baseline;
+}
+.hand-title[data-seat="player"]::before { background: var(--seat-player); }
+.hand-title[data-seat="partner"]::before { background: var(--seat-partner); }
+.hand-title[data-seat="opponent"]::before { background: var(--seat-opponent); }

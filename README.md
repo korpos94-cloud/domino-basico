@@ -36,7 +36,8 @@ Desde el menú, en **Ajustes**:
 - Dificultad de la máquina, velocidad de la máquina (normal o rápida: en parejas las máquinas juegan una a una con pausa para seguir la ronda) y sonido (efectos de sonido; de momento no hay música de fondo).
 - Vista de la mesa: «Mesa completa» encoge las fichas para ver toda la cadena en serpiente; «Fichas grandes» las mantiene legibles y desplaza la vista siguiendo el extremo jugado. También se cambia con el botón de la propia mesa.
 - Tema visual: «Clásico» (tapete verde), «Madera y marfil» u «Oscuro moderno». Solo cambia los colores.
-- Animación de barajado al empezar cada mano: se puede desactivar, y se apaga sola si el teléfono pide menos movimiento.
+- Animación de barajado y reparto al empezar cada mano, como en una mesa de verdad (fichas sólidas con el dorso del tema, removido en círculo y reparto a cada puesto; tocando la pantalla se salta): se puede desactivar, y se apaga sola si el teléfono pide menos movimiento.
+- Marcar la última ficha jugada: pulso suave al colocarse y marco fino con muesca hasta la siguiente jugada (en parejas, con el color del puesto). Activado por defecto y cambiable en mitad de partida.
 - Idioma: español, inglés, francés, rumano, portugués o italiano. De momento solo el español tiene los textos completos; los demás están preparados y, mientras se traducen por tandas, lo que falte se ve en español. La primera vez se detecta el idioma del teléfono.
 
 Las reglas se eligen antes de empezar y quedan bloqueadas durante la partida en curso: para cambiarlas hay que abandonar la partida y empezar otra. El sonido, la velocidad de la máquina, la vista de la mesa, el tema y el idioma se pueden cambiar en cualquier momento, también en mitad de la partida. Los ajustes se guardan en el navegador.

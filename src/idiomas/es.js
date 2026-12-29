@@ -57,6 +57,7 @@ export default {
     "ajustes.velocidadRapida": "Rápida",
     "ajustes.sonido": "Sonido",
     "ajustes.barajado": "Animación de barajado",
+    "ajustes.marcarUltimaFicha": "Marcar la última ficha jugada",
     "ajustes.vistaMesa": "Vista de la mesa",
     "ajustes.vistaMesaCompleta": "Mesa completa",
     "ajustes.vistaFichasGrandes": "Fichas grandes",
@@ -111,8 +112,10 @@ export default {
       "En Ajustes, la «Ayuda para daltonismo» marca los extremos con símbolos (● y ▲) y las fichas jugables con ✓, para no depender solo del color. Se puede cambiar en mitad de la partida.",
     "como.aspectoFichas":
       "En Ajustes, el «Aspecto de las fichas» deja elegir entre «Clásicas» (solo puntos), «Puntos y número» (el número en la esquina de cada mitad) y «Solo números» (número grande en cada mitad, sin puntos, con tamaño ajustable), para quien le cuesta contar los puntos. También se puede cambiar en mitad de la partida.",
+    "como.ultimaFicha":
+      "La última ficha jugada se marca con un pulso suave de luz al colocarse y un marco fino con una muesca en la esquina, que se queda hasta la siguiente jugada; en parejas el marco lleva el color de quien la puso. En Ajustes, «Marcar la última ficha jugada» lo activa o desactiva, también en mitad de partida.",
     "como.barajado":
-      "Al empezar cada mano se barajan las fichas con una animación. Puedes desactivarla en Ajustes; también se apaga sola si tu teléfono pide menos movimiento.",
+      "Al empezar cada mano se barajan y reparten las fichas con una animación, como en una mesa de verdad; tocando la pantalla se salta. Puedes desactivarla en Ajustes; también se apaga sola si tu teléfono pide menos movimiento.",
     "como.velocidadMaquina":
       "En parejas las máquinas juegan una a una, con una pausa para ver quién juega y qué ficha pone. En Ajustes, «Velocidad de la máquina» puede ponerse rápida si prefieres menos espera.",
     "como.robar":
@@ -154,6 +157,7 @@ export default {
     "robo.pasarFrase": "No puedes jugar y el pozo está vacío",
     "robo.pasarFraseSinPozo": "No puedes jugar: en este modo se pasa",
     "robo.barajando": "Barajando las fichas…",
+    "robo.repartiendo": "Repartiendo las fichas…",
     "juego.pasar": "Pasar",
     "juego.pista": "Pista",
     "juego.pozo": "Pozo",

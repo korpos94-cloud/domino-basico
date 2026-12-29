@@ -276,6 +276,9 @@ function dealHand({
     stock,
     board: initBoard(),
     lastAction: "game_started",
+    // Última ficha colocada y quién la puso: manda en el marco
+    // suave de la mesa hasta la siguiente jugada.
+    lastPlayedTile: null,
     winner: null,
     winnerSeat: null,
     matchWinner: null,
@@ -567,6 +570,7 @@ export function playTile(who, tileId, side = null) {
   gameState.lastAction = isOpening
     ? `${who}_played_${tileId}_first`
     : `${who}_played_${tileId}_${playInfo.side}`;
+  gameState.lastPlayedTile = { seat: who, tileId };
   gameState.currentPlayer = nextSeat(who);
 
   if (hand.length === 0) {

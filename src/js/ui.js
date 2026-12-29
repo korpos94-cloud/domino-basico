@@ -72,6 +72,24 @@ export function getColorblindAid() {
 }
 
 /**
+ * Marcar la última ficha jugada: pulso suave al colocarse y
+ * marco fino doble con muesca hasta la siguiente jugada.
+ * Ajuste propio en Ajustes, activado por defecto y cambiable
+ * en mitad de partida; lo guarda index.html y nos lo pasa con
+ * setMarkLastTile(). Al apagarlo desaparecen pulso y marco;
+ * al encenderlo vuelve el marco sobre la última ficha.
+ */
+let markLastTile = true;
+
+export function setMarkLastTile(on) {
+  markLastTile = !!on;
+}
+
+export function getMarkLastTile() {
+  return markLastTile;
+}
+
+/**
  * Aspecto de las fichas, ajuste aparte de la ayuda para
  * daltonismo: 'clasicas' (solo puntos), 'puntos-numero' (puntos
  * con el número en la esquina) o 'solo-numeros' (número grande
@@ -483,6 +501,8 @@ function updateLabels() {
   const bottomArea = document.getElementById("playerHandArea");
   if (topArea) topArea.classList.toggle("is-turn", playing && gameState.currentPlayer === top);
   if (bottomArea) bottomArea.classList.toggle("is-turn", playing && gameState.currentPlayer === bottom);
+  if (opponentTitle) opponentTitle.dataset.seat = top;
+  if (playerTitle) playerTitle.dataset.seat = bottom;
   if (opponentTitle && playing && gameState.currentPlayer === top) {
     opponentTitle.textContent = "▶ " + opponentTitle.textContent;
   }
@@ -682,11 +702,17 @@ function updateBoard() {
   const offsetY = Math.max(pad, Math.floor((containerH - canvasH) / 2));
 
   const lastAction = gameState.lastAction || "";
-  const isNewTile = (p) =>
-    (lastAction.endsWith("_right") && p.end === "right") ||
-    ((lastAction.endsWith("_left") || lastAction.endsWith("_first")) &&
-      p.index === 0) ||
-    (lastAction.endsWith("_first") && p.index === openingIndex);
+  // Última ficha colocada: la que dice el estado, para que el
+  // marco aguante robos y pases hasta la siguiente jugada. En
+  // estados viejos sin ese dato se deduce de la última acción.
+  let lastPlayed = gameState.lastPlayedTile || null;
+  if (!lastPlayed) {
+    const m = /^([a-z0-9]+)_played_(\d+-\d+)_(left|right|first)$/.exec(
+      lastAction
+    );
+    if (m) lastPlayed = { seat: m[1], tileId: m[2] };
+  }
+  const isNewTile = (p) => !!lastPlayed && p.tile.id === lastPlayed.tileId;
 
   // La ficha recién colocada entra con una animación suave, pero solo
   // en el primer redibujado tras colocarla: los siguientes (girar el
@@ -724,7 +750,7 @@ function updateBoard() {
     tilesHTML += `
             <div class="tile-wrapper board-tile snake-tile ${
               p.isDouble ? "double-tile" : ""
-            } ${p.isCorner ? "corner-tile" : ""} ${isNewTile(p) ? "new-tile" : ""} ${
+            } ${p.isCorner ? "corner-tile" : ""} ${markLastTile && isNewTile(p) ? `new-tile last-seat-${lastPlayed.seat}` : ""} ${
               animatePlacement && isNewTile(p) ? "tile-just-placed" : ""
             } ${
               isEnd ? "board-end-tile" : ""
@@ -751,8 +777,8 @@ function updateBoard() {
                     style: "width:100%;height:100%;max-width:none;display:block",
                   }
                 )}${
-                  isNewTile(p)
-                    ? '<span class="last-tile-marker" aria-hidden="true">★</span>'
+                  markLastTile && isNewTile(p)
+                    ? '<span class="last-tile-frame" aria-hidden="true"></span>'
                     : ""
                 }${
                   isEnd
@@ -1031,9 +1057,10 @@ function updatePairsRivals() {
         .map(() => '<span class="rival-back" aria-hidden="true"></span>')
         .join("");
       return `
-        <div class="pairs-rival ${isTurn ? "is-turn" : ""}"
+        <div class="pairs-rival seat-${seat} ${isTurn ? "is-turn" : ""}"
              role="img"
              aria-label="${escapeHTML(t("ui.manoDe", { quien: label, n: hand.length }))}">
+          <span class="seat-dot" aria-hidden="true"></span>
           <span class="pairs-rival-name">${isTurn ? "▶ " : ""}${escapeHTML(label)}</span>
           <span class="pairs-rival-backs" aria-hidden="true">${backs}</span>
           <span class="pairs-rival-count">${escapeHTML(t("juego.fichas", { n: hand.length }))}</span>

@@ -687,7 +687,8 @@ ok(html.includes("announceMachineTurn"), "turno máquina anunciado");
 ok(html.includes("t('maquina.pasa'"), "pase máquina anunciado con su puesto");
 const uiJS = leer("src/js/ui.js");
 ok(uiJS.includes('classList.toggle("is-turn"'), "puesto en turno iluminado");
-ok(uiJS.includes("last-tile-marker"), "última ficha marcada con estrella");
+ok(uiJS.includes("last-tile-frame"), "última ficha marcada con marco, sin estrella");
+ok(!uiJS.includes("★"), "sin estrella en la mesa");
 ok(uiJS.includes('handRowStyle(true)'), "mano inferior con sitio para levantarse");
 const rellenoArriba = Number(uiJS.match(/"(\d+)px 6px 6px"/)?.[1]);
 const estadosCSS = leer("src/css/tiles-states.css");
@@ -701,7 +702,10 @@ ok(
 );
 const layoutCSS = leer("src/css/layout.css");
 ok(layoutCSS.includes(".ai-hand-area.is-turn"), "compañero/rival en turno con borde");
-ok(layoutCSS.includes(".last-tile-marker"), "estrella de última ficha con estilo");
+ok(layoutCSS.includes(".last-tile-frame"), "marco de última ficha con estilo");
+ok(layoutCSS.includes("lastTilePulse"), "pulso suave al colocar la última ficha");
+ok(layoutCSS.includes("--seat-partner") || leer("src/css/themes.css").includes("--seat-partner"), "color de puesto del compañero");
+ok(!layoutCSS.includes(".last-tile-marker"), "estrella retirada del CSS");
 
 // Cerrar durante la secuencia de máquinas: el estado guardado
 // queda en turno de una máquina y al reabrir sigue coherente.
@@ -821,12 +825,63 @@ for (const modo of ["ai", "block", "pairs"]) {
   jugarManoNueva(modo);
 }
 
+// --- Barajado nuevo y marco de última ficha (0.26.1) ---
+// Petru: fichas transparentes con bordes neón y mano ya repartida;
+// y la estrella no le convence: marco suave, pulso y ajuste.
+const temasCSS = leer("src/css/themes.css");
+ok(!temasCSS.includes("--tile-back-border: #f59e0b"), "sin borde neón ámbar en el dorso");
+ok(!temasCSS.includes("--tile-back-border: #a78bfa"), "sin borde neón violeta en el dorso");
+ok(temasCSS.includes("--tile-back-panel"), "dorso sólido con panel del tema");
+for (const tema of ["clasico", "madera", "oscuro"]) {
+  ok(
+    temasCSS.includes(`--seat-rival1`) && temasCSS.includes(`--seat-rival2`),
+    `colores de puesto definidos (${tema})`
+  );
+}
+ok(html.includes("function startShuffle"), "secuencia de barajado y reparto");
+ok(html.includes("function presentNewHand"), "primero barajar, después manos y salida");
+ok(html.includes("dealDestinations"), "reparto a cada puesto y al pozo");
+ok(html.includes("robo.repartiendo"), "lector de pantalla anuncia el reparto");
+ok(html.includes("finishShuffle(shuffleToken)"), "salto tocando la pantalla");
+ok(layoutCSS.includes(".game-container.is-dealing .hand-content"), "manos ocultas durante el reparto");
+ok(layoutCSS.includes(".shuffle-tile::before"), "ficha de barajado sólida con panel");
+ok(html.includes("markLastTile: true"), "marco activado por defecto");
+ok(html.includes("setMarkLastTile"), "ajuste del marco aplicado");
+ok(html.includes('id="setMarkLastTile"'), "interruptor del marco en Ajustes");
+ok(html.includes("ajustes.marcarUltimaFicha"), "texto del ajuste en idioma");
+igual(t("ajustes.marcarUltimaFicha"), "Marcar la última ficha jugada", "nombre del ajuste");
+ok(uiJS.includes("export function setMarkLastTile"), "ui recibe el ajuste del marco");
+ok(uiJS.includes("last-seat-"), "marco con color del puesto");
+ok(layoutCSS.includes("prefers-reduced-motion") && layoutCSS.includes(".last-tile-frame { animation: none; }"), "menos movimiento: marco sin pulso");
+
+// La última ficha jugada queda en el estado y sobrevive al
+// guardado en todos los modos; en guardados viejos se deduce.
+for (const modo of ["ai", "local", "pairs", "block", "block-local"]) {
+  sembrar(777 + modo.length);
+  initGame({ mode: modo, rules: { targetScore: 100 } });
+  igual(getGameState().lastPlayedTile, null, `${modo}: sin última ficha al repartir`);
+  unaAccion(modo);
+  const lp = getGameState().lastPlayedTile;
+  ok(lp && getGameState().board.tiles.some((f) => f.id === lp.tileId), `${modo}: última ficha en la mesa`);
+  const guardado = parseSave(serializeSave(getGameState(), { difficulty: "medium" }));
+  ok(guardado, `${modo}: guardar con última ficha`);
+  igual(guardado.state.lastPlayedTile.tileId, lp.tileId, `${modo}: última ficha guardada`);
+  igual(guardado.state.lastPlayedTile.seat, lp.seat, `${modo}: puesto guardado`);
+  const viejo = JSON.parse(serializeSave(getGameState(), { difficulty: "medium" }));
+  delete viejo.state.lastPlayedTile;
+  const restauradoViejo = parseSave(JSON.stringify(viejo));
+  ok(restauradoViejo, `${modo}: guardado viejo aceptado`);
+  igual(restauradoViejo.state.lastPlayedTile?.tileId, lp.tileId, `${modo}: última ficha deducida en guardado viejo`);
+  jugarManoNueva(modo);
+}
+
 // --- Service worker: precache nueva y versión subida ---
 const sw = leer("service-worker.js");
 ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
-ok(sw.includes("'domino-cache-v' + globalThis.VERSION_JUEGO"), "caché formada con la versión única");
+ok(sw.includes("'domino-cache-b' + globalThis.CACHE_BUILD_JUEGO"), "caché formada con el contador interno");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = 26;/.test(versionJS), "versión visible subida a v26");
+ok(/var VERSION = '0\.26\.1';/.test(versionJS), "versión visible 0.26.1");
+ok(/var CACHE_BUILD = 29;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 for (const ruta of [
   "./src/idiomas/es.js",
