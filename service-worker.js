@@ -18,7 +18,7 @@
 // número; el navegador detecta el cambio del archivo
 // importado y descarga la versión nueva entera.
 importScripts('./src/js/version.js');
-const CACHE_NAME = 'domino-cache-v' + globalThis.VERSION_JUEGO;
+const CACHE_NAME = 'domino-cache-b' + globalThis.CACHE_BUILD_JUEGO;
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

@@ -1,26 +1,32 @@
 /* ============================================================
    version.js — LA VERSIÓN DEL JUEGO (única fuente)
    ------------------------------------------------------------
-   Este número es el que se ve en pequeño en la esquina
-   inferior derecha (por ejemplo «v7») y también el de la memoria sin
-   conexión: service-worker.js importa este archivo y forma
-   el nombre de su caché con él.
+   VERSION es la versión visible, en pequeño en la esquina
+   inferior derecha, con el sistema serio de tres números:
+     0.x.y  antes de la primera publicación pública
+     1.0.0  primera publicación pública (itch.io)
+     1.1.0  funciones nuevas (sube el número del medio)
+     1.1.1  correcciones (sube el último número)
+     2.0.0  cambios grandes que rompen lo anterior
+   El historial y la explicación completa están en CHANGELOG.md.
 
-   Para publicar cualquier arreglo futuro, sube SOLO este
-   número (por ejemplo v7 → v8). No hay que tocar el indicador ni
-   el nombre de la caché a mano: ambos salen de aquí, y el
-   navegador detecta el cambio de este archivo importado
-   como una versión nueva del juego entero.
+   CACHE_BUILD es otra cosa: un contador interno, invisible,
+   que solo sirve para renovar la memoria sin conexión en cada
+   subida. Súbelo SIEMPRE que publiques cualquier cambio, aunque
+   la versión visible no cambie: así el teléfono descarga el
+   juego nuevo entero y nunca mezcla archivos viejos y nuevos.
    ============================================================ */
 
 (function () {
   'use strict';
 
-  var VERSION = 26;
+  var VERSION = '0.26.0';
+  var CACHE_BUILD = 27;
   globalThis.VERSION_JUEGO = VERSION;
+  globalThis.CACHE_BUILD_JUEGO = CACHE_BUILD;
 
   // En la memoria sin conexión no hay pantalla: solo se
-  // necesita el número. En la página se pone el indicador.
+  // necesitan los números. En la página se pone el indicador.
   if (typeof document === 'undefined' || !document.body) return;
   if (document.getElementById('version-juego')) return;
 

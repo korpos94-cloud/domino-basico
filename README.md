@@ -126,3 +126,23 @@ pantalla («Versión» y su número). El número vive en un único sitio,
 la caché sin conexión. Para publicar cualquier arreglo
 futuro basta subir ese número; no hay que tocar el indicador
 ni la caché a mano.
+
+## Cómo se numeran las versiones
+
+Este juego usa el sistema de versiones de tres números, como los
+programas serios. La versión se ve en pequeño en la esquina inferior
+derecha de la pantalla y su única fuente es `src/js/version.js`.
+
+- **0.x.y** — antes de la primera publicación pública: el juego se
+  está preparando y probando.
+- **1.0.0** — la primera publicación pública (en itch.io).
+- **1.1.0** — funciones nuevas: sube el número del medio.
+- **1.1.1** — correcciones de fallos: sube el último número.
+- **2.0.0** — cambios grandes que rompen lo anterior: sube el
+  primer número.
+
+El historial de qué lleva cada versión está en
+[CHANGELOG.md](CHANGELOG.md). Aparte va un contador interno e
+invisible (`CACHE_BUILD` en `version.js`) que solo renueva la
+memoria sin conexión en cada subida, para que el teléfono descargue
+siempre el juego nuevo entero.
