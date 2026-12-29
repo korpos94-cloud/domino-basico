@@ -19,6 +19,20 @@ en cada subida.
 
 ## Versiones
 
+### 0.26.4 — 29 de diciembre de 2026
+
+Dos ideas de Petru tras ver el barajado ya funcionando. Las
+ayudas para daltonismo salen fuera de las fichas: el ✓ de ficha
+jugable es ahora una insignia pegada a la esquina superior, sin
+tapar puntos ni números, y las etiquetas ●/▲ de los extremos
+libres buscan un hueco libre junto a su extremo o junto al hueco
+de colocación, sin pisar la cadena ni salirse de la mesa. La
+muesca de la última ficha ya estaba fuera y se queda. Y el
+barajado tiene sonido suave de fichas de verdad chocando flojito
+al remover, recoger y repartir, sintetizado sin archivos y a
+volumen bajo; respeta el ajuste de sonido y solo suena cuando
+el barajado se ve.
+
 ### 0.26.3 — 29 de diciembre de 2026
 
 El barajado seguía sin verse en el móvil de Petru aunque el

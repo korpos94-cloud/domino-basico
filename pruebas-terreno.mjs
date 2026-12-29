@@ -880,8 +880,8 @@ const sw = leer("service-worker.js");
 ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
 ok(sw.includes("'domino-cache-b' + globalThis.CACHE_BUILD_JUEGO"), "caché formada con el contador interno");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = '0\.26\.3';/.test(versionJS), "versión visible 0.26.3");
-ok(/var CACHE_BUILD = 31;/.test(versionJS), "contador de caché subido");
+ok(/var VERSION = '0\.26\.4';/.test(versionJS), "versión visible 0.26.4");
+ok(/var CACHE_BUILD = 32;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 for (const ruta of [
   "./src/idiomas/es.js",
@@ -927,6 +927,36 @@ igual(
   "aviso claro de menos movimiento"
 );
 ok(html.includes("aiReducedMotion()"), "el aviso lee el ajuste real del teléfono");
+
+// --- 0.26.4: ayudas fuera de la ficha y sonido del barajado ---
+{
+  const ui = leer("src/js/ui.js");
+  const css = leer("src/css/layout.css");
+  ok(ui.includes("chooseEndMarkerRect"), "etiquetas de extremo buscan hueco libre");
+  ok(!ui.includes('class="end-marker end-marker-${p.end}"'), "sin símbolo dentro de la ficha de extremo");
+  ok(css.includes("top: -15px"), "insignia ✓ fuera de la esquina");
+  ok(html.includes("playShuffleSound"), "sonido del barajado conectado");
+  ok(leer("src/js/audio.js").includes("playShuffleSound"), "sonido sintetizado sin archivos");
+  ok(html.includes("settings.sound && audioManager?.playShuffleSound"), "solo suena con el sonido encendido");
+  // Geometría: en una cadena apretada la etiqueta no pisa fichas.
+  const { chooseEndMarkerRect } = await import("./src/js/ui.js");
+  const tiles = [];
+  for (let row = 0; row < 4; row++)
+    for (let col = 0; col < 6; col++)
+      tiles.push({ x: col * 40, y: row * 44, w: 40, h: 20 });
+  const end = tiles[tiles.length - 1];
+  const label = chooseEndMarkerRect(end, tiles, 240, 176, 16);
+  const pisada = tiles.some(
+    (o) =>
+      Math.min(label.x + label.w, o.x + o.w) - Math.max(label.x, o.x) > 0 &&
+      Math.min(label.y + label.h, o.y + o.h) - Math.max(label.y, o.y) > 0
+  );
+  ok(!pisada, "la etiqueta no pisa ninguna ficha en cadena apretada");
+  ok(
+    label.x >= 0 && label.y >= 0 && label.x + label.w <= 240 && label.y + label.h <= 176,
+    "la etiqueta queda dentro de la mesa"
+  );
+}
 
 // --- Sintaxis de todos los JS y del script de index.html ---
 const archivosJS = ["service-worker.js"];

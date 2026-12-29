@@ -528,6 +528,7 @@
       let shuffleTimers = []
       let shuffleDone = null
       let shuffleStartedAt = 0
+      let shuffleSoundStop = null
       let confettiLaunchedForHand = -1
 
       const $ = (id) => document.getElementById(id)
@@ -1212,6 +1213,10 @@
       }
 
       function hideShuffle() {
+        // Si el barajado se salta o se cancela, su sonido para
+        // con él; al terminar natural ya ha acabado solo.
+        shuffleSoundStop?.()
+        shuffleSoundStop = null
         const overlay = $('shuffleOverlay')
         overlay.classList.add('hidden')
         overlay.innerHTML = ''
@@ -1329,6 +1334,17 @@
         label.className = 'shuffle-label'
         label.textContent = t('robo.barajando')
         overlay.appendChild(label)
+        // Sonido suave de fichas (0.26.4) solo si el barajado se
+        // ve y el sonido está encendido: remover, recoger y
+        // repartir, en las mismas fases que la animación.
+        if (settings.sound && audioManager?.playShuffleSound) {
+          audioManager.sfxEnabled = true
+          shuffleSoundStop = audioManager.playShuffleSound({
+            gatherAt: 1180,
+            dealAt: 1220,
+            totalMs: 1650
+          })
+        }
 
         const place = (x, y, rot, scale = 1, opacity = 1) => ({
           transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${scale})`,

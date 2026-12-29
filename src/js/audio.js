@@ -172,6 +172,107 @@ export class AudioManager {
     }
 
     /**
+     * Sonido suave del barajado (0.26.4, petición de Petru):
+     * fichas de verdad chocando flojito al remover, recoger y
+     * repartir, sintetizado con ruido filtrado y golpecitos
+     * cortos, sin archivos y a volumen bajo. Devuelve una
+     * función para pararlo si el barajado se salta o se cancela.
+     * Si el navegador bloquea el audio, falla en silencio.
+     * @param {{gatherAt?: number, dealAt?: number, totalMs?: number}} fases
+     *   Milisegundos de cada fase, como en la animación.
+     * @returns {Function} Parar el sonido ya.
+     */
+    playShuffleSound({ gatherAt = 1180, dealAt = 1220, totalMs = 1650 } = {}) {
+        const noop = () => {};
+        if (!this.sfxEnabled || !this.context) return noop;
+        try {
+            const ctx = this.context;
+            if (ctx.state === 'suspended') {
+                // El barajado llega tras tocar un modo, así que el
+                // navegador ya permite audio; si aun así lo
+                // bloquea, al terminar la animación se desconecta
+                // todo y no suena tarde de golpe.
+                ctx.resume()?.catch?.(() => {});
+            }
+            const master = ctx.createGain();
+            master.gain.value = Math.min(0.16, this.sfxVolume * 0.22);
+            master.connect(ctx.destination);
+
+            // Un segundo de ruido blanco reutilizable: cada choque
+            // es un pellizco de ruido pasado por un filtro agudo.
+            if (!this._noiseBuffer) {
+                const len = ctx.sampleRate;
+                this._noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+                const data = this._noiseBuffer.getChannelData(0);
+                for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+            }
+
+            const t0 = ctx.currentTime + 0.03;
+            let seed = 7;
+            const rnd = () => {
+                seed = (seed * 16807) % 2147483647;
+                return seed / 2147483647;
+            };
+            const clack = (atMs, strength) => {
+                const at = t0 + atMs / 1000;
+                const src = ctx.createBufferSource();
+                src.buffer = this._noiseBuffer;
+                src.playbackRate.value = 0.8 + rnd() * 0.5;
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 1700 + rnd() * 1700;
+                filter.Q.value = 1.1;
+                const gain = ctx.createGain();
+                gain.gain.setValueAtTime(0, at);
+                gain.gain.linearRampToValueAtTime(strength, at + 0.004);
+                gain.gain.exponentialRampToValueAtTime(0.0008, at + 0.045);
+                src.connect(filter).connect(gain).connect(master);
+                src.start(at, rnd() * 0.7, 0.07);
+                // Golpecito grave debajo, como la ficha contra la mesa.
+                const osc = ctx.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.value = 620 + rnd() * 260;
+                const og = ctx.createGain();
+                og.gain.setValueAtTime(strength * 0.35, at);
+                og.gain.exponentialRampToValueAtTime(0.0008, at + 0.05);
+                osc.connect(og).connect(master);
+                osc.start(at);
+                osc.stop(at + 0.06);
+            };
+
+            // Remover: choques irregulares y flojos, cada vez más
+            // seguidos hacia el final del removido.
+            let at = 60;
+            while (at < gatherAt - 140) {
+                clack(at, 0.10 + rnd() * 0.14);
+                at += 34 + rnd() * 52 - (at / gatherAt) * 18;
+            }
+            // Recoger en el montón: unos pocos choques más juntos.
+            for (let i = 0; i < 5; i++) {
+                clack(gatherAt - 110 + i * 26 + rnd() * 10, 0.16 + rnd() * 0.10);
+            }
+            // Repartir: un toque suave por ficha que sale volando.
+            const dealSpan = Math.max(120, totalMs - dealAt - 90);
+            for (let i = 0; i < 14; i++) {
+                clack(dealAt + (dealSpan * i) / 14 + rnd() * 12, 0.07 + rnd() * 0.07);
+            }
+
+            let stopped = false;
+            return () => {
+                if (stopped) return;
+                stopped = true;
+                try {
+                    master.gain.cancelScheduledValues(ctx.currentTime);
+                    master.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+                    setTimeout(() => master.disconnect(), 90);
+                } catch (e) { /* silencio */ }
+            };
+        } catch (e) {
+            return noop;
+        }
+    }
+
+    /**
      * Inicia la música de fondo
      */
     startMusic() {

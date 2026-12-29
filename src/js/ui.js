@@ -607,6 +607,62 @@ function fichasText(n) {
 }
 
 /**
+ * Sitio para la etiqueta ●/▲ de un extremo libre (ayuda para
+ * daltonismo, 0.26.4): fuera de la ficha y del hueco de
+ * colocación, como pidió Petru, para no tapar puntos ni números.
+ * Prueba los lados del rectángulo (centrada y pegada a cada
+ * esquina) y se queda con el primero que no pise ninguna ficha
+ * ni se salga del lienzo; si la cadena está muy apretada, el
+ * que menos pise. Rectángulos en píxeles del lienzo.
+ */
+export function chooseEndMarkerRect(rect, obstacles, canvasW, canvasH, size = 18) {
+  const gap = 3;
+  const cx = rect.x + rect.w / 2 - size / 2;
+  const cy = rect.y + rect.h / 2 - size / 2;
+  const candidates = [
+    { x: cx, y: rect.y - gap - size },
+    { x: rect.x, y: rect.y - gap - size },
+    { x: rect.x + rect.w - size, y: rect.y - gap - size },
+    { x: cx, y: rect.y + rect.h + gap },
+    { x: rect.x, y: rect.y + rect.h + gap },
+    { x: rect.x + rect.w - size, y: rect.y + rect.h + gap },
+    { x: rect.x - gap - size, y: cy },
+    { x: rect.x - gap - size, y: rect.y },
+    { x: rect.x - gap - size, y: rect.y + rect.h - size },
+    { x: rect.x + rect.w + gap, y: cy },
+    { x: rect.x + rect.w + gap, y: rect.y },
+    { x: rect.x + rect.w + gap, y: rect.y + rect.h - size },
+    { x: rect.x + rect.w + gap, y: rect.y - gap - size },
+    { x: rect.x - gap - size, y: rect.y - gap - size },
+    { x: rect.x + rect.w + gap, y: rect.y + rect.h + gap },
+    { x: rect.x - gap - size, y: rect.y + rect.h + gap },
+  ];
+  const overlapArea = (a, b) => {
+    const w = Math.min(a.x + size, b.x + b.w) - Math.max(a.x, b.x);
+    const h = Math.min(a.y + size, b.y + b.h) - Math.max(a.y, b.y);
+    return w > 0 && h > 0 ? w * h : 0;
+  };
+  let best = candidates[0];
+  let bestScore = Infinity;
+  candidates.forEach((c, i) => {
+    let score = i * 0.01;
+    for (const o of obstacles) score += overlapArea(c, o);
+    // Salirse del lienzo penaliza el doble: la etiqueta debe
+    // verse entera dentro de la mesa siempre que haya un hueco.
+    const outW =
+      Math.max(0, -c.x) + Math.max(0, c.x + size - canvasW);
+    const outH =
+      Math.max(0, -c.y) + Math.max(0, c.y + size - canvasH);
+    score += (outW * size + outH * size) * 2;
+    if (score < bestScore) {
+      bestScore = score;
+      best = c;
+    }
+  });
+  return { x: best.x, y: best.y, w: size, h: size };
+}
+
+/**
  * Renderiza la mesa de juego en serpiente: la ficha de salida en el
  * centro, la cadena crece a los dos lados y gira en los bordes como
  * en una mesa de verdad (ver snake-layout.js). Los extremos libres
@@ -785,10 +841,6 @@ function updateBoard() {
                   markLastTile && isNewTile(p)
                     ? '<span class="last-tile-frame" aria-hidden="true"></span>'
                     : ""
-                }${
-                  isEnd
-                    ? `<span class="end-marker end-marker-${p.end}" aria-hidden="true">${p.end === "left" ? "●" : "▲"}</span>`
-                    : ""
                 }
             </div>`;
   });
@@ -804,8 +856,39 @@ function updateBoard() {
                         : "ui.colocarExtremoDerecho"
                     )}"
                     onclick="window.handleEndClick && window.handleEndClick('${side}')"
-                    style="${pos(slot)}"><span class="end-marker end-marker-${side}" aria-hidden="true">${side === "left" ? "●" : "▲"}</span></button>`;
+                    style="${pos(slot)}"></button>`;
   });
+
+  // Etiquetas ●/▲ de los extremos libres, fuera de las fichas
+  // y de los huecos (0.26.4, idea de Petru): buscan un sitio
+  // libre junto a su extremo sin tapar la cadena. Van siempre
+  // en el dibujo; el CSS las enseña solo con la ayuda activada.
+  const rectOfPlacement = (p) => ({
+    x: (p.x - drawBounds.minX) * unit,
+    y: (p.y - drawBounds.minY) * unit,
+    w: p.w * unit,
+    h: p.h * unit,
+  });
+  const obstacles = [
+    ...placements.map(rectOfPlacement),
+    ...ghostSlots.filter(({ slot }) => slot).map(({ slot }) => rectOfPlacement(slot)),
+  ];
+  const labelTargets = [
+    ...placements
+      .filter((p) => p.end !== null)
+      .map((p) => ({ side: p.end, rect: rectOfPlacement(p) })),
+    ...ghostSlots
+      .filter(({ slot }) => slot)
+      .map(({ side, slot }) => ({ side, rect: rectOfPlacement(slot) })),
+  ];
+  for (const { side, rect } of labelTargets) {
+    // En cadena muy apretada la etiqueta encoge un poco para
+    // caber en el hueco entre filas sin pisar fichas.
+    const labelSize = Math.max(14, Math.min(18, unit * 0.8));
+    const label = chooseEndMarkerRect(rect, obstacles, canvasW, canvasH, labelSize);
+    obstacles.push(label);
+    tilesHTML += `<span class="end-marker end-marker-${side}" aria-hidden="true" style="left:${label.x.toFixed(1)}px;top:${label.y.toFixed(1)}px;width:${label.w.toFixed(1)}px;height:${label.h.toFixed(1)}px;font-size:${(label.w * 0.62).toFixed(1)}px">${side === "left" ? "●" : "▲"}</span>`;
+  }
 
   const boardHTML = `
     <div class="board-wrapper snake-wrap" style="display:block;width:100%;height:100%">
@@ -868,7 +951,14 @@ function handRowStyle(player = false) {
   // de las jugables y la elegida: con 3 px la ficha se cortaba
   // por el borde superior en vertical y en horizontal (v23,
   // capturas de Petru). La de arriba, boca abajo, no se levanta.
-  const padding = player ? "14px 6px 6px" : "3px 4px";
+  // Con la ayuda para daltonismo, la insignia ✓ va fuera de la
+  // esquina superior de la ficha (0.26.4): la fila reserva unos
+  // píxeles más arriba para que no se corte con el levantamiento.
+  const padding = player
+    ? colorblindAid
+      ? "24px 8px 6px"
+      : "14px 6px 6px"
+    : "3px 4px";
   return (
     "display:flex;align-items:center;justify-content:center;" +
     "flex-wrap:nowrap;width:100%;max-width:100%;overflow:hidden;" +

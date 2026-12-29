@@ -2843,14 +2843,19 @@ input[type="checkbox"]:focus-visible {
    jugables con ✓ y levantadas, turno y marcador con símbolo y
    texto, y botones apagados en gris con borde discontinuo.
    Los distintivos van en blanco y negro a propósito: contrastan
-   igual en los tres temas (clásico, madera y oscuro). */
+   igual en los tres temas (clásico, madera y oscuro). Desde la
+   0.26.4 van FUERA de las fichas (idea de Petru): la etiqueta
+   ●/▲ busca un hueco libre junto a su extremo (ui.js) y el ✓
+   es una insignia pegada a la esquina superior, sin tapar
+   puntos ni números. */
 .end-marker {
   display: none;
 }
 
 html[data-colorblind="on"] .end-marker {
   position: absolute;
-  z-index: 7;
+  z-index: 9;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2863,18 +2868,6 @@ html[data-colorblind="on"] .end-marker {
   font-weight: 700;
   line-height: 1;
   pointer-events: none;
-}
-
-html[data-colorblind="on"] .snake-tile .end-marker {
-  top: -9px;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-html[data-colorblind="on"] .board-end-target .end-marker {
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
 }
 
 html[data-colorblind="on"] .end-marker-left {
@@ -2907,8 +2900,10 @@ html[data-colorblind="on"] .board-end-target[data-end="right"] {
   background: rgba(0, 0, 0, 0.28);
 }
 
-/* Fichas jugables: ✓ en distintivo blanco y negro, borde doble
-   blanco/negro y un poco levantadas. La elegida, borde doble. */
+/* Fichas jugables: ✓ en insignia fuera de la esquina superior
+   (0.26.4), borde doble blanco/negro y un poco levantadas. La
+   fila de la mano reserva sitio arriba para la insignia (ui.js).
+   La elegida, borde doble. */
 .playable-indicator {
   color: transparent;
   font-size: 0;
@@ -2920,8 +2915,10 @@ html[data-colorblind="on"] .playable-indicator {
   justify-content: center;
   width: 18px;
   height: 18px;
-  top: 2px;
-  right: 2px;
+  top: -15px;
+  right: -7px;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
   background: #111111;
   color: #ffffff;
   border: 2px solid #ffffff;

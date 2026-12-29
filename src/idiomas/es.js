@@ -113,7 +113,7 @@ export default {
     "como.tema":
       "En Ajustes también puedes elegir el tema: «Clásico», «Madera y marfil» u «Oscuro moderno». Solo cambia los colores, se puede cambiar en mitad de la partida y queda guardado.",
     "como.daltonismo":
-      "En Ajustes, la «Ayuda para daltonismo» marca los extremos con símbolos (● y ▲) y las fichas jugables con ✓, para no depender solo del color. Se puede cambiar en mitad de la partida.",
+      "En Ajustes, la «Ayuda para daltonismo» marca los extremos con símbolos (● y ▲) en etiquetas fuera de las fichas y las fichas jugables con un ✓ en una insignia fuera de la esquina, para no depender solo del color ni tapar los puntos. Se puede cambiar en mitad de la partida.",
     "como.aspectoFichas":
       "En Ajustes, el «Aspecto de las fichas» deja elegir entre «Clásicas» (solo puntos), «Puntos y número» (el número en la esquina de cada mitad) y «Solo números» (número grande en cada mitad, sin puntos, con tamaño ajustable), para quien le cuesta contar los puntos. También se puede cambiar en mitad de la partida.",
     "como.ultimaFicha":
