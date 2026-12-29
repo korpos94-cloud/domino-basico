@@ -19,6 +19,23 @@ en cada subida.
 
 ## Versiones
 
+### 0.27.0 — 29 de diciembre de 2026
+
+Inglés completo antes de publicar en itch.io, decisión de
+Petru: «Inglés completo antes de publicar, resto después».
+Todos los textos del juego están traducidos en
+`src/idiomas/en.js` —menú, ajustes, «Cómo se juega» por
+secciones, leyenda de daltonismo, mensajes de turno, robo y
+pase, fin de mano, parejas, Block y lector de pantalla— con
+inglés natural de juego («Your turn», «Draw a tile»,
+«Partner», «Rivals»). Al elegir English no queda ningún texto
+en español, y con el teléfono en inglés el juego arranca en
+inglés. Francés, rumano, portugués e italiano siguen
+preparados con caída al español y vendrán en tandas después
+de publicar, como 1.1.0, revisados por Petru. La descripción
+de la página de itch.io queda bilingüe y declara español e
+inglés.
+
 ### 0.26.7 — 29 de diciembre de 2026
 
 Dos cosas de Petru. Al arrastrar, el centro imaginario de la

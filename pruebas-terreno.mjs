@@ -526,7 +526,21 @@ igual(ro.nombre, "Română", "nombre nativo ro");
 igual(pt.nombre, "Português", "nombre nativo pt");
 igual(it.nombre, "Italiano", "nombre nativo it");
 ok(Object.keys(es.textos).length > 100, "español completo");
-for (const idioma of [en, fr, ro, pt, it]) {
+// Inglés completo desde la 0.27.0: mismas claves que el español,
+// mismos huecos {nombre} y ningún texto en español.
+igual(
+  Object.keys(en.textos).length,
+  Object.keys(es.textos).length,
+  "inglés: mismo número de claves que el español"
+);
+const huecos = (texto) =>
+  [...texto.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
+for (const clave of Object.keys(es.textos)) {
+  ok(clave in en.textos, `inglés: existe la clave ${clave}`);
+  igual(huecos(en.textos[clave]), huecos(es.textos[clave]), `inglés: huecos de ${clave}`);
+  ok(!/[áéíóúñ¡¿]/.test(en.textos[clave]), `inglés: sin español en ${clave}`);
+}
+for (const idioma of [fr, ro, pt, it]) {
   igual(Object.keys(idioma.textos).length, 0, `${idioma.codigo}: aún sin traducir`);
 }
 
@@ -540,20 +554,26 @@ igual(detectarIdioma([null, 42, "it-IT"]), "it", "detectar: entradas raras");
 
 igual(setIdioma("en"), "en", "elegir inglés");
 igual(getIdioma(), "en", "idioma elegido guardado en el motor");
-igual(t("menu.ajustes"), "Ajustes", "sin traducción: cae al español");
-igual(idiomaEfectivo(), "es", "sin textos, el idioma efectivo es español");
+igual(t("menu.ajustes"), "Settings", "inglés: texto traducido");
+igual(t("mensaje.tuTurno"), "Your turn.", "inglés: tu turno");
+igual(t("juego.robarUna"), "Draw a tile", "inglés: robar una ficha");
+igual(idiomaEfectivo(), "en", "con textos, el idioma efectivo es inglés");
 igual(t("clave.que.no.existe"), "clave.que.no.existe", "clave desconocida: se devuelve tal cual");
 igual(
   t("menu.continuarDetalle", {
     mano: 2,
-    jugador: "Tú",
+    jugador: "You",
     puntosJugador: 30,
-    oponente: "IA",
+    oponente: "AI",
     puntosOponente: 12,
   }),
-  "▶️ Continuar partida (mano 2 · Tú 30 – IA 12)",
+  "▶️ Continue game (hand 2 · You 30 – AI 12)",
   "parámetros {nombre} se rellenan"
 );
+// Los idiomas aún sin traducir siguen cayendo al español.
+igual(setIdioma("fr"), "fr", "elegir francés");
+igual(t("menu.ajustes"), "Ajustes", "sin traducción: cae al español");
+igual(idiomaEfectivo(), "es", "sin textos, el idioma efectivo es español");
 igual(setIdioma("xx"), "es", "idioma no válido: español");
 igual(setIdioma("es"), "es", "volver al español");
 igual(t("menu.ajustes"), "Ajustes", "texto en español");
@@ -651,6 +671,9 @@ setIdioma("it");
 aplicarTextos(pantalla);
 igual(JSON.stringify(getGameState()), estadoAntes, "cambiar idioma no toca la partida");
 igual(t("mensaje.pistaNingunaRoba"), "Ninguna ficha encaja: roba del pozo.", "mensaje nuevo tras cambiar");
+setIdioma("en");
+igual(JSON.stringify(getGameState()), estadoAntes, "cambiar a inglés no toca la partida");
+igual(t("mensaje.pistaNingunaRoba"), "No tile matches: draw from the boneyard.", "mensaje en inglés tras cambiar");
 jugarMano("ai");
 setIdioma("es");
 
@@ -880,8 +903,8 @@ const sw = leer("service-worker.js");
 ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
 ok(sw.includes("'domino-cache-b' + globalThis.CACHE_BUILD_JUEGO"), "caché formada con el contador interno");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = '0\.26\.7';/.test(versionJS), "versión visible 0.26.7");
-ok(/var CACHE_BUILD = 35;/.test(versionJS), "contador de caché subido");
+ok(/var VERSION = '0\.27\.0';/.test(versionJS), "versión visible 0.27.0");
+ok(/var CACHE_BUILD = 36;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 for (const ruta of [
   "./src/idiomas/es.js",

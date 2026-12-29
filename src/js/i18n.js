@@ -3,9 +3,10 @@
  *
  * Los textos viven en archivos separados (src/idiomas/es.js,
  * en.js, fr.js, ro.js, pt.js, it.js), cada uno con su código,
- * su nombre nativo y su diccionario de textos. Hoy solo el
- * español está completo; los demás están preparados para
- * rellenarse por tandas. Si en el idioma elegido falta un
+ * su nombre nativo y su diccionario de textos. El español y
+ * el inglés están completos; francés, rumano, portugués e
+ * italiano están preparados para rellenarse por tandas. Si en
+ * el idioma elegido falta un
  * texto, se enseña el español, y si tampoco estuviera en
  * español se devuelve la clave (así un olvido se ve en las
  * pruebas y no queda un hueco en blanco en la pantalla).
