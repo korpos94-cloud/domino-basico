@@ -19,6 +19,27 @@ en cada subida.
 
 ## Versiones
 
+### 0.27.1 — 29 de diciembre de 2026
+
+Tapete liso en la primera versión, decisión de Petru:
+«Te pedí anteriormente un tapete decorado porque olvidé que
+los tradicionales de dominó son verde liso enteros, ya veo
+que en una primera versión no encaja. Posteriormente sí, le
+pondremos decoraciones florales, navideñas, de animales,
+etc, incluso a las fichas, pero no ahora.» Fuera la
+decoración del tapete de la 0.26.7 —cenefa, pespunte, patrón
+y medallón— y fuera también los márgenes anchos que en su
+captura reducían mucho la zona jugable. La superficie de
+juego es ahora lisa y entera a todo lo ancho y alto
+disponible, verde liso en Clásico y superficie lisa acorde
+a cada tema en Madera y marfil y Oscuro moderno, con solo un
+marco fino de mesa. Pozo, mensaje de turno y botón de vista
+flotan en las esquinas sobre la superficie, sin reservar
+franjas, y la cadena es protagonista con el tamaño de antes
+del tapete. El sistema de variables por tema queda
+preparado para las decoraciones futuras, sin aplicar
+ninguna ahora.
+
 ### 0.27.0 — 29 de diciembre de 2026
 
 Inglés completo antes de publicar en itch.io, decisión de

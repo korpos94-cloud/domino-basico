@@ -4086,59 +4086,44 @@ body.tile-dragging .empty-board-message.drag-over {
 }
 
 /* ============================================
-   TAPETE SOBRE LA MESA (0.26.7, idea de Petru)
-   La mesa es el mueble/marco con su color por
-   tema; el tapete es la superficie central de
-   juego donde va la cadena, con cenefa, patrón
-   suave y motivo central tenue. El pozo y los
-   botones de la mesa quedan fuera del tapete,
-   sobre el margen de mesa de la derecha y de
-   abajo. Cada tema define sus variables --mat-*
-   en themes.css; un tema futuro solo rellena su
-   ficha. Sin imágenes: CSS ligero.
+   TAPETE LISO SOBRE LA MESA (0.27.1)
+   Decisión de Petru: los tapetes tradicionales
+   de dominó son verde liso enteros y en una
+   primera versión la decoración no encaja. La
+   superficie de juego es lisa y entera a todo
+   lo ancho y alto disponible, con solo un
+   marco fino de mesa alrededor, como la mesa
+   grande protagonista de la referencia que
+   probó Petru, sin copiarla. Sin cenefa, sin
+   pespunte, sin patrón y sin medallón. Pozo,
+   mensaje y botón de vista flotan en las
+   esquinas sobre la superficie, sin reservar
+   franjas que encogan la cadena. El sistema
+   de variables --mat-* por tema queda
+   preparado para decoraciones futuras
+   (florales, navideñas, de animales, incluso
+   en las fichas), sin aplicar ninguna ahora.
    ============================================ */
-.board-area::before,
-.board-area::after {
+.board-area::before {
   content: '';
   position: absolute;
+  inset: 4px;
+  border-radius: 12px;
   pointer-events: none;
   z-index: 0;
+  background: var(--mat-bg);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
 }
-/* El tapete: fondo y patrón del tema, cenefa y
-   medallón central tenue que no compite con
-   las fichas. */
-.board-area::before {
-  inset: 70px 12px 44px 12px;
-  border-radius: 12px;
-  border: 2px solid var(--mat-border);
-  background:
-    radial-gradient(circle at center, transparent 0 52px, var(--mat-motif) 53px 55px, transparent 56px),
-    radial-gradient(circle at center, var(--mat-motif-soft) 0 36px, transparent 37px),
-    var(--mat-pattern),
-    var(--mat-bg);
-  background-size: auto, auto, var(--mat-pattern-size, auto), auto;
-  box-shadow:
-    inset 0 0 0 2px rgba(0, 0, 0, 0.22),
-    inset 0 0 34px rgba(0, 0, 0, 0.28),
-    0 2px 8px rgba(0, 0, 0, 0.3);
-}
-/* Pespunte interior de la cenefa. */
-.board-area::after {
-  inset: 78px 20px 52px 20px;
-  border-radius: 9px;
-  border: 1.5px dashed var(--mat-stitch);
-}
-/* La cadena vive sobre el tapete: el área de
-   juego deja fuera la franja superior del pozo
-   y la inferior de botones y mensaje, sin
-   estrechar la mesa por los lados. */
+/* La cadena vive sobre el tapete y recupera
+   todo el espacio de la mesa: solo un respiro
+   mínimo para que las fichas no toquen el
+   borde. */
 .board-content {
   position: relative;
   z-index: 1;
-  padding: 76px 18px 50px 18px;
+  padding: 6px;
 }
 @media (orientation: landscape) and (max-width: 1000px) and (max-height: 600px) {
-  .board-area::before { inset: 8px 62px 32px 10px; }
-  .board-area::after { inset: 15px 69px 39px 17px; }
-  .board-content { padding: 14px 68px 38px 16px; }
+  .board-area::before { inset: 3px; }
+  .board-content { padding: 5px; }
 }
