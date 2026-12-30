@@ -2056,7 +2056,11 @@
     overflow-y: auto;
     display: grid;
     grid-template-columns: minmax(190px, 0.85fr) minmax(280px, 1.15fr);
-    grid-template-rows: auto auto 1fr auto;
+    /* La fila de botones nunca puede encoger por debajo de su
+       contenido: con «1fr» a secas, al abrir un panel la columna
+       de botones desbordaba centrada y se mezclaba con el panel
+       (visto en el móvil de Petru, 0.30.8). */
+    grid-template-rows: auto auto minmax(min-content, 1fr) auto;
     column-gap: 18px;
     row-gap: 8px;
     padding: 14px 18px;
@@ -2080,7 +2084,7 @@
   .menu-buttons {
     grid-column: 2;
     grid-row: 1 / 4;
-    align-self: center;
+    align-self: start;
     gap: 6px;
   }
 
@@ -2091,12 +2095,16 @@
   }
 
   .settings-panel,
-  .howto-panel {
+  .howto-panel,
+  .stats-panel {
     grid-column: 1 / -1;
     grid-row: 4;
     padding: 10px 12px;
     gap: 8px;
     font-size: 0.84rem;
+    /* Fondo casi opaco: nada del menú se transparenta a través
+       del panel abierto. */
+    background: rgba(var(--overlay-rgb), 0.94);
   }
 
   .settings-panel {
@@ -2106,6 +2114,7 @@
   }
 
   .settings-panel h2,
+  .settings-panel h3,
   .settings-panel .settings-note,
   .settings-panel #btnAbandon {
     grid-column: 1 / -1;

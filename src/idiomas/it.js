@@ -76,6 +76,11 @@ export default {
     "ajustes.tonoCascabelesPetru": "Campanelli di Petru",
     "ajustes.tonoCascabelesSintetizados": "Campanelli sintetizzati",
     "ajustes.tonoMadera": "Legno morbido",
+    "ajustes.tonoRobo": "Suono di pesca dal tallone",
+    "ajustes.roboDeslizar": "Scorrimento dolce",
+    "ajustes.roboMadera": "Legno che scorre",
+    "ajustes.roboCascabel": "Campanellino lieve",
+    "ajustes.roboNoche": "Suono notturno",
     "ajustes.barajado": "Animazione del mescolamento",
     "ajustes.barajadoMenosMovimiento":
       "Il tuo telefono chiede meno movimento: il mescolamento è spento anche se l'interruttore è acceso.",

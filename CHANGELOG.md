@@ -19,6 +19,44 @@ en cada subida.
 
 ## Versiones
 
+### 0.30.11 — 30 de diciembre de 2026
+
+Todos los sonidos mejorados y adaptados por tema (Petru).
+Cada acción tiene su melodía corta y suave en la voz del
+tema —Clásico cálida, Madera grave con golpecito, Oscuro
+tenue y espaciada, Navidad brillante con cascabelito—:
+seleccionar ficha, poder ponerla en ambos lados (una nota
+a cada oído), soltar la elección, pasar, pista y pista sin
+jugada, deshacer, volver al menú, abrir y cerrar paneles,
+preguntar antes de rendirse/reiniciar/abandonar/borrar,
+confirmar, cancelar, empezar y siguiente mano, tu turno,
+vista de la mesa, sonido y música al encender, código
+especial, dado y trineo, guía, ajustes, victoria, derrota,
+cierre y jugada inválida. Fuera las ondas cuadradas y de
+sierra ásperas, incluido el tono clásico al colocar.
+Respeta sonido sí/no y el volumen de efectos. Solo local.
+
+### 0.30.10 — 30 de diciembre de 2026
+
+Correcciones en horizontal (Petru, probando la 0.30.8 instalada
+desde Chrome): al abrir Ajustes o Cómo se juega, los botones del
+menú se mezclaban con el panel. La fila de botones ya no encoge
+por debajo de su contenido y los paneles tienen fondo casi opaco,
+así nada se transparenta. Estadísticas en horizontal ocupaba una
+columna estrecha con medio pantalla vacía: ahora el panel usa
+todo el ancho y el contenido va en dos columnas, historial
+incluido. En vertical no cambia nada.
+
+### 0.30.9 — 30 de diciembre de 2026
+
+Sonido al robar del pozo pulido (Petru: el anterior era
+demasiado ruidoso y feo). Fuera el tono de sierra; ahora son
+sonidos suaves sintetizados a volumen bajo, elegibles en
+Ajustes > Sonido con escucha previa: automático según el tema
+(cascabel flojito en Navidad, deslizar suave en Clásico,
+madera al deslizar en Madera y barrido de noche en Oscuro) o
+cualquiera de los cuatro fijo en todos los temas.
+
 ### 0.30.8 — 30 de diciembre de 2026
 
 Sección «Sonido» en Ajustes: sonido activado o no, música de

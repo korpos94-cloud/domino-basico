@@ -77,6 +77,11 @@ export default {
     "ajustes.tonoCascabelesPetru": "Clopoțeii lui Petru",
     "ajustes.tonoCascabelesSintetizados": "Clopoței sintetizați",
     "ajustes.tonoMadera": "Lemn moale",
+    "ajustes.tonoRobo": "Sunet la luarea din grămadă",
+    "ajustes.roboDeslizar": "Alunecare ușoară",
+    "ajustes.roboMadera": "Lemn care alunecă",
+    "ajustes.roboCascabel": "Clopoțel slab",
+    "ajustes.roboNoche": "Sunet de noapte",
     "ajustes.barajado": "Animația de amestecare",
     "ajustes.barajadoMenosMovimiento":
       "Telefonul tău cere mai puțină mișcare: amestecarea este oprită chiar dacă întrerupătorul este pornit.",

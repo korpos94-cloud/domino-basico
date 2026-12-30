@@ -78,6 +78,11 @@ export default {
     "ajustes.tonoCascabelesPetru": "Grelots de Petru",
     "ajustes.tonoCascabelesSintetizados": "Grelots synthétisés",
     "ajustes.tonoMadera": "Bois doux",
+    "ajustes.tonoRobo": "Son de pioche",
+    "ajustes.roboDeslizar": "Glissement doux",
+    "ajustes.roboMadera": "Bois qui glisse",
+    "ajustes.roboCascabel": "Grelot léger",
+    "ajustes.roboNoche": "Balayage nocturne",
     "ajustes.barajado": "Animation de mélange",
     "ajustes.barajadoMenosMovimiento":
       "Ton téléphone demande moins d'animations : le mélange est désactivé même si l'interrupteur est activé.",

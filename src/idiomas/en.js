@@ -74,6 +74,11 @@ export default {
     "ajustes.tonoCascabelesPetru": "Petru's sleigh bells",
     "ajustes.tonoCascabelesSintetizados": "Synthesised sleigh bells",
     "ajustes.tonoMadera": "Soft wood",
+    "ajustes.tonoRobo": "Draw-from-boneyard sound",
+    "ajustes.roboDeslizar": "Soft slide",
+    "ajustes.roboMadera": "Wooden slide",
+    "ajustes.roboCascabel": "Faint jingle",
+    "ajustes.roboNoche": "Night sweep",
     "ajustes.barajado": "Shuffle animation",
     "ajustes.barajadoMenosMovimiento":
       "Your phone asks for reduced motion: shuffling is off even though the switch is on.",

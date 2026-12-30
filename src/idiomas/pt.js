@@ -76,6 +76,11 @@ export default {
     "ajustes.tonoCascabelesPetru": "Guizos de Petru",
     "ajustes.tonoCascabelesSintetizados": "Guizos sintetizados",
     "ajustes.tonoMadera": "Madeira suave",
+    "ajustes.tonoRobo": "Som ao comprar do monte",
+    "ajustes.roboDeslizar": "Deslizar suave",
+    "ajustes.roboMadera": "Madeira a deslizar",
+    "ajustes.roboCascabel": "Guizo leve",
+    "ajustes.roboNoche": "Varredura noturna",
     "ajustes.barajado": "Animação de baralhar",
     "ajustes.barajadoMenosMovimiento":
       "O teu telemóvel pede menos movimento: o baralhar está desligado mesmo com o interruptor ligado.",

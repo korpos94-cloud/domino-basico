@@ -33,7 +33,7 @@ Desde el menú, en **Ajustes**:
 - Al no poder jugar: robar hasta poder jugar, o robar una ficha y pasar.
 - Quién sale en cada mano: se alterna la salida, o sale quien ganó la mano anterior.
 - Puntos si hay cierre: los puntos del rival, o solo la diferencia.
-- Dificultad de la máquina, velocidad de la máquina (normal o rápida: en parejas las máquinas juegan una a una con pausa para seguir la ronda) y sonido (sección propia: efectos, música de fondo apagada por defecto con ambiente a elegir y tono al colocar ficha a elegir, incluidos los cascabeles de Petru en Navidad).
+- Dificultad de la máquina, velocidad de la máquina (normal o rápida: en parejas las máquinas juegan una a una con pausa para seguir la ronda) y sonido (sección propia: efectos, música de fondo apagada por defecto con ambiente a elegir tono al colocar ficha a elegir, incluidos los cascabeles de Petru en Navidad, y sonido suave al robar del pozo a elegir según el tema).
 - Vista de la mesa: «Mesa completa» encoge las fichas para ver toda la cadena en serpiente; «Fichas grandes» las mantiene legibles y desplaza la vista siguiendo el extremo jugado. También se cambia con el botón de la propia mesa.
 - Tema visual: «Clásico» (tapete verde), «Madera y marfil» u «Oscuro moderno». Solo cambia los colores.
 - Animación de barajado y reparto al empezar cada mano, como en una mesa de verdad (fichas sólidas con el dorso del tema, removido en círculo y reparto a cada puesto; tocando la pantalla se salta): se puede desactivar, y se apaga sola si el teléfono pide menos movimiento.

@@ -21,6 +21,7 @@ export class AudioManager {
         this.musicTheme = 'clasico';
         this.musicAmbience = 'auto'; // auto = sigue al tema visual
         this.tileTone = 'auto'; // auto = cascabeles de Petru en Navidad, clásico fuera
+        this.drawTone = 'auto'; // auto = sonido de robo según el tema (0.30.9)
         this._petruBellsBuffer = null;
         this._petruBellsLoading = null;
         this.musicTimer = null;
@@ -57,6 +58,7 @@ export class AudioManager {
                 this.sfxVolume = parsed.sfxVolume ?? 0.7;
                 if (['auto','navidad','clasico','madera','oscuro'].includes(parsed.musicAmbience)) this.musicAmbience = parsed.musicAmbience;
                 if (['auto','clasico','petru','sintetizados','madera'].includes(parsed.tileTone)) this.tileTone = parsed.tileTone;
+                if (['auto','deslizar','madera','cascabel','noche'].includes(parsed.drawTone)) this.drawTone = parsed.drawTone;
                 console.log('🎵 Configuración de audio cargada');
             }
         } catch (e) {
@@ -75,7 +77,8 @@ export class AudioManager {
                 musicVolume: this.musicVolume,
                 sfxVolume: this.sfxVolume,
                 musicAmbience: this.musicAmbience,
-                tileTone: this.tileTone
+                tileTone: this.tileTone,
+                drawTone: this.drawTone
             };
             localStorage.setItem('domino_audio_settings', JSON.stringify(settings));
             console.log('💾 Configuración de audio guardada');
@@ -129,57 +132,187 @@ export class AudioManager {
         });
     }
 
+    /** Tema visual actual, para adaptar los sonidos (0.30.11). */
+    currentTheme() {
+        const tema = typeof document !== 'undefined'
+            ? document.documentElement.dataset.theme : 'clasico';
+        return ['clasico','madera','oscuro','navidad'].includes(tema)
+            ? tema : 'clasico';
+    }
+
     /**
-     * Reproduce un efecto de sonido específico
-     * @param {string} name - Nombre del efecto: 'click', 'place', 'draw', 'win', 'lose', 'pass'
+     * Paleta sonora de cada tema (0.30.11, petición de Petru:
+     * mejorar y adaptar por temas TODOS los sonidos). La misma
+     * melodía suena en la «voz» del tema: Clásico cálida y
+     * redonda, Madera grave con golpecito de madera, Oscuro
+     * tenue y espaciada, Navidad brillante con cascabel.
+     */
+    sfxPalette() {
+        return {
+            clasico: { base: 523, type: 'triangle', level: 0.10, decay: 1, knock: 900, bell: 0 },
+            madera:  { base: 392, type: 'triangle', level: 0.11, decay: 1.1, knock: 620, bell: 0 },
+            oscuro:  { base: 440, type: 'sine',     level: 0.08, decay: 1.7, knock: 0,   bell: 0 },
+            navidad: { base: 659, type: 'sine',     level: 0.09, decay: 1.15, knock: 0,  bell: 1 }
+        }[this.currentTheme()];
+    }
+
+    /** Una nota suave de efecto, con paneo opcional. */
+    softNote(semitones, delay, duration, levelMul = 1, pan = 0) {
+        const ctx = this.context;
+        const pal = this.sfxPalette();
+        const t0 = ctx.currentTime + 0.01 + delay;
+        const dur = duration * pal.decay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = pal.type;
+        osc.frequency.value = pal.base * Math.pow(2, semitones / 12);
+        const nivel = this.sfxVolume * pal.level * levelMul;
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(Math.max(nivel, 0.0002), t0 + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        let destino = ctx.destination;
+        if (pan && ctx.createStereoPanner) {
+            const panner = ctx.createStereoPanner();
+            panner.pan.value = pan;
+            panner.connect(ctx.destination);
+            destino = panner;
+        }
+        osc.connect(gain).connect(destino);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.05);
+    }
+
+    /** Golpecito de madera / roce suave, según el tema. */
+    softKnock(delay = 0, levelMul = 1) {
+        const pal = this.sfxPalette();
+        if (!pal.knock) return;
+        try {
+            const ctx = this.context;
+            if (!this._noiseBuffer) {
+                const len = ctx.sampleRate;
+                this._noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+                const data = this._noiseBuffer.getChannelData(0);
+                for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+            }
+            const t0 = ctx.currentTime + 0.01 + delay;
+            const src = ctx.createBufferSource();
+            src.buffer = this._noiseBuffer;
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = pal.knock;
+            filter.Q.value = 1.3;
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(this.sfxVolume * 0.10 * levelMul, t0);
+            gain.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.05);
+            src.connect(filter).connect(gain).connect(ctx.destination);
+            src.start(t0, Math.random() * 0.5, 0.07);
+        } catch (e) { /* silencio */ }
+    }
+
+    /** Cascabelito navideño de adorno, muy flojo. */
+    softBell(delay = 0) {
+        if (!this.sfxPalette().bell) return;
+        const ctx = this.context;
+        [6593, 8800].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const at = ctx.currentTime + 0.01 + delay + i * 0.04;
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(this.sfxVolume * 0.016, at);
+            gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.1);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(at);
+            osc.stop(at + 0.12);
+        });
+    }
+
+    /**
+     * Mapa de sonidos de la interfaz (0.30.11). Cada acción
+     * tiene su melodía corta y reconocible, en la voz del
+     * tema: seleccionar ficha, poder ponerla en ambos lados
+     * (una nota a cada oído y otra en el centro), pasar,
+     * pista, deshacer, volver al menú, abrir y cerrar
+     * paneles, preguntar antes de rendirse o reiniciar,
+     * confirmar, cancelar, empezar, tu turno, victoria,
+     * derrota, cierre, dado y trineo. Todo suave, sin ondas
+     * cuadradas ni de sierra, y respetando sonido sí/no y
+     * el volumen de efectos.
+     */
+    playThemedSFX(name) {
+        if (!this.sfxEnabled || !this.context) return;
+        try {
+            if (this.context.state === 'suspended') {
+                this.context.resume()?.catch?.(() => {});
+            }
+            // [semitonos, espera, duración, fuerza, paneo]
+            const MAPA = {
+                click:       [[12, 0, 0.07, 0.5]],
+                button:      [[12, 0, 0.07, 0.5]],
+                tick:        [[9, 0, 0.06, 0.4]],
+                toggle:      [[9, 0, 0.08, 0.5], [12, 0.06, 0.09, 0.45]],
+                select:      [[7, 0, 0.09, 0.7], [12, 0.05, 0.11, 0.6]],
+                selectBoth:  [[7, 0, 0.10, 0.75, -0.6], [7, 0.10, 0.10, 0.75, 0.6], [12, 0.20, 0.14, 0.6, 0]],
+                deselect:    [[12, 0, 0.08, 0.5], [7, 0.06, 0.11, 0.45]],
+                pass:        [[4, 0, 0.14, 0.6], [0, 0.11, 0.20, 0.55]],
+                hint:        [[12, 0, 0.12, 0.55], [16, 0.07, 0.12, 0.55], [19, 0.14, 0.20, 0.6]],
+                hintNone:    [[0, 0, 0.13, 0.55], [-2, 0.10, 0.16, 0.5]],
+                invalid:     [[0, 0, 0.12, 0.6], [-2, 0.09, 0.15, 0.5]],
+                undo:        [[12, 0, 0.10, 0.55], [7, 0.07, 0.10, 0.5], [4, 0.14, 0.15, 0.5]],
+                menu:        [[7, 0, 0.12, 0.6], [4, 0.09, 0.12, 0.55], [0, 0.18, 0.24, 0.65]],
+                panelOpen:   [[7, 0, 0.08, 0.5], [12, 0.06, 0.11, 0.5]],
+                panelClose:  [[12, 0, 0.08, 0.45], [7, 0.06, 0.11, 0.45]],
+                ask:         [[0, 0, 0.15, 0.6], [3, 0.12, 0.18, 0.55]],
+                confirm:     [[7, 0, 0.10, 0.6], [12, 0.08, 0.17, 0.65]],
+                confirmDanger: [[0, 0, 0.16, 0.65], [-4, 0.13, 0.26, 0.6]],
+                cancel:      [[7, 0, 0.09, 0.45], [4, 0.07, 0.13, 0.45]],
+                start:       [[0, 0, 0.12, 0.55], [7, 0.09, 0.12, 0.55], [12, 0.18, 0.22, 0.6]],
+                turn:        [[7, 0, 0.10, 0.55], [12, 0.09, 0.17, 0.6]],
+                soundOn:     [[12, 0, 0.10, 0.55], [19, 0.08, 0.15, 0.5]],
+                unlock:      [[0, 0, 0.12, 0.55], [7, 0.09, 0.12, 0.55], [12, 0.18, 0.14, 0.6], [19, 0.27, 0.24, 0.6]],
+                win:         [[0, 0, 0.16, 0.6], [4, 0.11, 0.16, 0.6], [7, 0.22, 0.16, 0.6], [12, 0.33, 0.34, 0.7]],
+                lose:        [[7, 0, 0.18, 0.55], [3, 0.15, 0.18, 0.55], [0, 0.30, 0.22, 0.55], [-5, 0.47, 0.34, 0.5]],
+                blocked:     [[0, 0, 0.20, 0.65], [0, 0.20, 0.30, 0.6]]
+            };
+            if (name === 'dice') {
+                this.softKnock(0, 1.2);
+                this.softKnock(0.09, 1);
+                this.softKnock(0.19, 0.8);
+                this.softNote(12, 0.24, 0.12, 0.5);
+                return;
+            }
+            if (name === 'sleigh') {
+                this.playSleighBells();
+                this.softNote(12, 0.05, 0.16, 0.45);
+                this.softNote(19, 0.16, 0.22, 0.45);
+                return;
+            }
+            const notas = MAPA[name];
+            if (!notas) return;
+            notas.forEach(([semi, espera, dur, fuerza, paneo]) =>
+                this.softNote(semi, espera, dur, fuerza, paneo || 0));
+            // Adornos por tema: madera golpea flojito al
+            // seleccionar, confirmar y volver al menú; Navidad
+            // pone un cascabelito en los momentos alegres.
+            if (['select','selectBoth','confirm','menu','blocked'].includes(name)) {
+                this.softKnock(0, name === 'blocked' ? 1.4 : 0.8);
+            }
+            if (['selectBoth','hint','start','unlock','win','turn'].includes(name)) {
+                this.softBell(notas[notas.length - 1][1]);
+            }
+        } catch (e) { /* silencio */ }
+    }
+
+    /**
+     * Reproduce un efecto de sonido específico. Colocar y
+     * robar tienen su propio sistema elegible en Ajustes;
+     * el resto sale del mapa temático de arriba.
      */
     playSFX(name) {
         if (!this.sfxEnabled || !this.context) return;
-
-        switch (name) {
-            case 'click':
-            case 'button':
-                this.playTone(1000, 0.05, 'sine');
-                break;
-
-            case 'place':
-                this.playTileTone();
-                break;
-
-            case 'draw':
-                // Sonido de robar ficha (deslizar)
-                this.playTone(400, 0.15, 'sawtooth');
-                break;
-
-            case 'win':
-                // Acorde mayor ascendente (victoria)
-                this.playChord([523, 659, 784], 0.2, 'sine'); // Do-Mi-Sol
-                break;
-
-            case 'lose':
-                // Acorde menor descendente (derrota)
-                this.playChord([440, 349, 293], 0.2, 'sine'); // La-Fa-Re
-                break;
-
-            case 'pass':
-                // Sonido de pasar turno
-                this.playTone(250, 0.15, 'triangle');
-                break;
-
-            case 'blocked':
-                // Sonido de juego bloqueado
-                this.playTone(200, 0.3, 'sawtooth');
-                break;
-
-            case 'invalid':
-                // Sonido de jugada inválida
-                this.playTone(150, 0.1, 'square');
-                setTimeout(() => this.playTone(100, 0.1, 'square'), 100);
-                break;
-
-            default:
-                console.warn('⚠️ Efecto de sonido desconocido:', name);
-        }
+        if (name === 'place') { this.playTileTone(); return; }
+        if (name === 'draw') { this.playDrawSound(); return; }
+        this.playThemedSFX(name);
     }
 
     /**
@@ -199,8 +332,12 @@ export class AudioManager {
         else if (tono === 'sintetizados') this.playSleighBells();
         else if (tono === 'madera') this.playWoodenClack();
         else {
-            this.playTone(800, 0.1, 'square');
-            setTimeout(() => this.playTone(400, 0.05, 'square'), 50);
+            // Clásico pulido (0.30.11): golpecito cálido de
+            // ficha sobre la mesa, sin la onda cuadrada áspera
+            // de antes, en la voz del tema si no es Navidad.
+            this.softKnock(0, 1.3);
+            this.softNote(0, 0, 0.10, 0.8);
+            this.softNote(-5, 0.045, 0.09, 0.55);
         }
     }
 
@@ -208,6 +345,111 @@ export class AudioManager {
     previewTileTone() {
         this.resumeContext?.();
         this.playTileTone();
+    }
+
+    /**
+     * Sonido al robar del pozo (0.30.9, petición de Petru:
+     * el anterior, un tono de sierra a 400 Hz, era ruidoso
+     * y feo). Ahora son sonidos suaves sintetizados, a
+     * volumen bajo, elegibles en Ajustes > Sonido:
+     * automático según el tema (cascabel flojito en Navidad,
+     * deslizar suave en Clásico, madera en Madera y un
+     * barrido grave y tenue en Oscuro) o cualquiera fijo.
+     */
+    playDrawSound() {
+        if (!this.sfxEnabled || !this.context) return;
+        try {
+            const ctx = this.context;
+            if (ctx.state === 'suspended') ctx.resume()?.catch?.(() => {});
+            const tema = typeof document !== 'undefined'
+                ? document.documentElement.dataset.theme : 'clasico';
+            const porTema = { navidad: 'cascabel', clasico: 'deslizar',
+                              madera: 'madera', oscuro: 'noche' };
+            const tipo = this.drawTone === 'auto'
+                ? (porTema[tema] || 'deslizar') : this.drawTone;
+            const t0 = ctx.currentTime + 0.01;
+            const vol = this.sfxVolume;
+            if (!this._noiseBuffer) {
+                const len = ctx.sampleRate;
+                this._noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+                const data = this._noiseBuffer.getChannelData(0);
+                for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+            }
+            // Deslizamiento de la ficha sobre la mesa: ruido
+            // filtrado que sube y baja, muy flojo.
+            const deslizar = (freqIni, freqFin, dur, nivel, q) => {
+                const src = ctx.createBufferSource();
+                src.buffer = this._noiseBuffer;
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.Q.value = q;
+                filter.frequency.setValueAtTime(freqIni, t0);
+                filter.frequency.exponentialRampToValueAtTime(freqFin, t0 + dur);
+                const g = ctx.createGain();
+                g.gain.setValueAtTime(0.0001, t0);
+                g.gain.exponentialRampToValueAtTime(vol * nivel, t0 + dur * 0.35);
+                g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+                src.connect(filter).connect(g).connect(ctx.destination);
+                src.start(t0, Math.random() * 0.5, dur + 0.05);
+            };
+            if (tipo === 'cascabel') {
+                deslizar(2400, 3400, 0.16, 0.035, 2.2);
+                [6593, 8800].forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = freq;
+                    const at = t0 + 0.05 + i * 0.045;
+                    g.gain.setValueAtTime(vol * 0.018, at);
+                    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.09);
+                    osc.connect(g).connect(ctx.destination);
+                    osc.start(at);
+                    osc.stop(at + 0.1);
+                });
+            } else if (tipo === 'madera') {
+                deslizar(700, 1100, 0.18, 0.05, 1.6);
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(260, t0 + 0.1);
+                osc.frequency.exponentialRampToValueAtTime(170, t0 + 0.2);
+                g.gain.setValueAtTime(0.0001, t0 + 0.1);
+                g.gain.exponentialRampToValueAtTime(vol * 0.07, t0 + 0.13);
+                g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+                osc.connect(g).connect(ctx.destination);
+                osc.start(t0 + 0.1);
+                osc.stop(t0 + 0.24);
+            } else if (tipo === 'noche') {
+                deslizar(500, 900, 0.22, 0.03, 2.6);
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(330, t0);
+                osc.frequency.exponentialRampToValueAtTime(440, t0 + 0.2);
+                g.gain.setValueAtTime(0.0001, t0);
+                g.gain.exponentialRampToValueAtTime(vol * 0.045, t0 + 0.08);
+                g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
+                osc.connect(g).connect(ctx.destination);
+                osc.start(t0);
+                osc.stop(t0 + 0.26);
+            } else {
+                deslizar(900, 1600, 0.18, 0.045, 1.8);
+            }
+        } catch (e) { /* silencio */ }
+    }
+
+    /** Escucha previa al cambiar el sonido de robo. */
+    previewDrawSound() {
+        this.resumeContext?.();
+        this.playDrawSound();
+    }
+
+    /** Fija el sonido de robo elegido y lo guarda. */
+    setDrawTone(tone) {
+        if (['auto','deslizar','madera','cascabel','noche'].includes(tone)) {
+            this.drawTone = tone;
+            this.saveSettings();
+        }
     }
 
     /**
@@ -672,6 +914,7 @@ export class AudioManager {
             isPlaying: this.isPlaying,
             musicAmbience: this.musicAmbience,
             tileTone: this.tileTone,
+            drawTone: this.drawTone,
             contextState: this.context?.state
         };
     }

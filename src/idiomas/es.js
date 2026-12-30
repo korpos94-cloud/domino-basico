@@ -73,6 +73,11 @@ export default {
     "ajustes.tonoCascabelesPetru": "Cascabeles de Petru",
     "ajustes.tonoCascabelesSintetizados": "Cascabeles sintetizados",
     "ajustes.tonoMadera": "Madera suave",
+    "ajustes.tonoRobo": "Sonido al robar del pozo",
+    "ajustes.roboDeslizar": "Deslizar suave",
+    "ajustes.roboMadera": "Madera al deslizar",
+    "ajustes.roboCascabel": "Cascabel flojito",
+    "ajustes.roboNoche": "Barrido de noche",
     "ajustes.barajado": "Animación de barajado",
     "ajustes.barajadoMenosMovimiento":
       "Tu teléfono pide menos movimiento: el barajado está apagado aunque el interruptor esté encendido.",

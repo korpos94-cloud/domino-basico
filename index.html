@@ -209,6 +209,17 @@
           </div>
 
           <div class="setting-row">
+            <label for="setDrawTone"><span data-i18n="ajustes.tonoRobo"></span></label>
+            <select id="setDrawTone">
+              <option value="auto" selected data-i18n="ajustes.tonoAutomatico"></option>
+              <option value="deslizar" data-i18n="ajustes.roboDeslizar"></option>
+              <option value="madera" data-i18n="ajustes.roboMadera"></option>
+              <option value="cascabel" data-i18n="ajustes.roboCascabel"></option>
+              <option value="noche" data-i18n="ajustes.roboNoche"></option>
+            </select>
+          </div>
+
+          <div class="setting-row">
             <label for="setShuffle"><span data-i18n="ajustes.barajado"></span></label>
             <input
               type="checkbox"
@@ -519,6 +530,7 @@
         music: false,
         musicAmbience: 'auto',
         tileTone: 'auto',
+        drawTone: 'auto',
         shuffle: true,
         markLastTile: true,
         boardView: 'full',
@@ -561,6 +573,7 @@
             aiSpeed: ['normal', 'fast'],
             musicAmbience: ['auto', 'navidad', 'clasico', 'madera', 'oscuro'],
             tileTone: ['auto', 'clasico', 'petru', 'sintetizados', 'madera'],
+            drawTone: ['auto', 'deslizar', 'madera', 'cascabel', 'noche'],
             boardView: ['full', 'large'],
             theme: ['clasico', 'madera', 'oscuro', 'navidad'],
             tileStyle: ['clasicas', 'puntos-numero', 'solo-numeros'],
@@ -599,6 +612,8 @@
       // ---------- Estado de pantalla ----------
       let screen = 'menu' // 'menu' | 'game'
       let audioManager = null
+      // Sonido de interfaz (0.30.11): mapa temático en audio.js.
+      const sfx = (name) => { if (settings.sound) audioManager?.playSFX(name) }
       let gameInterval = null
       let aiTimer = null
       let aiAnnounceTimer = null
@@ -808,14 +823,18 @@
       // Botones grandes, Escape/clic fuera/✕ cancelan y el foco va
       // a Cancelar para no abandonar por un toque accidental.
       function askConfirm({ title, text, confirmText, onConfirm, icon = '🏳️' }) {
+        // Preguntar antes de rendirse, reiniciar, abandonar o
+        // borrar tiene su sonido serio; confirmar y cancelar,
+        // los suyos (0.30.11).
+        sfx('ask')
         showModal({
           title,
           icon,
           type: 'warning',
           body: `<p>${text}</p>`,
           buttons: [
-            { text: t('confirmar.cancelar'), callback: () => {} },
-            { text: confirmText, primary: true, callback: onConfirm }
+            { text: t('confirmar.cancelar'), callback: () => sfx('cancel') },
+            { text: confirmText, primary: true, callback: () => { sfx('confirmDanger'); onConfirm() } }
           ]
         })
         document.querySelector('#modalFooter .btn-secondary')?.focus()
@@ -1056,15 +1075,16 @@
 
       // ---------- Menú ----------
       function bindMenu() {
-        $('btnPlayAi').addEventListener('click', () => startMatch('ai'))
-        $('btnPlayLocal').addEventListener('click', () => startMatch('local'))
-        $('btnPlayPairs').addEventListener('click', () => startMatch('pairs'))
-        $('btnPlayBlock').addEventListener('click', () => startMatch('block'))
-        $('btnPlayBlockLocal').addEventListener('click', () => startMatch('block-local'))
-        $('btnContinue').addEventListener('click', continueMatch)
+        $('btnPlayAi').addEventListener('click', () => { sfx('start'); startMatch('ai') })
+        $('btnPlayLocal').addEventListener('click', () => { sfx('start'); startMatch('local') })
+        $('btnPlayPairs').addEventListener('click', () => { sfx('start'); startMatch('pairs') })
+        $('btnPlayBlock').addEventListener('click', () => { sfx('start'); startMatch('block') })
+        $('btnPlayBlockLocal').addEventListener('click', () => { sfx('start'); startMatch('block-local') })
+        $('btnContinue').addEventListener('click', () => { sfx('start'); continueMatch() })
         $('btnSettings').addEventListener('click', () => {
           const panel = $('settingsPanel')
           panel.classList.toggle('hidden')
+          sfx(panel.classList.contains('hidden') ? 'panelClose' : 'panelOpen')
           $('howtoPanel').classList.add('hidden')
           hideStatsPanel()
           refreshMenu()
@@ -1076,6 +1096,7 @@
           renderHowTo()
           const panel = $('howtoPanel')
           panel.classList.toggle('hidden')
+          sfx(panel.classList.contains('hidden') ? 'panelClose' : 'panelOpen')
           $('settingsPanel').classList.add('hidden')
           hideStatsPanel()
           if (!panel.classList.contains('hidden')) {
@@ -1088,6 +1109,7 @@
           $('settingsPanel').classList.add('hidden')
           $('howtoPanel').classList.add('hidden')
           panel.classList.toggle('hidden', !abrir)
+          sfx(abrir ? 'panelOpen' : 'panelClose')
           $('btnStats').setAttribute('aria-expanded', String(abrir))
           if (abrir) {
             renderStats()
@@ -1109,9 +1131,9 @@
             }
           })
         })
-        $('btnVerGuiada').addEventListener('click', () => guiada?.abrir())
+        $('btnVerGuiada').addEventListener('click', () => { sfx('panelOpen'); guiada?.abrir() })
         document.querySelectorAll('[data-ayuda]').forEach((btn) => {
-          btn.addEventListener('click', () => openSettingHelp(btn.dataset.ayuda))
+          btn.addEventListener('click', () => { sfx('panelOpen'); openSettingHelp(btn.dataset.ayuda) })
         })
         $('btnAbandon').addEventListener('click', () => {
           askConfirm({
@@ -1160,6 +1182,7 @@
           settings.sound = e.target.checked
           saveSettings()
           applySound()
+          if (settings.sound) sfx('soundOn')
         })
 
         // Música de fondo por tema: apagada por defecto,
@@ -1168,6 +1191,7 @@
           settings.music = e.target.checked
           saveSettings()
           applyMusic()
+          sfx(settings.music ? 'soundOn' : 'toggle')
         })
 
         // Ambiente musical fijado o automático según el tema.
@@ -1184,6 +1208,16 @@
           if (audioManager) {
             audioManager.setTileTone(settings.tileTone)
             if (settings.sound) audioManager.previewTileTone()
+          }
+        })
+
+        // Sonido al robar del pozo, con escucha previa al elegir.
+        $('setDrawTone').addEventListener('change', (e) => {
+          settings.drawTone = e.target.value
+          saveSettings()
+          if (audioManager) {
+            audioManager.setDrawTone(settings.drawTone)
+            if (settings.sound) audioManager.previewDrawSound()
           }
         })
 
@@ -1250,7 +1284,15 @@
           applyLanguage(e.target.value)
           refrescarTemaNavidad()
         })
+        // Cada ajuste cambiado suena flojito, salvo los que ya
+        // tienen escucha previa o su propio sonido (0.30.11).
+        $('settingsPanel')?.addEventListener('change', (e) => {
+          if (['setTileTone','setDrawTone','setSound','setMusic'].includes(e.target.id)) return
+          sfx('tick')
+        })
+        $('menuDifficulty')?.addEventListener('change', () => sfx('tick'))
         $('btnSpecial')?.addEventListener('click', () => {
+          sfx('panelOpen')
           $('specialCodeRow')?.classList.toggle('hidden')
           $('specialCode')?.focus()
         })
@@ -1356,9 +1398,11 @@
           refrescarTemaNavidad()
           applyTheme('navidad')
           if (msg) msg.textContent = t('ajustes.codigoCorrecto')
+          sfx('unlock')
           $('specialCodeRow')?.classList.add('hidden')
         } else if (msg) {
           msg.textContent = t('ajustes.codigoIncorrecto')
+          sfx('invalid')
         }
       }
 
@@ -1374,6 +1418,7 @@
         $('setMusic').checked = settings.music
         $('setMusicAmbience').value = settings.musicAmbience
         $('setTileTone').value = settings.tileTone
+        $('setDrawTone').value = settings.drawTone
         $('setShuffle').checked = settings.shuffle
         // El interruptor refleja el valor guardado real; si el
         // teléfono pide menos movimiento, el aviso lo dice claro
@@ -1507,7 +1552,7 @@
           icon: '❓',
           type: 'info',
           body,
-          buttons: [{ text: t('modal.cerrar'), primary: true, callback: () => {} }]
+          buttons: [{ text: t('modal.cerrar'), primary: true, callback: () => sfx('panelClose') }]
         })
         $('modalClose')?.focus()
       }
@@ -1604,6 +1649,7 @@
 
         document.querySelectorAll('[data-howto-section]').forEach((btn) => {
           btn.addEventListener('click', () => {
+            sfx(howtoOpen.has(btn.dataset.howtoSection) ? 'panelClose' : 'panelOpen')
             const id = btn.dataset.howtoSection
             if (howtoOpen.has(id)) howtoOpen.delete(id)
             else howtoOpen.add(id)
@@ -1615,7 +1661,8 @@
         })
       }
 
-      function showMenu() {
+      function showMenu(conSonido) {
+        if (conSonido === true) sfx('menu')
         cancelPendingEnd(false)
         cancelShuffle()
         stopConfetti()
@@ -2038,11 +2085,12 @@
       }
 
       document.addEventListener('newGameRequested', () => {
+        sfx('start')
         if (getGameState()?.matchWinner) resetMatch(true)
         else nextHand()
       })
-      document.addEventListener('resetGameRequested', () => resetMatch(true))
-      document.addEventListener('menuRequested', showMenu)
+      document.addEventListener('resetGameRequested', () => { sfx('start'); resetMatch(true) })
+      document.addEventListener('menuRequested', () => showMenu(true))
 
       // ---------- Pasar el teléfono (local) ----------
       function maybeShowPassScreen() {
@@ -2063,12 +2111,13 @@
 
       // ---------- Botones del juego ----------
       function bindGameButtons() {
-        $('btnMenu').addEventListener('click', showMenu)
+        $('btnMenu').addEventListener('click', () => showMenu(true))
         $('btnSound').addEventListener('click', () => {
           settings.sound = !settings.sound
           saveSettings()
           applySound()
           applySettingsToUI()
+          if (settings.sound) sfx('soundOn')
         })
         $('btnResetMatch').addEventListener('click', () => {
           askConfirm({
@@ -2106,6 +2155,7 @@
           handleUndo()
         })
         $('btnPassReady').addEventListener('click', () => {
+          sfx('turn')
           $('passScreen').classList.add('hidden')
           $('gameContainer').classList.remove('hidden')
           updateUI()
@@ -2122,8 +2172,9 @@
             announceTurnMessage()
           }
         })
-        $('modalClose').addEventListener('click', hideModal)
+        $('modalClose').addEventListener('click', () => { sfx('panelClose'); hideModal() })
         $('btnBoardView').addEventListener('click', () => {
+          sfx('toggle')
           applyBoardView(settings.boardView === 'large' ? 'full' : 'large')
         })
         // Tocar la pantalla salta el barajado y el reparto.
@@ -2145,7 +2196,18 @@
           ) {
             return
           }
+          sfx('deselect')
           cancelPendingEnd(true)
+        })
+        // Dado del tema y guía: suenan según el tema (0.30.11).
+        document.addEventListener('click', (e) => {
+          if (e.target.closest('#menuDice')) {
+            sfx(settings.theme === 'navidad' ? 'sleigh' : 'dice')
+          } else if (e.target.closest('.guiada-saltar')) {
+            sfx('panelClose')
+          } else if (e.target.closest('.guiada-tarjeta button')) {
+            sfx('tick')
+          }
         })
         window.handleTileClick = handleTileClick
         window.handleDrawClick = handleDrawTile
@@ -2181,6 +2243,7 @@
         if (!audioManager) return
         audioManager.setMusicAmbience(settings.musicAmbience)
         audioManager.setTileTone(settings.tileTone)
+        audioManager.setDrawTone(settings.drawTone)
         audioManager.musicEnabled = settings.music && settings.sound
         if (audioManager.musicEnabled) {
           audioManager.startMusic(settings.theme)
@@ -2350,7 +2413,7 @@
         d.active = true
         cancelPendingEnd(false)
         setMessage('')
-        audioManager?.playSFX('click')
+        sfx(d.sides.length > 1 ? 'selectBoth' : 'select')
         const scale = 1.08
         const clone = document.createElement('div')
         clone.className = 'tile-drag-clone'
@@ -2474,8 +2537,8 @@
           return
         }
 
-        audioManager?.playSFX('click')
         if (playable.sides.length > 1) {
+          sfx('selectBoth')
           // Encaja en los dos extremos: se iluminan los dos huecos
           // de la mesa y se toca el deseado, como poner la ficha
           // con la mano. Tocar otra ficha cambia la elección y
@@ -2626,6 +2689,7 @@
         const who = state.currentPlayer
         const playable = getPlayableFor(who)
         if (playable.length === 0) {
+          sfx('hintNone')
           clearHintRecommendation()
           setMessage(
             hasBoneyard(state) && state.stock.length > 0
@@ -2662,10 +2726,12 @@
           valorMaximo: state.options?.reglas?.valorMaximo ?? 6
         })
         if (!recomendacion) {
+          sfx('hintNone')
           clearHintRecommendation()
           updateUI()
           return
         }
+        sfx('hint')
         setHintRecommendation({
           tileId: recomendacion.tile.id,
           who,
@@ -2705,6 +2771,7 @@
       function handleUndo() {
         const state = getGameState()
         if (!historialDeshacer.puedeDeshacer(state, undoBusy())) {
+          sfx('invalid')
           setMessage(
             state && !esModoDeshacible(state.mode)
               ? t('deshacer.noDisponibleModo')
@@ -2729,7 +2796,7 @@
         updateUI()
         setMessage(t('deshacer.hecho'))
         refreshUndoButton()
-        audioManager?.playSFX('click')
+        sfx('undo')
       }
 
       // ---------- Turno de la máquina ----------
@@ -2836,6 +2903,7 @@
           !$('gameMessage').textContent.includes(t('ui.tuTurno'))
         ) {
           announceTurnMessage()
+          sfx('turn')
         }
         if (
           screen !== 'game' ||
