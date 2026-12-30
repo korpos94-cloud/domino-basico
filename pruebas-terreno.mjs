@@ -915,8 +915,8 @@ const sw = leer("service-worker.js");
 ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
 ok(sw.includes("'domino-cache-b' + globalThis.CACHE_BUILD_JUEGO"), "caché formada con el contador interno");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = '0\.33\.0';/.test(versionJS), "versión visible 0.33.0");
-ok(/var CACHE_BUILD = 62;/.test(versionJS), "contador de caché subido");
+ok(/var VERSION = '0\.38\.0';/.test(versionJS), "versión visible 0.38.0");
+ok(/var CACHE_BUILD = 67;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 // 0.30.13: pantalla completa opcional, esquinas y desplegable.
 ok(html.includes("fullscreen: false"), "pantalla completa apagada por defecto");
@@ -1000,6 +1000,60 @@ ok(!sw.includes("pruebas-terreno"), "las pruebas no entran en la precache");
       ok(textos.includes(`"${clave}"`), `clave ${clave} en ${idioma}`);
     }
   }
+}
+
+// 0.34.0: «Raw Energy Riff» de Petru como música rock.
+{
+  const audio = leer("src/js/audio.js");
+  ok(audio.includes("import('./rock-audio.js')"), "rock-audio se carga solo al sonar el ambiente");
+  ok(audio.includes("src.loop = true"), "el tema de Petru suena en bucle");
+  ok(audio.includes("factor: 0.44"), "volumen rock suave ligado al ajuste");
+  ok(audio.includes("startSynthMusic()"), "riff sintetizado queda de respaldo");
+  const rockAudio = leer("src/js/rock-audio.js");
+  ok(rockAudio.includes("export const ROCK_PETRU_MP3"), "audio rock incrustado como texto");
+  ok(rockAudio.includes("data:audio/mpeg;base64,"), "audio rock en base64");
+  ok(sw.includes("'./src/js/rock-audio.js'"), "precache incluye rock-audio.js");
+  ok(leer("src/idiomas/es.js").includes('"ajustes.ambienteRock": "Rock de Petru"'), "etiqueta Rock de Petru en español");
+}
+
+// 0.35.0: riffs de Petru al pulsar el dado y al barajar en Rock.
+{
+  const audio = leer("src/js/audio.js");
+  ok(audio.includes("import('./riffs-audio.js')"), "riffs se cargan solo al sonar");
+  ok(audio.includes("playRockRiffSintetizado()"), "riff sintetizado queda de respaldo");
+  ok(audio.includes("0.5 * this.sfxVolume"), "solo del dado ligado al volumen de efectos");
+  ok(audio.includes("0.32 * this.sfxVolume"), "riff de barajado ligado al volumen de efectos");
+  ok(audio.includes("this.currentTheme() === 'rock90'"), "barajado con riff solo en tema Rock");
+  const riffs = leer("src/js/riffs-audio.js");
+  ok(riffs.includes("export const RIFFS_DADO"), "solos del dado incrustados");
+  ok(riffs.includes("export const RIFFS_BARAJADO"), "riffs de barajado incrustados");
+  ok((riffs.match(/data:audio\/mpeg;base64,/g) || []).length === 6, "seis cortes de riff");
+  ok(sw.includes("'./src/js/riffs-audio.js'"), "precache incluye riffs-audio.js");
+}
+
+// 0.36.0: «Savanna Morning» de Petru como música zoo.
+{
+  const audio = leer("src/js/audio.js");
+  ok(audio.includes("import('./zoo-audio.js')"), "zoo-audio se carga solo al sonar el ambiente");
+  ok(audio.includes("factor: 0.5"), "volumen zoo suave ligado al ajuste");
+  ok(audio.includes("startFileMusic(this.effectiveMusicTheme())"), "ambientes de Petru por la vía común");
+  const zooAudio = leer("src/js/zoo-audio.js");
+  ok(zooAudio.includes("export const ZOO_PETRU_MP3"), "audio zoo incrustado como texto");
+  ok(zooAudio.includes("data:audio/mpeg;base64,"), "audio zoo en base64");
+  ok(sw.includes("'./src/js/zoo-audio.js'"), "precache incluye zoo-audio.js");
+  ok(leer("src/idiomas/es.js").includes('"ajustes.ambienteZoo": "Sabana de Petru"'), "etiqueta Sabana de Petru en español");
+}
+
+// 0.37.0: «Cozy Fireside Motif» de Petru como música Navidad.
+{
+  const audio = leer("src/js/audio.js");
+  ok(audio.includes("import('./navidad-audio.js')"), "navidad-audio se carga solo al sonar el ambiente");
+  ok(audio.includes("factor: 0.45"), "volumen Navidad suave ligado al ajuste");
+  const navidadAudio = leer("src/js/navidad-audio.js");
+  ok(navidadAudio.includes("export const NAVIDAD_PETRU_MP3"), "audio Navidad incrustado como texto");
+  ok(navidadAudio.includes("data:audio/mpeg;base64,"), "audio Navidad en base64");
+  ok(sw.includes("'./src/js/navidad-audio.js'"), "precache incluye navidad-audio.js");
+  ok(leer("src/idiomas/es.js").includes('"ajustes.ambienteVillancico": "Navidad de Petru"'), "etiqueta Navidad de Petru en español");
 }
 
 // --- Correcciones 0.26.2 (vídeo de Petru) ---

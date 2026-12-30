@@ -42,6 +42,7 @@ const ASSETS_TO_CACHE = [
   './src/js/version.js',
   './src/js/dado-tema.js',
   './src/js/navidad-fondo.js',
+  './src/js/rock-arte.js',
   './src/js/rock90-tema.js',
   './src/js/zoo-tema.js',
   './src/js/trineo-imagen.js',
@@ -61,6 +62,10 @@ const ASSETS_TO_CACHE = [
   './src/js/ai.js',
   './src/js/audio.js',
   './src/js/tonos-audio.js',
+  './src/js/rock-audio.js',
+  './src/js/riffs-audio.js',
+  './src/js/zoo-audio.js',
+  './src/js/navidad-audio.js',
   './src/js/confetti.js',
   './src/js/guiada.js'
 ];

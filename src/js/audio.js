@@ -24,6 +24,16 @@ export class AudioManager {
         this.drawTone = 'auto'; // auto = sonido de robo según el tema (0.30.9)
         this._petruBellsBuffer = null;
         this._petruBellsLoading = null;
+        this._fileMusicBuffers = {}; // bucles de Petru por tema
+        this._fileMusicLoading = {};
+        this._fileMusicSource = null;
+        this._fileMusicGain = null;
+        this._fileMusicFactor = 0;
+        this._riffBuffers = null; // solos y riffs de Petru (0.35.0)
+        this._riffLoading = null;
+        this._riffDadoTurno = 0;
+        this._riffBarajadoTurno = 0;
+        this._musicToken = 0;
         this.musicTimer = null;
         this.musicStep = 0;
         this.musicNextTime = 0;
@@ -719,12 +729,87 @@ export class AudioManager {
     }
 
     /**
-     * Riff corto al pulsar el dado en el tema Rock: tres
-     * golpes en Mi, uno en Sol y uno en La, como el arranque
-     * de una canción de club de los 90. Dura menos de un
-     * segundo y respeta sonido sí/no y el volumen.
+     * Carga los riffs de guitarra de Petru (0.35.0, sus dos
+     * pistas «Three Riffs, One Loop» de Suno recortadas en
+     * riffs-audio.js) solo la primera vez que suenan, para no
+     * pesar en los demás temas. Devuelve { dado, barajado }
+     * con los buffers ya decodificados.
+     */
+    loadRiffs() {
+        if (!this._riffLoading) {
+            this._riffLoading = (async () => {
+                const { RIFFS_DADO, RIFFS_BARAJADO } =
+                    await import('./riffs-audio.js');
+                const decodificar = async (dataUri) => {
+                    const bin = atob(dataUri.split(',')[1]);
+                    const bytes = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) {
+                        bytes[i] = bin.charCodeAt(i);
+                    }
+                    return this.context.decodeAudioData(bytes.buffer);
+                };
+                const [dado, barajado] = await Promise.all([
+                    Promise.all(RIFFS_DADO.map(decodificar)),
+                    Promise.all(RIFFS_BARAJADO.map(decodificar))
+                ]);
+                this._riffBuffers = { dado, barajado };
+                return this._riffBuffers;
+            })().catch((e) => {
+                this._riffLoading = null;
+                throw e;
+            });
+        }
+        return this._riffLoading;
+    }
+
+    /** Toca un buffer de riff con su ganancia; devuelve cómo pararlo. */
+    playRiffBuffer(buffer, nivel) {
+        const src = this.context.createBufferSource();
+        src.buffer = buffer;
+        const gain = this.context.createGain();
+        gain.gain.value = Math.max(nivel, 0.0002);
+        src.connect(gain).connect(this.context.destination);
+        src.start();
+        let parado = false;
+        return () => {
+            if (parado) return;
+            parado = true;
+            try {
+                gain.gain.setTargetAtTime(0, this.context.currentTime, 0.02);
+                setTimeout(() => { try { src.stop(); } catch {} }, 90);
+            } catch {}
+        };
+    }
+
+    /**
+     * Solo de guitarra eléctrica al pulsar el dado en el tema
+     * Rock (0.35.0, petición de Petru): uno de sus tres riffs
+     * de 4 segundos, rotando en cada concierto, sobre la
+     * música de fondo si está sonando. Respeta sonido sí/no y
+     * el volumen de efectos. Si el audio no pudiera cargarse,
+     * cae al riff sintetizado de antes.
      */
     playRockRiff() {
+        if (!this.sfxEnabled || !this.context) return;
+        try {
+            if (this.context.state === 'suspended') {
+                this.context.resume()?.catch?.(() => {});
+            }
+            const turno = this._riffDadoTurno++;
+            this.loadRiffs().then(({ dado }) => {
+                if (!this.sfxEnabled) return;
+                this.playRiffBuffer(
+                    dado[turno % dado.length], 0.5 * this.sfxVolume);
+            }).catch(() => this.playRockRiffSintetizado());
+        } catch (e) { /* silencio */ }
+    }
+
+    /**
+     * Riff corto sintetizado de respaldo: tres golpes en Mi,
+     * uno en Sol y uno en La. Solo suena si los riffs de
+     * Petru no pudieran cargarse.
+     */
+    playRockRiffSintetizado() {
         if (!this.sfxEnabled || !this.context) return;
         try {
             if (this.context.state === 'suspended') {
@@ -815,6 +900,30 @@ export class AudioManager {
     playShuffleSound({ gatherAt = 1180, dealAt = 1220, totalMs = 1650 } = {}) {
         const noop = () => {};
         if (!this.sfxEnabled || !this.context) return noop;
+        // Tema Rock (0.35.0, petición de Petru): el barajado
+        // suena a riff de guitarra de sus pistas, uno de tres
+        // rotando, en vez de choques de fichas. Dura lo que la
+        // animación (1,65 s) y se puede parar igual al saltarla.
+        if (this.currentTheme() === 'rock90') {
+            let parar = null;
+            let cancelado = false;
+            try {
+                if (this.context.state === 'suspended') {
+                    this.context.resume()?.catch?.(() => {});
+                }
+                const turno = this._riffBarajadoTurno++;
+                this.loadRiffs().then(({ barajado }) => {
+                    if (cancelado || !this.sfxEnabled) return;
+                    parar = this.playRiffBuffer(
+                        barajado[turno % barajado.length],
+                        0.32 * this.sfxVolume);
+                }).catch(() => {});
+            } catch (e) { /* silencio */ }
+            return () => {
+                cancelado = true;
+                if (parar) parar();
+            };
+        }
         try {
             const ctx = this.context;
             if (ctx.state === 'suspended') {
@@ -1035,21 +1144,133 @@ export class AudioManager {
             this.musicGain = this.context.createGain();
             this.musicGain.gain.value = 1;
             this.musicGain.connect(this.context.destination);
-            this.musicStep = 0;
-            this.musicNextTime = this.context.currentTime + 0.08;
             this.isPlaying = true;
-            this.scheduleMusic();
-            this.musicTimer = setInterval(() => this.scheduleMusic(), 250);
+            if (this.fileMusicThemes()[this.effectiveMusicTheme()]) {
+                // Ambientes con tema de Petru (Rock 0.34.0, Zoo
+                // 0.36.0, Navidad 0.37.0): suena su pista de
+                // Suno en bucle, no la
+                // melodía sintetizada, que queda de respaldo.
+                this.startFileMusic(this.effectiveMusicTheme());
+            } else {
+                this.startSynthMusic();
+            }
         } catch (e) {
             console.warn('⚠️ Error iniciando música:', e);
         }
     }
 
+    /** Arranca el programador de notas sintetizadas. */
+    startSynthMusic() {
+        this.musicStep = 0;
+        this.musicNextTime = this.context.currentTime + 0.08;
+        this.scheduleMusic();
+        this.musicTimer = setInterval(() => this.scheduleMusic(), 250);
+    }
+
+    /**
+     * Ambientes con pista de Petru generada con Suno: Rock
+     * (0.34.0, «Raw Energy Riff», bucle de 24 s), Zoo
+     * (0.36.0, «Savanna Morning», bucle de 29,62 s) y
+     * Navidad (0.37.0, «Cozy Fireside Motif», bucle de
+     * 34,3 s). Cada
+     * bucle va incrustado como texto en su archivo y se carga
+     * solo la primera vez que suena ese ambiente, para no
+     * pesar en los demás temas. El factor atenúa la pista
+     * original, que suena fuerte, a volumen suave de fondo
+     * ligado al ajuste de música. Si la carga o la
+     * decodificación fallan, cae a la melodía sintetizada
+     * para que el ambiente nunca se quede mudo.
+     */
+    fileMusicThemes() {
+        return {
+            rock90: {
+                factor: 0.44,
+                cargar: async () => {
+                    const { ROCK_PETRU_MP3 } =
+                        await import('./rock-audio.js');
+                    return ROCK_PETRU_MP3;
+                }
+            },
+            zoo: {
+                factor: 0.5,
+                cargar: async () => {
+                    const { ZOO_PETRU_MP3 } =
+                        await import('./zoo-audio.js');
+                    return ZOO_PETRU_MP3;
+                }
+            },
+            navidad: {
+                factor: 0.45,
+                cargar: async () => {
+                    const { NAVIDAD_PETRU_MP3 } =
+                        await import('./navidad-audio.js');
+                    return NAVIDAD_PETRU_MP3;
+                }
+            }
+        };
+    }
+
+    async startFileMusic(theme) {
+        const config = this.fileMusicThemes()[theme];
+        if (!config) { this.startSynthMusic(); return; }
+        const token = ++this._musicToken;
+        try {
+            if (!this._fileMusicBuffers[theme]) {
+                if (!this._fileMusicLoading[theme]) {
+                    this._fileMusicLoading[theme] = (async () => {
+                        const dataUrl = await config.cargar();
+                        const bin = atob(dataUrl.split(',')[1]);
+                        const bytes = new Uint8Array(bin.length);
+                        for (let i = 0; i < bin.length; i++) {
+                            bytes[i] = bin.charCodeAt(i);
+                        }
+                        return this.context.decodeAudioData(bytes.buffer);
+                    })();
+                }
+                this._fileMusicBuffers[theme] =
+                    await this._fileMusicLoading[theme];
+            }
+            // Si mientras cargaba se paró la música o se cambió
+            // de ambiente, este arranque ya no vale.
+            if (token !== this._musicToken || !this.isPlaying ||
+                this.effectiveMusicTheme() !== theme) return;
+            const src = this.context.createBufferSource();
+            src.buffer = this._fileMusicBuffers[theme];
+            src.loop = true;
+            const gain = this.context.createGain();
+            const destino = config.factor * this.musicVolume;
+            gain.gain.setValueAtTime(0.0001, this.context.currentTime);
+            gain.gain.exponentialRampToValueAtTime(
+                Math.max(destino, 0.0002),
+                this.context.currentTime + 1.2);
+            src.connect(gain).connect(this.musicGain);
+            src.start();
+            this._fileMusicSource = src;
+            this._fileMusicGain = gain;
+            this._fileMusicFactor = config.factor;
+        } catch (e) {
+            this._fileMusicLoading[theme] = null;
+            if (token === this._musicToken && this.isPlaying &&
+                this.effectiveMusicTheme() === theme) {
+                this.startSynthMusic();
+            }
+        }
+    }
+
     /** Detiene la música de fondo con una salida suave. */
     stopMusic() {
+        this._musicToken += 1;
         if (this.musicTimer) {
             clearInterval(this.musicTimer);
             this.musicTimer = null;
+        }
+        if (this._fileMusicSource) {
+            const src = this._fileMusicSource;
+            this._fileMusicSource = null;
+            this._fileMusicGain = null;
+            // La salida suave la hace musicGain, como con las
+            // notas sintetizadas; la fuente se para después.
+            setTimeout(() => { try { src.stop(); } catch {} }, 700);
         }
         this.isPlaying = false;
         if (this.musicGain && this.context) {
@@ -1103,8 +1324,16 @@ export class AudioManager {
      */
     setMusicVolume(volume) {
         this.musicVolume = Math.max(0, Math.min(1, volume));
-        if (this.musicGain) {
-            this.musicGain.gain.value = this.musicVolume;
+        // Las notas sintetizadas ya se escalan con musicVolume
+        // al programarse; aquí solo se ajusta en vivo el bucle
+        // de Petru que suene (rock, zoo o Navidad), continuo.
+        // (Antes
+        // también se tocaba musicGain y el volumen se aplicaba
+        // dos veces.)
+        if (this._fileMusicGain && this.context) {
+            this._fileMusicGain.gain.setTargetAtTime(
+                Math.max(this._fileMusicFactor * this.musicVolume, 0.0002),
+                this.context.currentTime, 0.08);
         }
         this.saveSettings();
     }

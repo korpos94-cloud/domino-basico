@@ -7,10 +7,10 @@
    - Al pulsar el dado, los focos de escenario barren la
      pantalla (ámbar, turquesa y rojo) y caen púas de
      guitarra, como al final de un concierto de club.
-   - El sonido es un riff corto de guitarra sintetizado en
-     audio.js ('riff'), pedido desde index.html al pulsar el
-     dado, igual que los cascabeles en Navidad; respeta el
-     ajuste de sonido.
+   - El sonido es un solo de guitarra eléctrica de Petru
+     (0.35.0, sus riffs de Suno en audio.js, 'riff'), pedido
+     desde index.html al pulsar el dado, igual que los
+     cascabeles en Navidad; respeta el ajuste de sonido.
    - Con «menos movimiento» no hay barrido ni caída: los
      focos se quedan quietos y tenues y las púas posadas
      abajo unos segundos.
@@ -20,8 +20,11 @@
    Todo es una capa por encima que no captura toques
    (pointer-events: none en .rock90-capa, themes.css): los
    botones siguen funcionando durante el espectáculo y ni la
-   mesa ni el menú se encogen. Sin imágenes que cargar: los
-   focos son degradados y las púas, SVG dibujado por código.
+   mesa ni el menú se encogen. Desde 0.38.0 el concierto
+   trae además la guitarra colorida de Petru (pegatina de
+   Gemini recortada, en rock-arte.js) con rayos pequeños
+   saliendo de ella mientras suena el solo; el tapete y los
+   reversos de ficha usan su arte sobrio vía variables CSS.
    ============================================================ */
 (function () {
   'use strict';
@@ -81,6 +84,27 @@
       }
       pua.innerHTML = puaSvg(colores[i % colores.length]);
       capa.appendChild(pua);
+    }
+
+    /* Guitarra colorida de Petru con rayos pequeños alrededor,
+       mientras suena el solo; quieta con menos movimiento. */
+    if (globalThis.ROCK_ARTE && globalThis.ROCK_ARTE.guitarraColor) {
+      var guitarra = document.createElement('img');
+      guitarra.className = 'rock90-guitarra';
+      guitarra.alt = '';
+      guitarra.src = globalThis.ROCK_ARTE.guitarraColor;
+      capa.appendChild(guitarra);
+      var puestos = [[24, 22], [68, 18], [78, 44], [16, 52], [62, 70], [30, 74]];
+      puestos.forEach(function (puesto, indice) {
+        var rayito = document.createElement('img');
+        rayito.className = 'rock90-rayito';
+        rayito.alt = '';
+        rayito.src = globalThis.ROCK_ARTE.rayoColor;
+        rayito.style.left = puesto[0] + '%';
+        rayito.style.top = puesto[1] + '%';
+        rayito.style.animationDelay = (indice * 0.18) + 's';
+        capa.appendChild(rayito);
+      });
     }
 
     document.body.appendChild(capa);

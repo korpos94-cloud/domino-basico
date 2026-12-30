@@ -1458,7 +1458,14 @@
   --radius-card: 14px;
   --radius-btn: 10px;
 }
-:root[data-theme='rock90'] .menu-screen { background: var(--bg-gradient); }
+:root[data-theme='rock90'] .menu-screen {
+  /* Tapete de Petru como capa de fondo del menú, bajo una
+     veladura oscura para que el texto se lea igual. */
+  background:
+    linear-gradient(rgba(16, 11, 13, 0.55), rgba(16, 11, 13, 0.55)),
+    var(--rock-tapete, none) center / cover no-repeat,
+    var(--bg-gradient);
+}
 :root[data-theme='rock90'] .player-hand-area .hand-title { color: #fff6e3; }
 /* La mesa entera es el escenario: franela muy tenue y motivos
    dibujados por código (guitarra, rayo, casete, vinilo y
@@ -1469,15 +1476,16 @@
     inset 0 0 46px rgba(0, 0, 0, 0.55);
 }
 :root[data-theme='rock90'] .board-area::before {
+  /* Tapete ilustrado de Petru en la capa de fondo de toda la
+     mesa: borde de franela y marcas de agua suaves dentro.
+     No encoge la superficie: las fichas van encima y lo tapan. */
   background-color: var(--mat-bg);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(6 14) rotate(-24 42 62)' opacity='.46'%3E%3Cpath d='M36 2 h13 l3 12 h-19Z' fill='%23f5b301' fill-opacity='.6'/%3E%3Crect x='38' y='12' width='9' height='56' rx='3' fill='%23e3d3ae' fill-opacity='.55'/%3E%3Cpath d='M42 62 q-23-5-27 12 q-3 15 11 19 q2 13 16 13 q14 0 16-13 q14-4 11-19 q-4-17-27-12Z' fill='%23c81e1e' fill-opacity='.55' stroke='%23fff6e3' stroke-opacity='.42' stroke-width='2.5'/%3E%3Ccircle cx='42' cy='87' r='10' fill='%23171114' fill-opacity='.75' stroke='%23ffd23e' stroke-opacity='.6' stroke-width='2'/%3E%3C/g%3E%3Cpath d='M178 26 L150 78 h20 L142 128 L196 62 h-22 L192 26Z' fill='%23ffd23e' fill-opacity='.42' stroke='%23171114' stroke-opacity='.45' stroke-width='2'/%3E%3Cg transform='translate(128 148)' opacity='.55'%3E%3Crect x='0' y='0' width='92' height='58' rx='8' fill='%232a1d22' fill-opacity='.85' stroke='%23fff6e3' stroke-opacity='.5' stroke-width='2.5'/%3E%3Crect x='10' y='10' width='72' height='24' rx='5' fill='%23f5b301' fill-opacity='.5'/%3E%3Ccircle cx='30' cy='22' r='8' fill='%23171114' fill-opacity='.8'/%3E%3Ccircle cx='62' cy='22' r='8' fill='%23171114' fill-opacity='.8'/%3E%3Cpath d='M18 50 L30 38 h32 L74 50Z' fill='%23fff6e3' fill-opacity='.35'/%3E%3C/g%3E%3Cg opacity='.5'%3E%3Ccircle cx='58' cy='196' r='30' fill='%23100d10' fill-opacity='.8' stroke='%23fff6e3' stroke-opacity='.4' stroke-width='2'/%3E%3Ccircle cx='58' cy='196' r='20' fill='none' stroke='%23c9b48c' stroke-opacity='.45' stroke-width='2'/%3E%3Ccircle cx='58' cy='196' r='9' fill='%23c81e1e' fill-opacity='.65'/%3E%3Ccircle cx='58' cy='196' r='2.4' fill='%23fff6e3'/%3E%3C/g%3E%3Cg fill='%23fff6e3' fill-opacity='.5'%3E%3Cpath d='M112 42 l3.2 7 7.6.8-5.6 5.2 1.5 7.5-6.7-3.8-6.7 3.8 1.5-7.5-5.6-5.2 7.6-.8Z'/%3E%3Cpath d='M96 150 l2.4 5.2 5.7.6-4.2 3.9 1.1 5.6-5-2.8-5 2.8 1.1-5.6-4.2-3.9 5.7-.6Z'/%3E%3Ccircle cx='214' cy='140' r='3'/%3E%3Ccircle cx='24' cy='150' r='2.6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
-    repeating-linear-gradient(0deg, rgba(200, 30, 30, 0.055) 0 14px, transparent 14px 42px),
-    repeating-linear-gradient(90deg, rgba(200, 30, 30, 0.055) 0 14px, transparent 14px 42px),
+    var(--rock-tapete, none),
     radial-gradient(circle at 50% 38%, rgba(245, 179, 1, 0.10), transparent 62%);
-  background-size: 240px 240px, auto, auto, auto;
-  background-position: center, 0 0, 0 0, center;
-  background-repeat: repeat, repeat, repeat, no-repeat;
+  background-size: cover, auto;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
 }
 /* Menú y paneles: mismo escenario en la capa de fondo, con
    franjas de franela en los laterales. Ojo, como en Navidad:
@@ -1511,8 +1519,8 @@
 :root[data-theme='rock90'] .menu-title::after {
   content: '';
   display: inline-block;
-  width: 17px;
-  height: 30px;
+  width: 30px;
+  height: 46px;
   vertical-align: -5px;
   background-repeat: no-repeat;
   background-size: contain;
@@ -1520,12 +1528,15 @@
 }
 :root[data-theme='rock90'] .menu-title::before {
   margin-right: 7px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 60'%3E%3Cpath d='M22 2 L6 34 h9 L10 58 L30 22 h-10 L27 2Z' fill='%23ffd23e' stroke='%23171114' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* Mano haciendo los cuernos, pegatina de Petru. */
+  background-image: var(--rock-mano, none);
 }
 :root[data-theme='rock90'] .menu-title::after {
   margin-left: 7px;
   transform: scaleX(-1);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 60'%3E%3Cpath d='M22 2 L6 34 h9 L10 58 L30 22 h-10 L27 2Z' fill='%23ffd23e' stroke='%23171114' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* Llamarada, pegatina de Petru (sin espejo). */
+  transform: none;
+  background-image: var(--rock-llamas, none);
 }
 /* Botones: marco de franela y centro negro vaquero liso, con
    una púa en una esquina y un rayo en la otra, pequeños y en
@@ -1637,22 +1648,22 @@
 /* Guitarra roja inclinada. */
 :root[data-theme='rock90'] .shuffle-tile:nth-child(odd)::before,
 :root[data-theme='rock90'] .opponent-tile:nth-child(odd) .tile-back::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 90'%3E%3Cg transform='rotate(-22 35 45)'%3E%3Crect x='31' y='4' width='8' height='42' rx='3' fill='%23e3d3ae' stroke='%23fff6e3' stroke-width='2'/%3E%3Cpath d='M29 4 h12 l3-4 h-18Z' fill='%23f5b301'/%3E%3Cpath d='M18 52 q-12 4-10 17 q2 12 16 13 q6 8 18 5 q13-4 10-18 q-3-11-16-12 q-5-8-18-5Z' fill='%23c81e1e' stroke='%23fff6e3' stroke-width='2.4'/%3E%3Ccircle cx='35' cy='68' r='7' fill='%23171114' stroke='%23ffd23e' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: var(--rock-guitarra, none);
 }
 /* Rayo ámbar. */
 :root[data-theme='rock90'] .shuffle-tile:nth-child(even)::before,
 :root[data-theme='rock90'] .opponent-tile:nth-child(even) .tile-back::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 90'%3E%3Cpath d='M44 4 L16 52 h16 L24 86 L56 34 H38 L50 4Z' fill='%23ffd23e' stroke='%23fff6e3' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: var(--rock-rayo, none);
 }
 /* Casete con etiqueta ámbar. */
 :root[data-theme='rock90'] .shuffle-tile:nth-child(4n)::before,
 :root[data-theme='rock90'] .opponent-tile:nth-child(4n) .tile-back::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 70'%3E%3Crect x='4' y='8' width='82' height='54' rx='8' fill='%232a1d22' stroke='%23fff6e3' stroke-width='3'/%3E%3Crect x='14' y='17' width='62' height='22' rx='5' fill='%23f5b301'/%3E%3Ccircle cx='32' cy='28' r='7.5' fill='%23171114'/%3E%3Ccircle cx='58' cy='28' r='7.5' fill='%23171114'/%3E%3Cpath d='M22 56 L32 44 h26 L68 56Z' fill='%23fff6e3' fill-opacity='.8'/%3E%3C/svg%3E");
+  background-image: var(--rock-casete, none);
 }
 /* Vinilo con centro rojo. */
 :root[data-theme='rock90'] .shuffle-tile:nth-child(8n)::before,
 :root[data-theme='rock90'] .opponent-tile:nth-child(8n) .tile-back::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='35' fill='%23100d10' stroke='%23fff6e3' stroke-width='2.6'/%3E%3Ccircle cx='40' cy='40' r='24' fill='none' stroke='%23c9b48c' stroke-width='2'/%3E%3Ccircle cx='40' cy='40' r='12' fill='%23c81e1e'/%3E%3Ccircle cx='40' cy='40' r='3' fill='%23fff6e3'/%3E%3Cpath d='M18 24 a26 26 0 0 1 14-9' fill='none' stroke='%23ffffff' stroke-opacity='.75' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image: var(--rock-vinilo, none);
 }
 :root[data-theme='rock90'] .shuffle-tile::after,
 :root[data-theme='rock90'] .opponent-tile .tile-back::after {
@@ -1747,8 +1758,42 @@
   88% { opacity: 1; }
   100% { opacity: 0; transform: translateY(112vh) rotate(540deg); }
 }
+.rock90-guitarra {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(46vw, 240px);
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.65));
+  animation: rock90-guitarra-solo 4.6s ease-in-out forwards;
+}
+.rock90-rayito {
+  position: absolute;
+  width: 44px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+  animation: rock90-rayito-chispa 4.6s ease-in-out forwards;
+}
+@keyframes rock90-guitarra-solo {
+  0% { opacity: 0; transform: translate(-50%, -42%) scale(0.7) rotate(-8deg); }
+  14% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(3deg); }
+  30% { transform: translate(-50%, -52%) scale(1.04) rotate(-3deg); }
+  46% { transform: translate(-50%, -50%) scale(1) rotate(3deg); }
+  62% { transform: translate(-50%, -52%) scale(1.04) rotate(-2deg); }
+  82% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -56%) scale(0.94) rotate(0deg); }
+}
+@keyframes rock90-rayito-chispa {
+  0%, 100% { opacity: 0; transform: scale(0.5) rotate(-14deg); }
+  18%, 78% { opacity: 1; }
+  34% { transform: scale(1.15) rotate(10deg); }
+  52% { transform: scale(0.85) rotate(-8deg); }
+  68% { transform: scale(1.1) rotate(8deg); }
+}
 @media (prefers-reduced-motion: reduce) {
   :root[data-theme='rock90'] .menu-dice { animation: none; }
+  /* Guitarra y rayos quietos, solo fundido suave. */
+  .rock90-guitarra { animation: rock90-foco-quieto 3.2s ease forwards; }
+  .rock90-rayito { animation: rock90-foco-quieto 3.2s ease forwards; }
   /* Sin barrido ni caída: focos quietos y tenues unos segundos
      y las púas posadas abajo, como tras el concierto. */
   .rock90-foco { animation: rock90-foco-quieto 3.2s ease forwards; }
@@ -1771,6 +1816,6 @@
 /* Muestra del fondo en Diseño: franela, rayo y ficha crema. */
 .fondo-rock90 {
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 60'%3E%3Cpath d='M22 2 L6 34 h9 L10 58 L30 22 h-10 L27 2Z' fill='%23ffd23e' stroke='%23171114' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") left 6px center / 13px 23px no-repeat,
+    var(--rock-tapete, none) center / cover no-repeat,
     repeating-linear-gradient(0deg, rgba(200, 30, 30, 0.35) 0 6px, transparent 6px 16px), repeating-linear-gradient(90deg, rgba(200, 30, 30, 0.35) 0 6px, transparent 6px 16px), linear-gradient(160deg, #2a1d22, #120c0f);
 }

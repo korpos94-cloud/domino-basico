@@ -19,6 +19,84 @@ en cada subida.
 
 ## Versiones
 
+### 0.38.0 — 30 de diciembre de 2026
+
+El tema «Rock de los 90» estrena el arte ilustrado de Petru,
+generado por él con Gemini: el tapete de franela con marcas
+de agua suaves (guitarra, llamas, rayos, casetes y vinilos
+apenas visibles) es la capa de fondo de la mesa y del menú
+sin encoger la superficie de juego; los reversos de ficha
+alternan sus pegatinas sobrias de guitarra, rayo, casete y
+vinilo en el tamaño de siempre; la mano haciendo los cuernos
+y la llamarada flanquean el título del menú; y al pulsar el
+dado aparece su guitarra colorida con rayos pequeños
+saliendo de ella mientras suena el solo, entre los focos y
+las púas de siempre. Pegatinas recortadas del fondo negro a
+transparencia, sin halo, e imágenes incrustadas como texto
+base64 WebP igual que el trineo de Navidad. Con «menos
+movimiento» la guitarra y los rayos quedan quietos.
+Accesibilidad y seis idiomas intactos.
+
+### 0.37.0 — 30 de diciembre de 2026
+
+El ambiente musical del tema «Navidad» ahora es la pista de
+Petru «Cozy Fireside Motif», generada por él con Suno: un
+bucle de 34,3 segundos recortado a compás de su pista de
+2:25, con fundido cruzado para que la unión no se note y a
+volumen suave de fondo. Suena en automático con el tema
+Navidad o fijando el ambiente «Navidad de Petru» en
+Ajustes, siempre con la música apagada por defecto y
+respetando el interruptor y el volumen de música de
+siempre; al ocultar la pestaña se pausa como los demás
+ambientes. El villancico sintetizado anterior queda solo
+como respaldo si el audio no pudiera cargarse. Etiqueta del
+ambiente actualizada en los seis idiomas. Accesibilidad
+intacta.
+
+### 0.36.0 — 30 de diciembre de 2026
+
+El ambiente musical del tema «Zoo» ahora es la pista de
+Petru «Savanna Morning», generada por él con Suno: un bucle
+de 29,62 segundos recortado a compás de su pista de 3:30,
+con fundido cruzado para que la unión no se note y a volumen
+suave de fondo. Suena en automático con el tema Zoo o
+fijando el ambiente «Sabana de Petru» en Ajustes, siempre
+con la música apagada por defecto y respetando el
+interruptor y el volumen de música de siempre; al ocultar la
+pestaña se pausa como los demás ambientes. La marimba
+sintetizada anterior queda solo como respaldo si el audio no
+pudiera cargarse. Etiqueta del ambiente actualizada en los
+seis idiomas. Accesibilidad intacta.
+
+### 0.35.0 — 30 de diciembre de 2026
+
+Los riffs de guitarra de Petru («Three Riffs, One Loop» y su
+variante, generados por él con Suno) suenan en el tema «Rock
+de los 90»: al pulsar el dado, un solo de guitarra eléctrica
+de 4 segundos —tres cortes que rotan en cada concierto— sobre
+la música de fondo si está sonando; y al barajar, un riff
+corto de 1,65 segundos —otros tres que rotan— en vez de los
+choques de fichas, solo en este tema. Respetan el interruptor
+de sonido y el volumen de efectos, se cargan solo cuando
+suenan y el riff sintetizado anterior queda de respaldo si el
+audio no pudiera cargarse. Sin textos nuevos: los seis idiomas
+quedan igual. Accesibilidad intacta.
+
+### 0.34.0 — 30 de diciembre de 2026
+
+El ambiente musical del tema «Rock de los 90» ahora es el tema
+rock de Petru, «Raw Energy Riff», generado por él con Suno:
+un bucle de 24 segundos recortado a compás de su pista de
+89,5 segundos, con fundido cruzado para que la unión no se
+note y a volumen suave de fondo. Suena en automático con el
+tema Rock o fijando el ambiente «Rock de Petru» en Ajustes,
+siempre con la música apagada por defecto y respetando el
+interruptor y el volumen de música de siempre; al ocultar la
+pestaña se pausa como los demás ambientes. El riff
+sintetizado anterior queda solo como respaldo si el audio no
+pudiera cargarse. Etiqueta del ambiente actualizada en los
+seis idiomas. Accesibilidad intacta.
+
 ### 0.33.0 — 30 de diciembre de 2026
 
 Tema nuevo «Rock de los 90», gratis en Diseño como los demás:
