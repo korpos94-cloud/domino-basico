@@ -14,6 +14,12 @@
 
    - Navidad: bolita de árbol y trineo de Papá Noel
      (registrado desde navidad-fondo.js).
+   - Zoo: elefantes que descolocan los botones y, al
+     pulsar otra vez, personal de mantenimiento que los
+     arregla (registrado desde zoo-tema.js). Su anuncio es
+     una función, porque cambia según el paso.
+   - Rock de los 90: focos de escenario, púas y riff
+     (registrado desde rock90-tema.js).
    - Clásico, Madera y Oscuro: de momento se comportan como
      parte del fondo, con un gesto sutil al pulsar —el dado
      rueda y se asienta con un destello—, sin romper nada.
@@ -62,7 +68,7 @@
     clasico: { etiqueta: 'dado.clasico', anuncio: 'dado.rodando', accion: rodar },
     madera:  { etiqueta: 'dado.madera',  anuncio: 'dado.rodando', accion: rodar },
     oscuro:  { etiqueta: 'dado.oscuro',  anuncio: 'dado.rodando', accion: rodar }
-    /* navidad se registra desde navidad-fondo.js */
+    /* navidad y zoo se registran desde sus archivos */
   };
 
   function temaActual() {
@@ -96,7 +102,9 @@
   dado.addEventListener('click', function () {
     var f = ficha();
     if (typeof f.accion === 'function') f.accion();
-    anunciar(f.anuncio);
+    /* El anuncio puede ser una clave o una función que la
+       elige tras la acción (Zoo: elefantes o mantenimiento). */
+    anunciar(typeof f.anuncio === 'function' ? f.anuncio() : f.anuncio);
   });
 
   new MutationObserver(ajustarEtiqueta).observe(document.documentElement,

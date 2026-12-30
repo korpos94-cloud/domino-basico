@@ -692,8 +692,8 @@ setIdioma("es");
 // --- Toda clave usada existe en es.js ---
 const clavesUsadas = new Set();
 const patronClave =
-  /['"]((?:app|menu|dificultad|ajustes|como|juego|pasar|modal|nombres|confirmar|salida|mensaje|maquina|ui|reglas|robo|version|estadisticas|pista|deshacer|guiada|dado|bloqueo|aviso)\.[a-zA-Z0-9]+(?:\.[a-zA-Z0-9]+)?)['"]/g;
-for (const ruta of ["index.html", "src/js/ui.js", "src/js/ai.js", "src/js/reglas.js", "src/js/version.js", "src/js/estadisticas.js", "src/js/pista.js", "src/js/deshacer.js", "src/js/guiada.js", "src/js/dado-tema.js", "src/js/navidad-fondo.js"]) {
+  /['"]((?:app|menu|dificultad|ajustes|como|juego|pasar|modal|nombres|confirmar|salida|mensaje|maquina|ui|reglas|robo|version|estadisticas|pista|deshacer|guiada|dado|bloqueo|aviso|zoo)\.[a-zA-Z0-9]+(?:\.[a-zA-Z0-9]+)?)['"]/g;
+for (const ruta of ["index.html", "src/js/ui.js", "src/js/ai.js", "src/js/reglas.js", "src/js/version.js", "src/js/estadisticas.js", "src/js/pista.js", "src/js/deshacer.js", "src/js/guiada.js", "src/js/dado-tema.js", "src/js/navidad-fondo.js", "src/js/zoo-tema.js", "src/js/rock90-tema.js"]) {
   for (const coincidencia of leer(ruta).matchAll(patronClave)) {
     clavesUsadas.add(coincidencia[1]);
   }
@@ -915,8 +915,8 @@ const sw = leer("service-worker.js");
 ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
 ok(sw.includes("'domino-cache-b' + globalThis.CACHE_BUILD_JUEGO"), "caché formada con el contador interno");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = '0\.31\.1';/.test(versionJS), "versión visible 0.31.1");
-ok(/var CACHE_BUILD = 60;/.test(versionJS), "contador de caché subido");
+ok(/var VERSION = '0\.33\.0';/.test(versionJS), "versión visible 0.33.0");
+ok(/var CACHE_BUILD = 62;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 // 0.30.13: pantalla completa opcional, esquinas y desplegable.
 ok(html.includes("fullscreen: false"), "pantalla completa apagada por defecto");
@@ -975,6 +975,32 @@ for (const ruta of [
 }
 ok(!sw.includes("pruebas-terreno"), "las pruebas no entran en la precache");
 
+
+// 0.33.0: tema Rock de los 90, gratis en Diseño.
+{
+  const temasCSS = leer("src/css/themes.css");
+  ok(temasCSS.includes(":root[data-theme='rock90']"), "tema rock90 en themes.css");
+  ok(temasCSS.includes(":root[data-theme='rock90'] .board-area::before"), "decoración rock bajo la mesa");
+  ok(temasCSS.includes(":root[data-theme='rock90'] .menu-card .menu-btn"), "botones rock legibles");
+  ok(temasCSS.includes(".fondo-rock90"), "muestra rock en Diseño");
+  ok(html.includes("['rock90', 'ajustes.temaRock90']"), "rock90 elegible en Diseño");
+  ok(html.includes('value="rock90" data-i18n="ajustes.ambienteRock"'), "ambiente rock en Ajustes");
+  ok(html.includes('value="rock" data-i18n="ajustes.tonoRock"'), "tono rock fijable en Ajustes");
+  ok(html.includes('value="pua" data-i18n="ajustes.roboPua"'), "robo de púa fijable en Ajustes");
+  ok(html.includes("dice-rock-detail"), "rayo en el dado rock");
+  ok(html.includes("rock90-sonido"), "dado rock pide el riff al empezar");
+  const audio = leer("src/js/audio.js");
+  ok(audio.includes("playRockRiff()"), "riff sintetizado en audio.js");
+  ok(audio.includes("rock90: 'pua'"), "roce de púa al robar en rock");
+  ok(sw.includes("'./src/js/rock90-tema.js'"), "precache incluye rock90-tema.js");
+  ok(leer("src/js/rock90-tema.js").includes("registrar('rock90'"), "dado rock registrado");
+  for (const idioma of ["es", "en", "fr", "ro", "pt", "it"]) {
+    const textos = leer(`src/idiomas/${idioma}.js`);
+    for (const clave of ["ajustes.temaRock90", "ajustes.ambienteRock", "ajustes.tonoRock", "ajustes.roboPua", "dado.rock90", "dado.rockLuces"]) {
+      ok(textos.includes(`"${clave}"`), `clave ${clave} en ${idioma}`);
+    }
+  }
+}
 
 // --- Correcciones 0.26.2 (vídeo de Petru) ---
 ok(!html.includes("confirm("), "sin confirm nativo del navegador");

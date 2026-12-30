@@ -19,6 +19,50 @@ en cada subida.
 
 ## Versiones
 
+### 0.33.0 — 30 de diciembre de 2026
+
+Tema nuevo «Rock de los 90», gratis en Diseño como los demás:
+escenario de club casi negro con franela roja y negra, pegatina
+ámbar y crema de cartel. La decoración —guitarra, rayo, casete,
+vinilo y estrellas dibujados por código— va en la capa de fondo
+de toda la mesa y del menú, sin encoger nada: las fichas y los
+textos van encima. Botones con marco de franela y centro oscuro
+liso para leerlos perfecto, fichas crema con marco negro y
+reversos que alternan guitarra, rayo, casete y vinilo. El dado
+del título lleva un rayo en el punto rojo y, al pulsarlo, se
+encienden los focos del escenario, caen púas y suena un riff
+corto de guitarra sintetizado; con «menos movimiento» los focos
+quedan quietos. Sonidos en la voz del tema, ambiente musical
+«Riff rock tranquilo» a elegir en Ajustes (y automático con el
+tema), golpe apagado al colocar ficha y roce de púa al robar.
+En los seis idiomas. Accesibilidad intacta: símbolos fuera de
+las fichas, lector de pantalla y menos movimiento.
+
+### 0.32.0 — 30 de diciembre de 2026
+
+Tema nuevo: **Zoo**, en Diseño junto a los demás fondos,
+gratis y sin código. Sabana y recinto dibujados por código
+bajo la mesa y el menú (acacia, sol, hierba y huellas), sin
+encoger nada: las fichas tapan los dibujos donde caigan.
+Botones con marco de bambú y centro oscuro para leerse
+perfecto, reversos con huella, manchas de jirafa, rayas de
+cebra y hoja, ambiente musical de sabana tranquila (también
+elegible en Ajustes), tono de ficha de bambú y sonido de
+robo de madera en automático.
+
+El dado del título es el botón del tema: la primera vez que
+se activa el Zoo, una flecha señala el dado con «¡Toca el
+dado!». Al pulsarlo, unos elefantes cruzan la pantalla
+levantando polvo y dejan los botones descolocados y alguno
+con grieta (siguen funcionando); a los pocos segundos todo
+vuelve a su sitio solo. Si pulsas el dado otra vez durante
+el caos, viene el personal de mantenimiento del zoo con
+escoba y llave inglesa, barre el polvo y endereza los
+botones antes. Con «menos movimiento» no hay cruce ni
+temblor: elefantes quietos abajo y botones apenas torcidos.
+Todo anunciado para lector de pantalla y en los seis
+idiomas, con trompetazo y pasos suaves sintetizados.
+
 ### 0.31.1 — 30 de diciembre de 2026
 
 Ajustes ordenados por categorías: «Reglas del juego», «Ajustes

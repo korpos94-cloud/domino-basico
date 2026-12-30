@@ -4847,6 +4847,7 @@ body:has(.menu-screen:not(.hidden)) .version-juego {
 .fondo-madera { background: repeating-linear-gradient(92deg, #7a4a2b 0 9px, #6e4525 9px 18px); }
 .fondo-oscuro { background: linear-gradient(160deg, #24344f, #0f172a); }
 .fondo-navidad { background: radial-gradient(circle at 22% 28%, #ff6b6b 0 3px, transparent 4px), radial-gradient(circle at 78% 68%, #ffe08a 0 3px, transparent 4px), linear-gradient(160deg, #0d4726, #3d0d12); }
+.fondo-zoo { background: radial-gradient(circle at 80% 20%, #f2c94c 0 5px, transparent 6px), radial-gradient(ellipse 16px 8px at 26% 30%, #2e9e5b 96%, transparent), radial-gradient(circle at 68% 72%, #f3ead8 0 3px, transparent 4px), linear-gradient(160deg, #2e6b3e, #5c4322); }
 .ficha-muestra {
   display: flex;
   align-items: center;

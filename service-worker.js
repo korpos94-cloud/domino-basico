@@ -42,6 +42,8 @@ const ASSETS_TO_CACHE = [
   './src/js/version.js',
   './src/js/dado-tema.js',
   './src/js/navidad-fondo.js',
+  './src/js/rock90-tema.js',
+  './src/js/zoo-tema.js',
   './src/js/trineo-imagen.js',
   './src/js/i18n.js',
   './src/js/reglas.js',

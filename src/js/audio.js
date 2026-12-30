@@ -56,9 +56,9 @@ export class AudioManager {
                 this.sfxEnabled = parsed.sfxEnabled ?? true;
                 this.musicVolume = parsed.musicVolume ?? 0.5;
                 this.sfxVolume = parsed.sfxVolume ?? 0.7;
-                if (['auto','navidad','clasico','madera','oscuro'].includes(parsed.musicAmbience)) this.musicAmbience = parsed.musicAmbience;
-                if (['auto','clasico','petru','sintetizados','madera'].includes(parsed.tileTone)) this.tileTone = parsed.tileTone;
-                if (['auto','deslizar','madera','cascabel','noche'].includes(parsed.drawTone)) this.drawTone = parsed.drawTone;
+                if (['auto','navidad','clasico','madera','oscuro','zoo', 'rock90'].includes(parsed.musicAmbience)) this.musicAmbience = parsed.musicAmbience;
+                if (['auto','clasico','petru','sintetizados','madera', 'rock'].includes(parsed.tileTone)) this.tileTone = parsed.tileTone;
+                if (['auto','deslizar','madera','cascabel','noche', 'pua'].includes(parsed.drawTone)) this.drawTone = parsed.drawTone;
                 console.log('🎵 Configuración de audio cargada');
             }
         } catch (e) {
@@ -136,7 +136,7 @@ export class AudioManager {
     currentTheme() {
         const tema = typeof document !== 'undefined'
             ? document.documentElement.dataset.theme : 'clasico';
-        return ['clasico','madera','oscuro','navidad'].includes(tema)
+        return ['clasico','madera','oscuro','navidad','zoo', 'rock90'].includes(tema)
             ? tema : 'clasico';
     }
 
@@ -152,7 +152,9 @@ export class AudioManager {
             clasico: { base: 523, type: 'triangle', level: 0.10, decay: 1, knock: 900, bell: 0 },
             madera:  { base: 392, type: 'triangle', level: 0.11, decay: 1.1, knock: 620, bell: 0 },
             oscuro:  { base: 440, type: 'sine',     level: 0.08, decay: 1.7, knock: 0,   bell: 0 },
-            navidad: { base: 659, type: 'sine',     level: 0.09, decay: 1.15, knock: 0,  bell: 1 }
+            navidad: { base: 659, type: 'sine',     level: 0.09, decay: 1.15, knock: 0,  bell: 1 },
+            zoo:     { base: 440, type: 'triangle', level: 0.10, decay: 1.05, knock: 520, bell: 0 },
+            rock90:  { base: 329.63, type: 'triangle', level: 0.10, decay: 0.9, knock: 1400, bell: 0 }
         }[this.currentTheme()];
     }
 
@@ -281,6 +283,18 @@ export class AudioManager {
                 this.softNote(12, 0.24, 0.12, 0.5);
                 return;
             }
+            if (name === 'elefantes') {
+                this.playElephants();
+                return;
+            }
+            if (name === 'mantenimiento') {
+                this.playMaintenance();
+                return;
+            }
+            if (name === 'riff') {
+                this.playRockRiff();
+                return;
+            }
             if (name === 'sleigh') {
                 this.playSleighBells();
                 this.softNote(12, 0.05, 0.16, 0.45);
@@ -304,6 +318,111 @@ export class AudioManager {
     }
 
     /**
+     * Elefantes del tema Zoo (0.32.0): trompetazo suave
+     * sintetizado —sube y baja con vibrato, sin estridencia—
+     * sobre pasos graves y polvo (ruido filtrado muy flojo).
+     */
+    playElephants() {
+        if (!this.sfxEnabled || !this.context) return;
+        try {
+            const ctx = this.context;
+            if (ctx.state === 'suspended') ctx.resume()?.catch?.(() => {});
+            const t0 = ctx.currentTime + 0.01;
+            const vol = this.sfxVolume;
+            // Pasos: golpes graves espaciados, como patas grandes.
+            [0, 0.42, 0.84, 1.26, 1.68].forEach((espera, i) => {
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(72, t0 + espera);
+                osc.frequency.exponentialRampToValueAtTime(46, t0 + espera + 0.22);
+                g.gain.setValueAtTime(0.0001, t0 + espera);
+                g.gain.exponentialRampToValueAtTime(vol * (0.16 - i * 0.014), t0 + espera + 0.03);
+                g.gain.exponentialRampToValueAtTime(0.0001, t0 + espera + 0.3);
+                osc.connect(g).connect(ctx.destination);
+                osc.start(t0 + espera);
+                osc.stop(t0 + espera + 0.34);
+            });
+            // Trompetazo: dos voces con vibrato que suben y caen.
+            [[392, 0.1, 0.075], [523, 0.16, 0.05]].forEach(([base, espera, nivel]) => {
+                const osc = ctx.createOscillator();
+                const vib = ctx.createOscillator();
+                const vibGain = ctx.createGain();
+                const filtro = ctx.createBiquadFilter();
+                const g = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(base * 0.82, t0 + espera);
+                osc.frequency.exponentialRampToValueAtTime(base * 1.18, t0 + espera + 0.34);
+                osc.frequency.exponentialRampToValueAtTime(base * 0.9, t0 + espera + 0.85);
+                vib.type = 'sine';
+                vib.frequency.value = 11;
+                vibGain.gain.value = base * 0.035;
+                vib.connect(vibGain).connect(osc.frequency);
+                filtro.type = 'lowpass';
+                filtro.frequency.value = 1500;
+                g.gain.setValueAtTime(0.0001, t0 + espera);
+                g.gain.exponentialRampToValueAtTime(vol * nivel, t0 + espera + 0.12);
+                g.gain.exponentialRampToValueAtTime(0.0001, t0 + espera + 0.95);
+                osc.connect(filtro).connect(g).connect(ctx.destination);
+                osc.start(t0 + espera);
+                vib.start(t0 + espera);
+                osc.stop(t0 + espera + 1.0);
+                vib.stop(t0 + espera + 1.0);
+            });
+            // Polvo: soplido flojo de ruido filtrado.
+            if (!this._noiseBuffer) {
+                const len = ctx.sampleRate;
+                this._noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+                const data = this._noiseBuffer.getChannelData(0);
+                for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+            }
+            const src = ctx.createBufferSource();
+            src.buffer = this._noiseBuffer;
+            const filtroPolvo = ctx.createBiquadFilter();
+            filtroPolvo.type = 'bandpass';
+            filtroPolvo.Q.value = 0.7;
+            filtroPolvo.frequency.setValueAtTime(500, t0);
+            filtroPolvo.frequency.exponentialRampToValueAtTime(1100, t0 + 1.4);
+            const gPolvo = ctx.createGain();
+            gPolvo.gain.setValueAtTime(0.0001, t0);
+            gPolvo.gain.exponentialRampToValueAtTime(vol * 0.035, t0 + 0.5);
+            gPolvo.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.1);
+            src.connect(filtroPolvo).connect(gPolvo).connect(ctx.destination);
+            src.start(t0, Math.random() * 0.5, 2.2);
+        } catch (e) { /* silencio */ }
+    }
+
+    /**
+     * Mantenimiento del zoo: silbato breve de dos notas y
+     * golpecitos de herramientas al enderezar los botones.
+     */
+    playMaintenance() {
+        if (!this.sfxEnabled || !this.context) return;
+        try {
+            const ctx = this.context;
+            if (ctx.state === 'suspended') ctx.resume()?.catch?.(() => {});
+            const t0 = ctx.currentTime + 0.01;
+            [1568, 2093].forEach((freq, i) => {
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                const at = t0 + i * 0.16;
+                g.gain.setValueAtTime(0.0001, at);
+                g.gain.exponentialRampToValueAtTime(this.sfxVolume * 0.045, at + 0.02);
+                g.gain.exponentialRampToValueAtTime(0.0001, at + 0.15);
+                osc.connect(g).connect(ctx.destination);
+                osc.start(at);
+                osc.stop(at + 0.17);
+            });
+            this.softKnock(0.42, 1.1);
+            this.softKnock(0.68, 0.9);
+            this.softKnock(0.94, 1.2);
+            this.softNote(12, 1.15, 0.16, 0.5);
+        } catch (e) { /* silencio */ }
+    }
+
+    /**
      * Reproduce un efecto de sonido específico. Colocar y
      * robar tienen su propio sistema elegible en Ajustes;
      * el resto sale del mapa temático de arriba.
@@ -323,12 +442,14 @@ export class AudioManager {
      */
     playTileTone() {
         if (!this.sfxEnabled || !this.context) return;
-        const esNavidad = typeof document !== 'undefined' &&
-            document.documentElement.dataset.theme === 'navidad';
+        const temaFicha = typeof document !== 'undefined'
+            ? document.documentElement.dataset.theme : 'clasico';
         const tono = this.tileTone === 'auto'
-            ? (esNavidad ? 'petru' : 'clasico')
+            ? (temaFicha === 'navidad' ? 'petru'
+                : temaFicha === 'zoo' ? 'madera' : temaFicha === 'rock90' ? 'rock' : 'clasico')
             : this.tileTone;
-        if (tono === 'petru') this.playPetruBells();
+        if (tono === 'rock') this.playRockChug();
+        else if (tono === 'petru') this.playPetruBells();
         else if (tono === 'sintetizados') this.playSleighBells();
         else if (tono === 'madera') this.playWoodenClack();
         else {
@@ -364,7 +485,7 @@ export class AudioManager {
             const tema = typeof document !== 'undefined'
                 ? document.documentElement.dataset.theme : 'clasico';
             const porTema = { navidad: 'cascabel', clasico: 'deslizar',
-                              madera: 'madera', oscuro: 'noche' };
+                              madera: 'madera', oscuro: 'noche', zoo: 'madera', rock90: 'pua' };
             const tipo = this.drawTone === 'auto'
                 ? (porTema[tema] || 'deslizar') : this.drawTone;
             const t0 = ctx.currentTime + 0.01;
@@ -432,6 +553,10 @@ export class AudioManager {
                 osc.connect(g).connect(ctx.destination);
                 osc.start(t0);
                 osc.stop(t0 + 0.26);
+            } else if (tipo === 'pua') {
+                // Roce de púa sobre la cuerda al robar.
+                deslizar(2600, 1500, 0.14, 0.04, 3.2);
+                deslizar(900, 1600, 0.18, 0.035, 1.8);
             } else {
                 deslizar(900, 1600, 0.18, 0.045, 1.8);
             }
@@ -446,7 +571,7 @@ export class AudioManager {
 
     /** Fija el sonido de robo elegido y lo guarda. */
     setDrawTone(tone) {
-        if (['auto','deslizar','madera','cascabel','noche'].includes(tone)) {
+        if (['auto','deslizar','madera','cascabel','noche', 'pua'].includes(tone)) {
             this.drawTone = tone;
             this.saveSettings();
         }
@@ -533,7 +658,7 @@ export class AudioManager {
 
     /** Fija el tono de ficha elegido y lo guarda. */
     setTileTone(tone) {
-        if (['auto','clasico','petru','sintetizados','madera'].includes(tone)) {
+        if (['auto','clasico','petru','sintetizados','madera', 'rock'].includes(tone)) {
             this.tileTone = tone;
             this.saveSettings();
         }
@@ -548,7 +673,7 @@ export class AudioManager {
 
     /** Fija el ambiente musical; si suena, cambia al momento. */
     setMusicAmbience(ambience) {
-        if (!['auto','navidad','clasico','madera','oscuro'].includes(ambience)) return;
+        if (!['auto','navidad','clasico','madera','oscuro','zoo', 'rock90'].includes(ambience)) return;
         if (ambience === this.musicAmbience) return;
         this.musicAmbience = ambience;
         this.saveSettings();
@@ -556,6 +681,80 @@ export class AudioManager {
             this.stopMusic();
             this.startMusic(this.musicTheme);
         }
+    }
+
+    /**
+     * Acorde de potencia de guitarra sintetizado (0.33.0):
+     * dos o tres notas con un poco de saturación suave
+     * (WaveShaper) y filtro grave, a volumen bajo. Es la voz
+     * del tema Rock de los 90 sin archivos de audio.
+     */
+    playPowerChord(freqs, delay, duration, level, cutoff) {
+        const ctx = this.context;
+        const t0 = ctx.currentTime + 0.01 + delay;
+        const shaper = ctx.createWaveShaper();
+        const curva = new Float32Array(256);
+        for (let i = 0; i < 256; i++) {
+            const x = (i / 128) - 1;
+            curva[i] = Math.tanh(2.2 * x);
+        }
+        shaper.curve = curva;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = cutoff;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(
+            Math.max(this.sfxVolume * level, 0.0002), t0 + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+        shaper.connect(filter).connect(gain).connect(ctx.destination);
+        freqs.forEach((freq) => {
+            const osc = ctx.createOscillator();
+            osc.type = 'sawtooth';
+            osc.frequency.value = freq;
+            osc.connect(shaper);
+            osc.start(t0);
+            osc.stop(t0 + duration + 0.05);
+        });
+    }
+
+    /**
+     * Riff corto al pulsar el dado en el tema Rock: tres
+     * golpes en Mi, uno en Sol y uno en La, como el arranque
+     * de una canción de club de los 90. Dura menos de un
+     * segundo y respeta sonido sí/no y el volumen.
+     */
+    playRockRiff() {
+        if (!this.sfxEnabled || !this.context) return;
+        try {
+            if (this.context.state === 'suspended') {
+                this.context.resume()?.catch?.(() => {});
+            }
+            const mi = [82.41, 123.47, 164.81];
+            const sol = [98.0, 146.83, 196.0];
+            const la = [110.0, 164.81, 220.0];
+            this.playPowerChord(mi, 0, 0.15, 0.055, 1900);
+            this.playPowerChord(mi, 0.17, 0.15, 0.055, 1900);
+            this.playPowerChord(mi, 0.34, 0.15, 0.06, 2000);
+            this.playPowerChord(sol, 0.51, 0.18, 0.06, 2000);
+            this.playPowerChord(la, 0.70, 0.34, 0.065, 2100);
+        } catch (e) { /* silencio */ }
+    }
+
+    /**
+     * Golpe corto y apagado al colocar ficha en el tema Rock
+     * (tono automático): un acorde de potencia muy breve y
+     * flojo, para no cambiar el ritmo de la partida.
+     */
+    playRockChug() {
+        if (!this.sfxEnabled || !this.context) return;
+        try {
+            if (this.context.state === 'suspended') {
+                this.context.resume()?.catch?.(() => {});
+            }
+            this.playPowerChord([82.41, 123.47], 0, 0.10, 0.04, 950);
+            this.softKnock(0, 0.9);
+        } catch (e) { /* silencio */ }
     }
 
     /**
@@ -738,6 +937,14 @@ export class AudioManager {
                         262, 330, 392, 330, 294, 0, 247, 0],
                 bass: [82, 110, 98, 82]
             },
+            // Zoo: marimba suave de sabana en pentatónica,
+            // con pasos de elefante graves y espaciados.
+            zoo: {
+                step: 0.5, type: 'triangle', level: 0.045,
+                notes: [523, 0, 587, 659, 0, 587, 523, 440,
+                        523, 0, 659, 784, 0, 659, 587, 0],
+                bass: [98, 0, 110, 87]
+            },
             // Oscuro moderno: notas espaciadas en menor, muy
             // suaves, como una luz tenue de noche.
             oscuro: {
@@ -745,6 +952,16 @@ export class AudioManager {
                 notes: [440, 0, 523, 0, 659, 0, 523, 0,
                         392, 0, 494, 0, 587, 0, 494, 0],
                 bass: [110, 87, 98, 110]
+            },
+            // Rock de los 90: riff en Mi menor, tranquilo y
+            // redondo, sin saturar: acompaña, no tapa.
+            rock90: {
+                step: 0.34, type: 'triangle', level: 0.042,
+                notes: [330, 0, 330, 392, 440, 0, 392, 330,
+                        294, 0, 294, 370, 392, 0, 0, 0,
+                        330, 0, 330, 392, 494, 0, 440, 392,
+                        370, 330, 294, 0, 247, 0, 0, 0],
+                bass: [82, 98, 110, 82]
             }
         };
     }

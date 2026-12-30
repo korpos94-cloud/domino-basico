@@ -20,8 +20,8 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.31.1';
-  var CACHE_BUILD = 60;
+  var VERSION = '0.33.0';
+  var CACHE_BUILD = 62;
   globalThis.VERSION_JUEGO = VERSION;
   globalThis.CACHE_BUILD_JUEGO = CACHE_BUILD;
 

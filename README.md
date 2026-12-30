@@ -35,7 +35,7 @@ Desde el menú, en **Ajustes**:
 - Puntos si hay cierre: los puntos del rival, o solo la diferencia.
 - Dificultad de la máquina, velocidad de la máquina (normal o rápida: en parejas las máquinas juegan una a una con pausa para seguir la ronda) y sonido (sección propia: efectos, música de fondo apagada por defecto con ambiente a elegir tono al colocar ficha a elegir, incluidos los cascabeles de Petru en Navidad, y sonido suave al robar del pozo a elegir según el tema).
 - Vista de la mesa: «Mesa completa» encoge las fichas para ver toda la cadena en serpiente; «Fichas grandes» las mantiene legibles y desplaza la vista siguiendo el extremo jugado. También se cambia con el botón de la propia mesa.
-- Tema visual: «Clásico» (tapete verde), «Madera y marfil» u «Oscuro moderno». Solo cambia los colores.
+- Tema visual: «Clásico» (tapete verde), «Madera y marfil», «Oscuro moderno», «Zoo» o «Rock de los 90» (escenario de club con franela, guitarra, casete y vinilo en la capa de fondo, sin encoger la mesa).
 - Animación de barajado y reparto al empezar cada mano, como en una mesa de verdad (fichas sólidas con el dorso del tema, removido en círculo y reparto a cada puesto; tocando la pantalla se salta): se puede desactivar, y se apaga sola si el teléfono pide menos movimiento.
 - Marcar la última ficha jugada: pulso suave al colocarse y marco fino con muesca hasta la siguiente jugada (en parejas, con el color del puesto). Activado por defecto y cambiable en mitad de partida.
 - Idioma: español, inglés, francés, rumano, portugués o italiano. Los seis idiomas tienen los textos completos (339 por idioma). La primera vez se detecta el idioma del teléfono.
@@ -92,7 +92,13 @@ DadoTema.registrar('navidad', {
 ```
 
 Navidad declara su bolita y su trineo (desde
-`src/js/navidad-fondo.js`); Clásico, Madera y Oscuro se
+`src/js/navidad-fondo.js`); Zoo declara sus elefantes que
+descolocan los botones y el personal de mantenimiento que
+los arregla al pulsar otra vez, con flecha de aviso la
+primera vez que se activa (desde `src/js/zoo-tema.js`); Rock de los 90 declara su rayo,
+sus focos de escenario y su riff (desde
+`src/js/rock90-tema.js`);
+Clásico, Madera y Oscuro se
 comportan de momento como parte del fondo, con un gesto
 sutil: el dado rueda y se asienta con un destello. Un tema
 nuevo solo rellena su ficha, y si no declara nada manda el

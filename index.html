@@ -79,7 +79,7 @@
              resto tras «Ajustes». Sin monedas, sin
              anuncios y sin temporizador de turno. -->
         <div class="menu-seccion" id="seccionInicio">
-        <h1 class="menu-title"><button type="button" class="menu-dice" id="menuDice" data-i18n-aria-label="dado.clasico" aria-label="Pulsar el dado"><svg class="dice-original" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="diceTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3eee3"/></linearGradient><linearGradient id="diceLeft" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#e9e1d2"/></linearGradient><linearGradient id="diceRight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f1e5"/><stop offset="1" stop-color="#ddd2bf"/></linearGradient></defs><path d="M32 5 52 16q4 2 0 5L32 32 12 21q-4-3 0-5Z" fill="url(#diceTop)"/><path d="M12 21l20 11v23q0 5-5 3L14 50Q9 47 9 41V25q0-5 3-4Z" fill="url(#diceLeft)"/><path d="M52 21 32 32v23q0 5 5 3l13-8q5-3 5-9V25q0-5-3-4Z" fill="url(#diceRight)"/><g fill="#26302b"><ellipse cx="18" cy="32" rx="3.2" ry="4.4" transform="rotate(-18 18 32)"/><ellipse cx="24" cy="47" rx="3.2" ry="4.4" transform="rotate(-18 24 47)"/><ellipse cx="46" cy="32" rx="3.2" ry="4.4" transform="rotate(18 46 32)"/><ellipse cx="40" cy="41" rx="3.2" ry="4.4" transform="rotate(18 40 41)"/><ellipse cx="34" cy="50" rx="3" ry="4.2" transform="rotate(18 34 50)"/></g><ellipse class="dice-red-dot" cx="32" cy="18" rx="5.2" ry="3.6" fill="#ef2323"/><g class="dice-bauble-detail" aria-hidden="true"><path d="M27.4 17.2q4.6 2.7 9.2 0" fill="none" stroke="#ffe08a" stroke-width="1"/><rect x="30.7" y="14.7" width="2.6" height="1.5" rx=".4" fill="#f2c94c"/><ellipse cx="30.2" cy="16.7" rx="1.2" ry=".7" fill="#ffffff" opacity=".9"/></g></svg></button> <span data-i18n="menu.titulo"></span></h1>
+        <h1 class="menu-title"><button type="button" class="menu-dice" id="menuDice" data-i18n-aria-label="dado.clasico" aria-label="Pulsar el dado"><svg class="dice-original" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="diceTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3eee3"/></linearGradient><linearGradient id="diceLeft" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#e9e1d2"/></linearGradient><linearGradient id="diceRight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f1e5"/><stop offset="1" stop-color="#ddd2bf"/></linearGradient></defs><path d="M32 5 52 16q4 2 0 5L32 32 12 21q-4-3 0-5Z" fill="url(#diceTop)"/><path d="M12 21l20 11v23q0 5-5 3L14 50Q9 47 9 41V25q0-5 3-4Z" fill="url(#diceLeft)"/><path d="M52 21 32 32v23q0 5 5 3l13-8q5-3 5-9V25q0-5-3-4Z" fill="url(#diceRight)"/><g fill="#26302b"><ellipse cx="18" cy="32" rx="3.2" ry="4.4" transform="rotate(-18 18 32)"/><ellipse cx="24" cy="47" rx="3.2" ry="4.4" transform="rotate(-18 24 47)"/><ellipse cx="46" cy="32" rx="3.2" ry="4.4" transform="rotate(18 46 32)"/><ellipse cx="40" cy="41" rx="3.2" ry="4.4" transform="rotate(18 40 41)"/><ellipse cx="34" cy="50" rx="3" ry="4.2" transform="rotate(18 34 50)"/></g><ellipse class="dice-red-dot" cx="32" cy="18" rx="5.2" ry="3.6" fill="#ef2323"/><g class="dice-bauble-detail" aria-hidden="true"><path d="M27.4 17.2q4.6 2.7 9.2 0" fill="none" stroke="#ffe08a" stroke-width="1"/><rect x="30.7" y="14.7" width="2.6" height="1.5" rx=".4" fill="#f2c94c"/><ellipse cx="30.2" cy="16.7" rx="1.2" ry=".7" fill="#ffffff" opacity=".9"/></g><g class="dice-rock-detail" aria-hidden="true"><path d="M33.8 14.6 L30.2 18.6 h2.2 L31.2 21.4 L35.4 17.2 h-2.3 L34.4 14.6Z" fill="#ffd23e" stroke="#171114" stroke-width=".7" stroke-linejoin="round"/></g></svg></button> <span data-i18n="menu.titulo"></span></h1>
         <p class="menu-welcome" data-i18n="menu.bienvenida"></p>
         <p class="sr-only" id="dadoLive" aria-live="polite"></p>
 
@@ -199,6 +199,8 @@
               <option value="clasico" data-i18n="ajustes.ambienteCalido"></option>
               <option value="madera" data-i18n="ajustes.ambienteMadera"></option>
               <option value="oscuro" data-i18n="ajustes.ambienteNoche"></option>
+              <option value="zoo" data-i18n="ajustes.ambienteZoo"></option>
+              <option value="rock90" data-i18n="ajustes.ambienteRock"></option>
             </select>
           </div>
 
@@ -210,6 +212,7 @@
               <option value="petru" data-i18n="ajustes.tonoCascabelesPetru"></option>
               <option value="sintetizados" data-i18n="ajustes.tonoCascabelesSintetizados"></option>
               <option value="madera" data-i18n="ajustes.tonoMadera"></option>
+              <option value="rock" data-i18n="ajustes.tonoRock"></option>
             </select>
           </div>
 
@@ -221,6 +224,7 @@
               <option value="madera" data-i18n="ajustes.roboMadera"></option>
               <option value="cascabel" data-i18n="ajustes.roboCascabel"></option>
               <option value="noche" data-i18n="ajustes.roboNoche"></option>
+              <option value="pua" data-i18n="ajustes.roboPua"></option>
             </select>
           </div>
 
@@ -522,6 +526,8 @@
     <script src="src/js/version.js"></script>
     <script src="src/js/dado-tema.js" defer></script>
     <script src="src/js/navidad-fondo.js" defer></script>
+    <script src="src/js/rock90-tema.js" defer></script>
+    <script src="src/js/zoo-tema.js" defer></script>
     <script type="module">
       import {
         initGame,
@@ -646,11 +652,11 @@
             blockedScoring: ['opponentPoints', 'difference'],
             difficulty: ['easy', 'medium', 'hard'],
             aiSpeed: ['normal', 'fast'],
-            musicAmbience: ['auto', 'navidad', 'clasico', 'madera', 'oscuro'],
-            tileTone: ['auto', 'clasico', 'petru', 'sintetizados', 'madera'],
-            drawTone: ['auto', 'deslizar', 'madera', 'cascabel', 'noche'],
+            musicAmbience: ['auto', 'navidad', 'clasico', 'madera', 'oscuro', 'zoo', 'rock90'],
+            tileTone: ['auto', 'clasico', 'petru', 'sintetizados', 'madera', 'rock'],
+            drawTone: ['auto', 'deslizar', 'madera', 'cascabel', 'noche', 'pua'],
             boardView: ['full', 'large'],
-            theme: ['clasico', 'madera', 'oscuro', 'navidad'],
+            theme: ['clasico', 'madera', 'oscuro', 'navidad', 'zoo', 'rock90'],
             tileStyle: ['clasicas', 'puntos-numero', 'solo-numeros'],
             tileNumberSize: [0.85, 1, 1.25],
             avatar: ['estrella', 'luna', 'sol', 'hoja', 'ola', 'rombo', 'corona', 'ficha']
@@ -1511,8 +1517,8 @@
       // src/css/themes.css; no toca lógica ni reglas.
       function applyTheme(theme) {
         const temas = settings.navidadDesbloqueado
-          ? ['clasico', 'madera', 'oscuro', 'navidad']
-          : ['clasico', 'madera', 'oscuro']
+          ? ['clasico', 'madera', 'oscuro', 'navidad', 'zoo', 'rock90']
+          : ['clasico', 'madera', 'oscuro', 'zoo', 'rock90']
         settings.theme = temas.includes(theme) ? theme : 'clasico'
         document.documentElement.dataset.theme = settings.theme
         applyThemeColor()
@@ -1525,7 +1531,7 @@
       // La barra del navegador sigue al tema (antes se quedaba en el
       // verde azulado antiguo, que ya no es ningún tema).
       function applyThemeColor() {
-        const colors = { clasico: '#14532d', madera: '#3f2718', oscuro: '#0f172a', navidad: '#0b2e1a' }
+        const colors = { clasico: '#14532d', madera: '#3f2718', oscuro: '#0f172a', navidad: '#0b2e1a', zoo: '#14301f', rock90: '#171114' }
         const meta = document.querySelector('meta[name="theme-color"]')
         if (meta) meta.setAttribute('content', colors[settings.theme] || colors.clasico)
       }
@@ -1652,7 +1658,9 @@
         const temas = [
           ['clasico', 'ajustes.temaClasico'],
           ['madera', 'ajustes.temaMadera'],
-          ['oscuro', 'ajustes.temaOscuro']
+          ['oscuro', 'ajustes.temaOscuro'],
+          ['zoo', 'ajustes.temaZoo'],
+          ['rock90', 'ajustes.temaRock90'],
         ]
         if (settings.navidadDesbloqueado) temas.push(['navidad', 'ajustes.temaNavidad'])
         fondos.innerHTML = temas
@@ -2587,10 +2595,22 @@
           sfx('deselect')
           cancelPendingEnd(true)
         })
+        // Tema Zoo (0.32.0): zoo-tema.js pide el sonido de
+        // cada paso y aquí se toca respetando sonido sí/no.
+        document.addEventListener('zoo-sonido', (e) => {
+          if (e.detail === 'elefantes' || e.detail === 'mantenimiento') sfx(e.detail)
+        })
+        // Tema Rock: rock90-tema.js pide el riff solo al
+        // empezar el concierto, no en cada pulsación.
+        document.addEventListener('rock90-sonido', () => sfx('riff'))
         // Dado del tema y guía: suenan según el tema (0.30.11).
         document.addEventListener('click', (e) => {
           if (e.target.closest('#menuDice')) {
-            sfx(settings.theme === 'navidad' ? 'sleigh' : 'dice')
+            // En Zoo el sonido lo pide zoo-tema.js según el
+            // paso (elefantes o mantenimiento), no este clic.
+            if (settings.theme !== 'zoo' && settings.theme !== 'rock90') {
+              sfx(settings.theme === 'navidad' ? 'sleigh' : 'dice')
+            }
           } else if (e.target.closest('.guiada-saltar')) {
             sfx('panelClose')
           } else if (e.target.closest('.guiada-tarjeta button')) {

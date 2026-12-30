@@ -869,3 +869,908 @@
     50% { filter: brightness(1.45); }
   }
 }
+
+/* ============================================================
+   TEMA ZOO (0.32.0, idea de Petru): sabana y recinto del zoo
+   —verde follaje, arena, bambú y terracota—. Como Navidad,
+   la decoración es capa de fondo bajo mesa y menú: no se
+   reserva ni un píxel y las fichas tapan los dibujos donde
+   caigan. Botones con centro oscuro liso y marco de bambú
+   para que el texto se lea perfecto. El dado suelta los
+   elefantes (src/js/zoo-tema.js).
+   ============================================================ */
+:root[data-theme='zoo'] {
+  --bg-gradient:
+    radial-gradient(circle at 85% 6%, rgba(242, 201, 76, 0.34), transparent 34%),
+    radial-gradient(circle at 8% 96%, rgba(46, 125, 107, 0.4), transparent 38%),
+    linear-gradient(160deg, #10281a 0%, #1d4a2a 55%, #5c4322 135%);
+  --board-bg: #2e6b3e;
+  --board-bg-soft: rgba(46, 107, 62, 0.72);
+  --card-bg: #14301f;
+  --card-rgb: 20, 48, 31;
+  --surface-bg: #1a3d27;
+  --surface-rgb: 26, 61, 39;
+  --overlay-rgb: 8, 26, 15;
+  --text-primary: #fff7e0;
+  --text-soft: #f7ead0;
+  --text-muted: #e8dcc0;
+  --text-secondary: #cdbd97;
+  --text-faint: #a8946c;
+  --accent: #e0a458;
+  --accent-rgb: 224, 164, 88;
+  --accent-soft: #f2c94c;
+  --accent-strong: #b9822e;
+  --accent-deep: #8a5f1d;
+  --border-color: #8a6d3b;
+  --border-rgb: 138, 109, 59;
+  --muted-rgb: 205, 189, 151;
+  --btn-primary: linear-gradient(135deg, #c2542b, #96401f);
+  --btn-primary-text: #fff7e0;
+  --btn-primary-shadow: rgba(194, 84, 43, 0.45);
+  --btn-success: linear-gradient(135deg, #2e9e5b, #1f7a45);
+  --btn-success-shadow: rgba(46, 158, 91, 0.4);
+  --btn-warning: linear-gradient(135deg, #e0a458, #b9822e);
+  --btn-warning-shadow: rgba(224, 164, 88, 0.4);
+  --btn-violet: linear-gradient(135deg, #7a5ba6, #5d4385);
+  --btn-violet-shadow: rgba(122, 91, 166, 0.4);
+  --btn-accent: linear-gradient(135deg, #c2542b 0%, #96401f 100%);
+  --success: #5fd68a;
+  --success-soft: #8fe3ae;
+  --success-rgb: 95, 214, 138;
+  --danger: #ff8a75;
+  --danger-soft: #ffb09e;
+  --danger-rgb: 255, 138, 117;
+  --danger-soft-rgb: 255, 176, 158;
+  --warning: #f2c94c;
+  --warning-rgb: 242, 201, 76;
+  --tile-bg: #fff8e7;
+  --tile-bg-soft: #fdf1d3;
+  --tile-border: #8a5a33;
+  --tile-pip: #3b2a1a;
+  --tile-divider: #c9a45c;
+  --tile-shadow: rgba(0, 0, 0, 0.48);
+  --tile-back: linear-gradient(150deg, #2e7d4f, #17452a);
+  --tile-back-border: #e0a458;
+  --tile-back-panel: linear-gradient(160deg, #2e7d4f 0%, #1d5c38 58%, #123d24 100%);
+  --tile-back-dot: #ffe9a8;
+  --seat-player: #f2c94c;
+  --seat-partner: #7dd3fc;
+  --seat-rival1: #ffb09e;
+  --seat-rival2: #d8b4fe;
+  --seat-opponent: #ffb09e;
+  --end-left: #5fd68a;
+  --end-left-rgb: 95, 214, 138;
+  --end-right: #ff8a75;
+  --end-right-rgb: 255, 138, 117;
+  --playable: #f2c94c;
+  --playable-rgb: 242, 201, 76;
+  --mat-bg: #2e6b3e;
+  --mat-pattern: none;
+  --mat-pattern-size: auto;
+  --mat-border: #8a6d3b;
+  --mat-stitch: #e0a458;
+  --mat-motif: transparent;
+  --mat-motif-soft: transparent;
+  --shadow-color: rgba(0, 0, 0, 0.45);
+  --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius-card: 16px;
+  --radius-btn: 12px;
+}
+/* Mesa: valla de bambú en el borde y sabana dibujada por
+   código debajo de las fichas —acacia, sol, hierba y
+   huellas—, suave para que la cadena se lea perfecta. */
+:root[data-theme='zoo'] .board-area {
+  border: 3px solid #c9a45c;
+  outline: 2px solid #6e4525;
+  outline-offset: -6px;
+  box-shadow: inset 0 0 0 2px rgba(255, 233, 168, 0.5), 0 8px 24px rgba(0,0,0,0.4);
+}
+:root[data-theme='zoo'] .board-area::before {
+  background-color: var(--mat-bg);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='204' cy='38' r='17' fill='%23f2c94c' fill-opacity='.5' stroke='none'/%3E%3Cpath d='M52 132 V84 M52 98 L32 76 M52 92 L74 70 M52 104 L28 92 M52 100 L80 90' stroke='%236e4525' stroke-opacity='.65' stroke-width='6'/%3E%3Cpath d='M14 66 Q52 46 92 66 Q74 80 52 78 Q30 80 14 66Z' fill='%232e9e5b' fill-opacity='.5' stroke='%23b7e4c7' stroke-opacity='.3'/%3E%3Cg stroke='%23a8d97a' stroke-opacity='.55' stroke-width='3.4'%3E%3Cpath d='M24 214 q2-16-4-24 M34 216 q0-18 6-26 M44 214 q4-14 12-20'/%3E%3Cpath d='M176 226 q2-16-4-24 M186 228 q0-18 6-26 M196 226 q4-14 12-20'/%3E%3C/g%3E%3Cg fill='%23f3ead8' fill-opacity='.34' stroke='none'%3E%3Cellipse cx='140' cy='176' rx='11' ry='9'/%3E%3Ccircle cx='124' cy='162' r='5'/%3E%3Ccircle cx='137' cy='157' r='5'/%3E%3Ccircle cx='150' cy='159' r='5'/%3E%3Ccircle cx='159' cy='167' r='4.4'/%3E%3Cellipse cx='176' cy='120' rx='9' ry='7.4'/%3E%3Ccircle cx='163' cy='109' r='4'/%3E%3Ccircle cx='174' cy='105' r='4'/%3E%3Ccircle cx='185' cy='107' r='4'/%3E%3C/g%3E%3Cpath d='M96 44 q14-12 30-6 q-4 16-18 20 q-12-2-12-14Z' fill='%232e9e5b' fill-opacity='.45' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 240px 240px;
+  background-position: center;
+  background-repeat: repeat;
+  box-shadow: inset 0 0 42px rgba(0,0,0,0.3);
+}
+/* Menú y paneles: misma capa de fondo; la tarjeta desplaza
+   igual que en los demás temas (lección de la 0.31.1). */
+:root[data-theme='zoo'] .menu-card,
+:root[data-theme='zoo'] .settings-panel {
+  position: relative;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 2px solid #c9a45c;
+  box-shadow: 0 0 0 2px #6e4525, 0 10px 30px rgba(0,0,0,0.45);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Ccircle cx='204' cy='38' r='17' fill='%23f2c94c' fill-opacity='.34' stroke='none'/%3E%3Cpath d='M52 132 V84 M52 98 L32 76 M52 92 L74 70' stroke='%236e4525' stroke-opacity='.5' stroke-width='6'/%3E%3Cpath d='M14 66 Q52 46 92 66 Q74 80 52 78 Q30 80 14 66Z' fill='%232e9e5b' fill-opacity='.38' stroke='none'/%3E%3Cg stroke='%23a8d97a' stroke-opacity='.4' stroke-width='3.4'%3E%3Cpath d='M24 214 q2-16-4-24 M34 216 q0-18 6-26 M44 214 q4-14 12-20'/%3E%3C/g%3E%3Cg fill='%23f3ead8' fill-opacity='.24' stroke='none'%3E%3Cellipse cx='140' cy='176' rx='11' ry='9'/%3E%3Ccircle cx='124' cy='162' r='5'/%3E%3Ccircle cx='137' cy='157' r='5'/%3E%3Ccircle cx='150' cy='159' r='5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center / 240px 240px repeat,
+    linear-gradient(165deg, rgba(20,48,31,0.97), rgba(58,42,18,0.95));
+}
+:root[data-theme='zoo'] .menu-card > *,
+:root[data-theme='zoo'] .settings-panel > * {
+  position: relative;
+  z-index: 1;
+}
+:root[data-theme='zoo'] .menu-title {
+  position: relative;
+  color: #fff7e0;
+  text-shadow: 0 2px 0 #6e4525, 0 4px 14px rgba(0,0,0,0.55);
+}
+/* Hojas junto al título, dibujadas por código. */
+:root[data-theme='zoo'] .menu-title::before,
+:root[data-theme='zoo'] .menu-title::after {
+  content: '';
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  vertical-align: -4px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5));
+}
+:root[data-theme='zoo'] .menu-title::before {
+  margin-right: 4px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M36 4C20 6 8 16 6 32c-.2 3 1 4 4 4C26 34 34 22 36 4Z' fill='%232e9e5b' stroke='%23b7e4c7' stroke-width='1.6'/%3E%3Cpath d='M9 33C15 24 24 15 33 8' fill='none' stroke='%2317452a' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+:root[data-theme='zoo'] .menu-title::after {
+  margin-left: 4px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23f3ead8' stroke='%236e4525' stroke-width='1.4'%3E%3Cellipse cx='20' cy='27' rx='9' ry='7.4'/%3E%3Ccircle cx='8' cy='16' r='4'/%3E%3Ccircle cx='16' cy='11' r='4.2'/%3E%3Ccircle cx='25' cy='11' r='4.2'/%3E%3Ccircle cx='32' cy='17' r='3.8'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* Botones: marco de bambú, centro oscuro liso, hoja y
+   huella en las esquinas. Tamaño de toque intacto. */
+:root[data-theme='zoo'] .menu-card .menu-btn {
+  border: 6px solid transparent;
+  border-radius: 16px;
+  color: #fff7e0;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.65);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='34' viewBox='0 0 44 34'%3E%3Cpath d='M40 3C26 5 15 13 13 27c-.2 3 1 4 4 4C30 29 38 19 40 3Z' fill='%232e9e5b' fill-opacity='.85'/%3E%3Cpath d='M16 28C21 20 29 12 37 7' fill='none' stroke='%23b7e4c7' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") left 3px bottom 2px / 38px 29px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 40 40'%3E%3Cg fill='%23f3ead8' fill-opacity='.8'%3E%3Cellipse cx='20' cy='27' rx='9' ry='7.4'/%3E%3Ccircle cx='8' cy='16' r='4'/%3E%3Ccircle cx='16' cy='11' r='4.2'/%3E%3Ccircle cx='25' cy='11' r='4.2'/%3E%3Ccircle cx='32' cy='17' r='3.8'/%3E%3C/g%3E%3C/svg%3E") right 5px top 2px / 27px 27px no-repeat,
+    linear-gradient(160deg, rgba(29,92,56,0.97), rgba(18,61,36,0.97)) padding-box,
+    repeating-linear-gradient(90deg, #c9a45c 0 13px, #8a6d3b 13px 16px, #dcb877 16px 29px, #8a6d3b 29px 32px) border-box;
+  box-shadow: inset 0 0 0 1px rgba(255,233,168,0.55), 0 5px 16px rgba(0,0,0,0.38);
+}
+:root[data-theme='zoo'] .menu-card .menu-btn-primary {
+  border-width: 7px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 40 40'%3E%3Cg fill='%23ffe9a8' fill-opacity='.9'%3E%3Cellipse cx='20' cy='27' rx='9' ry='7.4'/%3E%3Ccircle cx='8' cy='16' r='4'/%3E%3Ccircle cx='16' cy='11' r='4.2'/%3E%3Ccircle cx='25' cy='11' r='4.2'/%3E%3Ccircle cx='32' cy='17' r='3.8'/%3E%3C/g%3E%3C/svg%3E") right 5px top 2px / 27px 27px no-repeat,
+    linear-gradient(160deg, rgba(194,84,43,0.97), rgba(140,58,28,0.97)) padding-box,
+    repeating-linear-gradient(90deg, #dcb877 0 13px, #8a6d3b 13px 16px, #c9a45c 16px 29px, #8a6d3b 29px 32px) border-box;
+  color: #fff7e0;
+}
+:root[data-theme='zoo'] .menu-card .menu-btn-disabled {
+  background:
+    linear-gradient(160deg, rgba(110,125,105,0.6), rgba(70,85,66,0.6)) padding-box,
+    repeating-linear-gradient(90deg, rgba(201,164,92,0.6) 0 13px, rgba(138,109,59,0.6) 13px 16px) border-box;
+  color: #e8e2d0;
+}
+:root[data-theme='zoo'] .menu-card select {
+  border: 4px solid transparent;
+  border-radius: 12px;
+  color: #fff7e0;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  background:
+    linear-gradient(160deg, rgba(26,61,39,0.98), rgba(16,44,27,0.98)) padding-box,
+    repeating-linear-gradient(90deg, #c9a45c 0 11px, #8a6d3b 11px 14px) border-box;
+}
+:root[data-theme='zoo'] .control-btn {
+  border: 2px solid rgba(224,164,88,0.9);
+  box-shadow: inset 0 0 0 1px rgba(255,247,224,0.25), 0 4px 14px rgba(0,0,0,0.32);
+}
+:root[data-theme='zoo'] .btn-hint { background: linear-gradient(135deg, #2e9e5b, #1f7a45); }
+:root[data-theme='zoo'] .btn-undo { background: linear-gradient(135deg, #e0a458, #b9822e); color: #33200a; }
+:root[data-theme='zoo'] .btn-reset { background: linear-gradient(135deg, #fff7e0, #e8dcc0); color: #5c3a14; }
+:root[data-theme='zoo'] .btn-surrender { background: linear-gradient(135deg, #c2542b, #96401f); color: #fff7e0; }
+/* Fichas: marfil con borde de madera y divisoria bambú. */
+:root[data-theme='zoo'] .domino-tile > rect:not([fill-opacity]) {
+  stroke: #8a5a33;
+  stroke-width: 4;
+}
+:root[data-theme='zoo'] .domino-tile > line {
+  stroke: #c9a45c;
+  stroke-width: 3.5;
+}
+:root[data-theme='zoo'] .domino-tile {
+  filter: drop-shadow(0 4px 7px rgba(0,0,0,0.46));
+}
+/* Reversos: panel verde con dibujos del zoo alternados
+   —huella, manchas de jirafa, rayas de cebra y hoja—. */
+:root[data-theme='zoo'] .shuffle-tile,
+:root[data-theme='zoo'] .opponent-tile .tile-back {
+  border: 2px solid #e0a458;
+  box-shadow: inset 0 0 0 2px rgba(255,247,224,0.5), 0 5px 12px rgba(0,0,0,0.45);
+}
+:root[data-theme='zoo'] .shuffle-tile::before,
+:root[data-theme='zoo'] .opponent-tile .tile-back::before {
+  inset: 13% 17%;
+  border-radius: 0;
+  background-color: transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  clip-path: none;
+  box-shadow: none;
+}
+:root[data-theme='zoo'] .shuffle-tile:nth-child(odd)::before,
+:root[data-theme='zoo'] .opponent-tile:nth-child(odd) .tile-back::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 90'%3E%3Cg fill='%23ffe9a8'%3E%3Cellipse cx='35' cy='60' rx='16' ry='13'/%3E%3Ccircle cx='14' cy='40' r='7'/%3E%3Ccircle cx='28' cy='31' r='7.6'/%3E%3Ccircle cx='43' cy='31' r='7.6'/%3E%3Ccircle cx='56' cy='41' r='6.6'/%3E%3C/g%3E%3C/svg%3E");
+}
+:root[data-theme='zoo'] .shuffle-tile:nth-child(even)::before,
+:root[data-theme='zoo'] .opponent-tile:nth-child(even) .tile-back::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 90'%3E%3Cg fill='%23e0a458'%3E%3Cpath d='M14 12 h18 l4 14 -12 8 -12-6Z'/%3E%3Cpath d='M42 30 h16 l2 16 -14 6 -8-10Z'/%3E%3Cpath d='M16 50 h20 l2 16 -16 6 -8-10Z'/%3E%3Cpath d='M44 64 h14 l0 14 -14 2 -4-10Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+:root[data-theme='zoo'] .shuffle-tile:nth-child(4n)::before,
+:root[data-theme='zoo'] .opponent-tile:nth-child(4n) .tile-back::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 90'%3E%3Cg fill='none' stroke='%23fff7e0' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M8 14 q14 10 28 4 M6 36 q16 10 32 2 M8 58 q14 10 28 4 M10 80 q12 8 24 2'/%3E%3Cpath d='M44 8 q10 14 6 30 M58 30 q8 16 2 34'/%3E%3C/g%3E%3C/svg%3E");
+}
+:root[data-theme='zoo'] .shuffle-tile:nth-child(11n+5)::before,
+:root[data-theme='zoo'] .opponent-tile:nth-child(7n) .tile-back::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 90'%3E%3Cpath d='M58 8C34 12 18 30 15 66c-.4 6 2 8 8 8C48 70 56 42 58 8Z' fill='%235fd68a'/%3E%3Cpath d='M20 70C28 48 40 28 54 14' fill='none' stroke='%2317452a' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+:root[data-theme='zoo'] .shuffle-tile::after,
+:root[data-theme='zoo'] .opponent-tile .tile-back::after {
+  content: none;
+}
+/* Polen y hojas suaves flotando sobre el fondo; nunca con
+   menos movimiento. */
+:root[data-theme='zoo'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255,233,168,0.75) 2px, transparent 2.8px),
+    radial-gradient(circle, rgba(168,217,122,0.55) 1.6px, transparent 2.4px),
+    radial-gradient(circle, rgba(255,247,224,0.45) 1.1px, transparent 1.8px);
+  background-size: 130px 130px, 86px 86px, 54px 54px;
+  animation: zoo-polen 16s linear infinite;
+  z-index: 0;
+}
+@keyframes zoo-polen {
+  from { background-position: 0 0, 30px 0, 10px 0; }
+  to { background-position: 52px -130px, -16px -86px, 34px -54px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='zoo'] body::before { animation: none; }
+}
+
+/* ---------- Flecha de la primera vez ---------- */
+.zoo-flecha {
+  display: none;
+  position: absolute;
+  left: 40%;
+  top: 1.05em;
+  z-index: 6;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  font-size: 0.52em;
+  line-height: 1.2;
+}
+.zoo-flecha-visible {
+  display: flex;
+  animation: zoo-flecha-salta 0.9s ease-in-out infinite alternate;
+}
+.zoo-flecha-texto {
+  background: #f2c94c;
+  color: #33200a;
+  font-weight: 800;
+  padding: 0.32em 0.8em;
+  border: 2px solid #8a5f1d;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+  white-space: nowrap;
+}
+.zoo-flecha svg {
+  width: 58px;
+  height: 36px;
+  align-self: flex-start;
+  margin-left: -22px;
+  transform: scaleY(-1) rotate(14deg);
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.55));
+}
+@keyframes zoo-flecha-salta {
+  from { transform: translateX(-50%) translateY(0); }
+  to { transform: translateX(-50%) translateY(7px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zoo-flecha-visible { animation: none; transform: translateX(-50%); }
+}
+
+/* ---------- Elefantes, polvo y mantenimiento ---------- */
+.zoo-capa {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  overflow: hidden;
+}
+.zoo-polvo-velo {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 78%, rgba(224,196,150,0.38), transparent 62%),
+    linear-gradient(180deg, rgba(224,196,150,0.12), rgba(196,164,110,0.26));
+  opacity: 0;
+  animation: zoo-velo-entra 1.1s ease forwards;
+  transition: opacity 0.9s ease;
+}
+.zoo-polvo-velo.zoo-polvo-fuera { opacity: 0 !important; }
+@keyframes zoo-velo-entra { to { opacity: 1; } }
+.zoo-polvo {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(232,210,168,0.75), rgba(210,182,130,0.34) 55%, transparent 72%);
+  filter: blur(5px);
+  opacity: 0;
+  animation: zoo-polvo-flota 3.4s ease-in-out infinite alternate;
+}
+@keyframes zoo-polvo-flota {
+  0% { opacity: 0; transform: translateY(14px) scale(0.72); }
+  35% { opacity: 0.95; }
+  100% { opacity: 0.55; transform: translateY(-16px) scale(1.18); }
+}
+.zoo-elefante {
+  position: absolute;
+  left: 0;
+  max-width: 58vh; /* en horizontal no tapan toda la pantalla */
+  animation: zoo-cruza 5.4s linear both;
+  filter: drop-shadow(0 10px 14px rgba(0,0,0,0.42));
+}
+.zoo-elefante.zoo-inverso { animation-direction: reverse; }
+.zoo-elefante-interior { animation: zoo-paso 0.62s ease-in-out infinite alternate; }
+.zoo-inverso .zoo-elefante-interior { transform: scaleX(-1); }
+.zoo-elefante svg { display: block; width: 100%; height: auto; }
+@keyframes zoo-cruza {
+  from { transform: translateX(-58vw); }
+  to { transform: translateX(112vw); }
+}
+@keyframes zoo-paso {
+  from { translate: 0 0; rotate: -0.7deg; }
+  to { translate: 0 -7px; rotate: 0.7deg; }
+}
+.zoo-oreja {
+  transform-box: fill-box;
+  transform-origin: 82% 8%;
+  animation: zoo-oreja 1.15s ease-in-out infinite alternate;
+}
+@keyframes zoo-oreja {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(7deg); }
+}
+.zoo-trompa {
+  transform-box: fill-box;
+  transform-origin: 12% 4%;
+  animation: zoo-trompa 1.4s ease-in-out infinite alternate;
+}
+@keyframes zoo-trompa {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(6deg); }
+}
+.zoo-pata, .zoo-pierna {
+  transform-box: fill-box;
+  transform-origin: 50% 4%;
+}
+.zoo-pata-a, .zoo-pierna-a { animation: zoo-pata 0.62s ease-in-out infinite alternate; }
+.zoo-pata-b, .zoo-pierna-b { animation: zoo-pata 0.62s ease-in-out -0.31s infinite alternate-reverse; }
+@keyframes zoo-pata {
+  from { transform: rotate(-7deg); }
+  to { transform: rotate(7deg); }
+}
+.zoo-personal {
+  position: absolute;
+  bottom: 3vh;
+  width: min(26vw, 130px);
+  filter: drop-shadow(0 8px 12px rgba(0,0,0,0.42));
+}
+.zoo-personal svg { display: block; width: 100%; height: auto; }
+.zoo-personal-izquierda { left: 0; animation: zoo-entra-izquierda 1.5s ease-out both; }
+.zoo-personal-derecha { right: 0; animation: zoo-entra-derecha 1.5s ease-out both; }
+.zoo-personal-derecha svg { transform: scaleX(-1); }
+@keyframes zoo-entra-izquierda {
+  from { transform: translateX(-34vw); }
+  to { transform: translateX(5vw); }
+}
+@keyframes zoo-entra-derecha {
+  from { transform: translateX(34vw); }
+  to { transform: translateX(-5vw); }
+}
+
+/* Botones descolocados por la manada: torcidos, desplazados
+   y alguno con grieta, pero todos siguen funcionando. Al
+   arreglarse vuelven con un rebote suave, uno tras otro. */
+:root[data-theme='zoo'] .menu-card .menu-btn,
+:root[data-theme='zoo'] .menu-nav-btn,
+:root[data-theme='zoo'] .menu-title,
+:root[data-theme='zoo'] .menu-welcome,
+:root[data-theme='zoo'] .diseno-opcion {
+  transition: transform 0.65s cubic-bezier(0.2, 1.55, 0.4, 1),
+    background 0.15s ease, box-shadow 0.15s ease;
+}
+:root[data-theme='zoo'].zoo-arreglando .menu-buttons .menu-btn:nth-child(2) { transition-delay: 0.07s; }
+:root[data-theme='zoo'].zoo-arreglando .menu-buttons .menu-btn:nth-child(3) { transition-delay: 0.14s; }
+:root[data-theme='zoo'].zoo-arreglando .menu-buttons .menu-btn:nth-child(4) { transition-delay: 0.21s; }
+:root[data-theme='zoo'].zoo-arreglando .menu-buttons .menu-btn:nth-child(5) { transition-delay: 0.28s; }
+:root[data-theme='zoo'].zoo-caos .menu-card {
+  animation: zoo-temblor 0.42s ease-in-out 3;
+}
+@keyframes zoo-temblor {
+  0%, 100% { translate: 0 0; }
+  25% { translate: -3px 2px; }
+  55% { translate: 3px -2px; }
+  80% { translate: -2px -1px; }
+}
+:root[data-theme='zoo'].zoo-caos .menu-title { transform: rotate(-1.5deg) translateX(-6px); }
+:root[data-theme='zoo'].zoo-caos .menu-welcome { transform: rotate(0.7deg) translateX(9px); }
+:root[data-theme='zoo'].zoo-caos .menu-buttons > .menu-btn:nth-child(1) { transform: rotate(-2.4deg) translate(-9px, 5px); }
+:root[data-theme='zoo'].zoo-caos .menu-buttons > .menu-btn:nth-child(2) { transform: rotate(1.9deg) translate(11px, -3px); }
+:root[data-theme='zoo'].zoo-caos .menu-buttons > .menu-btn:nth-child(3) { transform: rotate(-1.3deg) translate(-15px, 7px); }
+:root[data-theme='zoo'].zoo-caos .menu-buttons > .menu-btn:nth-child(4) { transform: rotate(3.4deg) translate(7px, 10px); transform-origin: 88% 0; }
+:root[data-theme='zoo'].zoo-caos .menu-buttons > .menu-btn:nth-child(5) { transform: rotate(-2.1deg) translate(13px, 3px); }
+:root[data-theme='zoo'].zoo-caos .menu-buttons > .menu-btn:nth-child(6) { transform: rotate(1.5deg) translate(-7px, 6px); }
+:root[data-theme='zoo'].zoo-caos .menu-secundarios .menu-btn:nth-child(1) { transform: rotate(2.6deg) translateY(6px); }
+:root[data-theme='zoo'].zoo-caos .menu-secundarios .menu-btn:nth-child(2) { transform: rotate(-3deg) translateY(-3px); }
+:root[data-theme='zoo'].zoo-caos .menu-secundarios .menu-btn:nth-child(3) { transform: rotate(1.8deg) translateY(8px); }
+:root[data-theme='zoo'].zoo-caos .menu-nav-btn:nth-child(1) { transform: rotate(-3.2deg) translateY(4px); }
+:root[data-theme='zoo'].zoo-caos .menu-nav-btn:nth-child(2) { transform: rotate(2.2deg) translateY(-4px); }
+:root[data-theme='zoo'].zoo-caos .menu-nav-btn:nth-child(3) { transform: rotate(-1.8deg) translateY(5px); }
+:root[data-theme='zoo'].zoo-caos .diseno-opcion:nth-child(odd) { transform: rotate(-2deg) translateY(4px); }
+:root[data-theme='zoo'].zoo-caos .diseno-opcion:nth-child(even) { transform: rotate(2.2deg) translateY(-3px); }
+/* Grieta de «roto» en dos botones, dibujada por código. */
+:root[data-theme='zoo'].zoo-caos .menu-buttons > .menu-btn:nth-child(2)::after,
+:root[data-theme='zoo'].zoo-caos .menu-buttons > .menu-btn:nth-child(4)::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  top: 2px;
+  width: 44px;
+  height: 40px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 40'%3E%3Cpath d='M40 2 L28 12 L34 18 L20 28 L24 38 M28 12 L16 10 M34 18 L42 24 M20 28 L8 30' fill='none' stroke='%2326302b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M40 2 L28 12 L34 18 L20 28 L24 38' fill='none' stroke='%23fff7e0' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5));
+}
+/* Menos movimiento: nada cruza ni tiembla; los elefantes se
+   quedan quietos abajo y los botones apenas se tuercen. */
+@media (prefers-reduced-motion: reduce) {
+  .zoo-elefante, .zoo-personal, .zoo-polvo, .zoo-polvo-velo,
+  .zoo-elefante-interior, .zoo-oreja, .zoo-trompa,
+  .zoo-pata-a, .zoo-pata-b, .zoo-pierna-a, .zoo-pierna-b {
+    animation: none;
+  }
+  .zoo-elefante { top: auto !important; bottom: 2vh; }
+  .zoo-elefante:nth-of-type(2) { left: 2vw; }
+  .zoo-elefante:nth-of-type(3) { left: 36vw; }
+  .zoo-elefante:nth-of-type(4) { left: 66vw; }
+  .zoo-personal-izquierda { transform: translateX(5vw); }
+  .zoo-personal-derecha { transform: translateX(-5vw); }
+  .zoo-polvo { opacity: 0.5; }
+  .zoo-polvo-velo { opacity: 0.55; }
+  :root[data-theme='zoo'].zoo-caos .menu-card { animation: none; }
+  /* Y los botones apenas se tuercen, sin desplazarse. */
+  :root[data-theme='zoo'].zoo-caos .menu-buttons > .menu-btn:nth-child(odd),
+  :root[data-theme='zoo'].zoo-caos .menu-secundarios .menu-btn:nth-child(odd),
+  :root[data-theme='zoo'].zoo-caos .menu-nav-btn:nth-child(odd) { transform: rotate(-1deg); }
+  :root[data-theme='zoo'].zoo-caos .menu-buttons > .menu-btn:nth-child(even),
+  :root[data-theme='zoo'].zoo-caos .menu-secundarios .menu-btn:nth-child(even),
+  :root[data-theme='zoo'].zoo-caos .menu-nav-btn:nth-child(even) { transform: rotate(1deg); }
+  :root[data-theme='zoo'].zoo-caos .menu-title,
+  :root[data-theme='zoo'].zoo-caos .menu-welcome { transform: none; }
+  :root[data-theme='zoo'] .menu-card .menu-btn,
+  :root[data-theme='zoo'] .menu-nav-btn,
+  :root[data-theme='zoo'] .menu-title,
+  :root[data-theme='zoo'] .menu-welcome,
+  :root[data-theme='zoo'] .diseno-opcion { transition: none; }
+}
+
+/* ---------- Tema Rock de los 90 (0.33.0, idea de Petru) ----------
+   Escenario de club pequeño: fondo casi negro, franela roja y
+   negra, pegatina ámbar, crema de cartel fotocopiado y un toque
+   turquesa de luz de escenario. Como en Navidad, la decoración
+   es una capa de fondo bajo la mesa y el menú enteros: no se
+   reserva ni un píxel, la geometría no cambia y las fichas y
+   los textos tapan los dibujos donde caigan. Los botones llevan
+   el centro oscuro y liso para que el texto se lea perfecto;
+   la franela vive en el marco. */
+:root[data-theme='rock90'] {
+  --bg-gradient:
+    radial-gradient(circle at 14% 6%, rgba(185, 28, 28, 0.42), transparent 36%),
+    radial-gradient(circle at 88% 94%, rgba(45, 212, 191, 0.20), transparent 38%),
+    linear-gradient(150deg, #171114 0%, #241419 55%, #100d10 100%);
+  --board-bg: #21181c;
+  --board-bg-soft: rgba(33, 24, 28, 0.78);
+  --card-bg: #1c1418;
+  --card-rgb: 28, 20, 24;
+  --surface-bg: #2a1d22;
+  --surface-rgb: 42, 29, 34;
+  --overlay-rgb: 12, 8, 10;
+  --text-primary: #fff6e3;
+  --text-soft: #f7ead0;
+  --text-muted: #e3d3ae;
+  --text-secondary: #c9b48c;
+  --text-faint: #a08a64;
+  --accent: #f5b301;
+  --accent-rgb: 245, 179, 1;
+  --accent-soft: #ffd23e;
+  --accent-strong: #d99a00;
+  --accent-deep: #a87400;
+  --border-color: #8f1d22;
+  --border-rgb: 143, 29, 34;
+  --muted-rgb: 201, 180, 140;
+  --btn-primary: linear-gradient(135deg, #c81e1e, #7f1d1d);
+  --btn-primary-text: #fff6e3;
+  --btn-primary-shadow: rgba(200, 30, 30, 0.45);
+  --btn-success: linear-gradient(135deg, #0f766e, #115e59);
+  --btn-success-shadow: rgba(15, 118, 110, 0.4);
+  --btn-warning: linear-gradient(135deg, #f5b301, #d97706);
+  --btn-warning-shadow: rgba(245, 179, 1, 0.4);
+  --btn-violet: linear-gradient(135deg, #6d28d9, #4c1d95);
+  --btn-violet-shadow: rgba(109, 40, 217, 0.4);
+  --btn-accent: linear-gradient(135deg, #c81e1e 0%, #7f1d1d 100%);
+  --success: #2dd4bf;
+  --success-soft: #5eead4;
+  --success-rgb: 45, 212, 191;
+  --danger: #f87171;
+  --danger-soft: #fca5a5;
+  --danger-rgb: 248, 113, 113;
+  --danger-soft-rgb: 252, 165, 165;
+  --warning: #ffd23e;
+  --warning-rgb: 255, 210, 62;
+  /* Fichas crema de cartel, puntos casi negros: contraste alto
+     y la ayuda para daltonismo (símbolos fuera de la ficha)
+     sigue mandando igual que en los demás temas. */
+  --tile-bg: #fff6e3;
+  --tile-bg-soft: #fdeed0;
+  --tile-border: #171114;
+  --tile-pip: #171114;
+  --tile-divider: #c81e1e;
+  --tile-shadow: rgba(0, 0, 0, 0.55);
+  --tile-back: linear-gradient(150deg, #2a1d22, #120c0f);
+  --tile-back-border: #f5b301;
+  --tile-back-panel: linear-gradient(160deg, #3a232b 0%, #1c1216 60%, #0f0a0c 100%);
+  --tile-back-dot: #ffd23e;
+  /* Puestos con luz distinta también en luminancia, no solo
+     en color: ámbar, turquesa, rosa claro y violeta claro. */
+  --seat-player: #ffd23e;
+  --seat-partner: #2dd4bf;
+  --seat-rival1: #fda4af;
+  --seat-rival2: #c4b5fd;
+  --seat-opponent: #fda4af;
+  --end-left: #2dd4bf;
+  --end-left-rgb: 45, 212, 191;
+  --end-right: #f87171;
+  --end-right-rgb: 248, 113, 113;
+  --playable: #ffd23e;
+  --playable-rgb: 255, 210, 62;
+  --mat-bg: #21181c;
+  --mat-pattern: none;
+  --mat-pattern-size: auto;
+  --mat-border: #8f1d22;
+  --mat-stitch: #f5b301;
+  --mat-motif: transparent;
+  --mat-motif-soft: transparent;
+  --shadow-color: rgba(0, 0, 0, 0.5);
+  /* Letra del sistema, en negrita donde manda el diseño; sin
+     fuentes externas para que funcione sin conexión. */
+  --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius-card: 14px;
+  --radius-btn: 10px;
+}
+:root[data-theme='rock90'] .menu-screen { background: var(--bg-gradient); }
+:root[data-theme='rock90'] .player-hand-area .hand-title { color: #fff6e3; }
+/* La mesa entera es el escenario: franela muy tenue y motivos
+   dibujados por código (guitarra, rayo, casete, vinilo y
+   estrellas) en la capa de fondo. Las fichas van encima y los
+   tapan; la opacidad es suave para leer la cadena perfecta. */
+:root[data-theme='rock90'] .game-container {
+  box-shadow: inset 0 0 0 3px #171114, inset 0 0 0 5px rgba(245, 179, 1, 0.75),
+    inset 0 0 46px rgba(0, 0, 0, 0.55);
+}
+:root[data-theme='rock90'] .board-area::before {
+  background-color: var(--mat-bg);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(6 14) rotate(-24 42 62)' opacity='.46'%3E%3Cpath d='M36 2 h13 l3 12 h-19Z' fill='%23f5b301' fill-opacity='.6'/%3E%3Crect x='38' y='12' width='9' height='56' rx='3' fill='%23e3d3ae' fill-opacity='.55'/%3E%3Cpath d='M42 62 q-23-5-27 12 q-3 15 11 19 q2 13 16 13 q14 0 16-13 q14-4 11-19 q-4-17-27-12Z' fill='%23c81e1e' fill-opacity='.55' stroke='%23fff6e3' stroke-opacity='.42' stroke-width='2.5'/%3E%3Ccircle cx='42' cy='87' r='10' fill='%23171114' fill-opacity='.75' stroke='%23ffd23e' stroke-opacity='.6' stroke-width='2'/%3E%3C/g%3E%3Cpath d='M178 26 L150 78 h20 L142 128 L196 62 h-22 L192 26Z' fill='%23ffd23e' fill-opacity='.42' stroke='%23171114' stroke-opacity='.45' stroke-width='2'/%3E%3Cg transform='translate(128 148)' opacity='.55'%3E%3Crect x='0' y='0' width='92' height='58' rx='8' fill='%232a1d22' fill-opacity='.85' stroke='%23fff6e3' stroke-opacity='.5' stroke-width='2.5'/%3E%3Crect x='10' y='10' width='72' height='24' rx='5' fill='%23f5b301' fill-opacity='.5'/%3E%3Ccircle cx='30' cy='22' r='8' fill='%23171114' fill-opacity='.8'/%3E%3Ccircle cx='62' cy='22' r='8' fill='%23171114' fill-opacity='.8'/%3E%3Cpath d='M18 50 L30 38 h32 L74 50Z' fill='%23fff6e3' fill-opacity='.35'/%3E%3C/g%3E%3Cg opacity='.5'%3E%3Ccircle cx='58' cy='196' r='30' fill='%23100d10' fill-opacity='.8' stroke='%23fff6e3' stroke-opacity='.4' stroke-width='2'/%3E%3Ccircle cx='58' cy='196' r='20' fill='none' stroke='%23c9b48c' stroke-opacity='.45' stroke-width='2'/%3E%3Ccircle cx='58' cy='196' r='9' fill='%23c81e1e' fill-opacity='.65'/%3E%3Ccircle cx='58' cy='196' r='2.4' fill='%23fff6e3'/%3E%3C/g%3E%3Cg fill='%23fff6e3' fill-opacity='.5'%3E%3Cpath d='M112 42 l3.2 7 7.6.8-5.6 5.2 1.5 7.5-6.7-3.8-6.7 3.8 1.5-7.5-5.6-5.2 7.6-.8Z'/%3E%3Cpath d='M96 150 l2.4 5.2 5.7.6-4.2 3.9 1.1 5.6-5-2.8-5 2.8 1.1-5.6-4.2-3.9 5.7-.6Z'/%3E%3Ccircle cx='214' cy='140' r='3'/%3E%3Ccircle cx='24' cy='150' r='2.6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+    repeating-linear-gradient(0deg, rgba(200, 30, 30, 0.055) 0 14px, transparent 14px 42px),
+    repeating-linear-gradient(90deg, rgba(200, 30, 30, 0.055) 0 14px, transparent 14px 42px),
+    radial-gradient(circle at 50% 38%, rgba(245, 179, 1, 0.10), transparent 62%);
+  background-size: 240px 240px, auto, auto, auto;
+  background-position: center, 0 0, 0 0, center;
+  background-repeat: repeat, repeat, repeat, no-repeat;
+}
+/* Menú y paneles: mismo escenario en la capa de fondo, con
+   franjas de franela en los laterales. Ojo, como en Navidad:
+   la tarjeta desplaza en vertical en todos los temas. */
+:root[data-theme='rock90'] .menu-card,
+:root[data-theme='rock90'] .settings-panel {
+  position: relative;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 2px solid #171114;
+  box-shadow: inset 0 0 0 2px rgba(245, 179, 1, 0.8), 0 10px 30px rgba(0, 0, 0, 0.5);
+  background:
+    repeating-linear-gradient(45deg, #8f1d22 0 8px, #171114 8px 16px, #c81e1e 16px 20px, #171114 20px 28px) left top / 10px 100% no-repeat,
+    repeating-linear-gradient(45deg, #8f1d22 0 8px, #171114 8px 16px, #c81e1e 16px 20px, #171114 20px 28px) right top / 10px 100% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M178 26 L150 78 h20 L142 128 L196 62 h-22 L192 26Z' fill='%23ffd23e' fill-opacity='.20'/%3E%3Cg opacity='.36'%3E%3Ccircle cx='58' cy='196' r='30' fill='%23100d10' fill-opacity='.8' stroke='%23fff6e3' stroke-opacity='.4' stroke-width='2'/%3E%3Ccircle cx='58' cy='196' r='9' fill='%23c81e1e' fill-opacity='.65'/%3E%3C/g%3E%3Cg fill='%23fff6e3' fill-opacity='.24'%3E%3Cpath d='M112 42 l3.2 7 7.6.8-5.6 5.2 1.5 7.5-6.7-3.8-6.7 3.8 1.5-7.5-5.6-5.2 7.6-.8Z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center / 240px 240px repeat,
+    linear-gradient(160deg, rgba(28, 20, 24, 0.97), rgba(16, 11, 13, 0.97));
+}
+:root[data-theme='rock90'] .menu-card > *,
+:root[data-theme='rock90'] .settings-panel > * {
+  position: relative;
+  z-index: 1;
+}
+/* Título de cartel: crema con sombra roja y ámbar desplazada,
+   y un rayo a cada lado. El dado original se queda en su sitio. */
+:root[data-theme='rock90'] .menu-title {
+  color: #fff6e3;
+  letter-spacing: 0.01em;
+  text-shadow: 2px 2px 0 #c81e1e, 0 5px 14px rgba(0, 0, 0, 0.6);
+}
+:root[data-theme='rock90'] .menu-title::before,
+:root[data-theme='rock90'] .menu-title::after {
+  content: '';
+  display: inline-block;
+  width: 17px;
+  height: 30px;
+  vertical-align: -5px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}
+:root[data-theme='rock90'] .menu-title::before {
+  margin-right: 7px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 60'%3E%3Cpath d='M22 2 L6 34 h9 L10 58 L30 22 h-10 L27 2Z' fill='%23ffd23e' stroke='%23171114' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+:root[data-theme='rock90'] .menu-title::after {
+  margin-left: 7px;
+  transform: scaleX(-1);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 60'%3E%3Cpath d='M22 2 L6 34 h9 L10 58 L30 22 h-10 L27 2Z' fill='%23ffd23e' stroke='%23171114' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* Botones: marco de franela y centro negro vaquero liso, con
+   una púa en una esquina y un rayo en la otra, pequeños y en
+   los extremos para no tapar el texto en ningún idioma. */
+:root[data-theme='rock90'] .menu-card .menu-btn {
+  position: relative;
+  border: 4px solid transparent;
+  border-radius: 13px;
+  color: #fff6e3;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44'%3E%3Cpath d='M6 8 Q20 2 34 8 Q33 26 20 41 Q7 26 6 8Z' fill='%23f5b301' stroke='%23171114' stroke-width='2.4'/%3E%3Cpath d='M23 12 L14 27 h6 L17 36 L28 20 h-6 L25 12Z' fill='%23171114' fill-opacity='.75'/%3E%3C/svg%3E") left 7px center / 21px 23px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 60'%3E%3Cpath d='M22 2 L6 34 h9 L10 58 L30 22 h-10 L27 2Z' fill='%23ffd23e' stroke='%23171114' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") right 10px center / 14px 25px no-repeat,
+    linear-gradient(160deg, rgba(42, 29, 34, 0.98), rgba(20, 13, 16, 0.98)) padding-box,
+    repeating-linear-gradient(45deg, #c81e1e 0 8px, #171114 8px 16px, #8f1d22 16px 20px, #171114 20px 26px) border-box;
+  box-shadow: inset 0 0 0 1px rgba(245, 179, 1, 0.55), 0 5px 16px rgba(0, 0, 0, 0.42);
+}
+:root[data-theme='rock90'] .menu-card .menu-btn-primary {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44'%3E%3Cpath d='M6 8 Q20 2 34 8 Q33 26 20 41 Q7 26 6 8Z' fill='%23fff6e3' stroke='%23171114' stroke-width='2.4'/%3E%3Cpath d='M23 12 L14 27 h6 L17 36 L28 20 h-6 L25 12Z' fill='%23c81e1e'/%3E%3C/svg%3E") left 7px center / 21px 23px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 60'%3E%3Cpath d='M22 2 L6 34 h9 L10 58 L30 22 h-10 L27 2Z' fill='%23ffd23e' stroke='%23171114' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") right 10px center / 14px 25px no-repeat,
+    linear-gradient(160deg, rgba(200, 30, 30, 0.98), rgba(127, 29, 29, 0.98)) padding-box,
+    repeating-linear-gradient(45deg, #f5b301 0 7px, #171114 7px 14px, #a87400 14px 18px, #171114 18px 24px) border-box;
+  color: #fff6e3;
+}
+:root[data-theme='rock90'] .menu-card .menu-btn-secundario {
+  background:
+    linear-gradient(160deg, rgba(42, 29, 34, 0.98), rgba(20, 13, 16, 0.98)) padding-box,
+    repeating-linear-gradient(45deg, #c81e1e 0 8px, #171114 8px 16px, #8f1d22 16px 20px, #171114 20px 26px) border-box;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  :root[data-theme='rock90'] .menu-card .menu-btn {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44'%3E%3Cpath d='M6 8 Q20 2 34 8 Q33 26 20 41 Q7 26 6 8Z' fill='%23f5b301' stroke='%23171114' stroke-width='2.4'/%3E%3Cpath d='M23 12 L14 27 h6 L17 36 L28 20 h-6 L25 12Z' fill='%23171114' fill-opacity='.75'/%3E%3C/svg%3E") left 6px center / 19px 21px no-repeat,
+      linear-gradient(160deg, rgba(42, 29, 34, 0.98), rgba(20, 13, 16, 0.98)) padding-box,
+      repeating-linear-gradient(45deg, #c81e1e 0 8px, #171114 8px 16px, #8f1d22 16px 20px, #171114 20px 26px) border-box;
+  }
+  :root[data-theme='rock90'] .menu-card .menu-btn-primary {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44'%3E%3Cpath d='M6 8 Q20 2 34 8 Q33 26 20 41 Q7 26 6 8Z' fill='%23fff6e3' stroke='%23171114' stroke-width='2.4'/%3E%3Cpath d='M23 12 L14 27 h6 L17 36 L28 20 h-6 L25 12Z' fill='%23c81e1e'/%3E%3C/svg%3E") left 6px center / 19px 21px no-repeat,
+      linear-gradient(160deg, rgba(200, 30, 30, 0.98), rgba(127, 29, 29, 0.98)) padding-box,
+      repeating-linear-gradient(45deg, #f5b301 0 7px, #171114 7px 14px, #a87400 14px 18px, #171114 18px 24px) border-box;
+  }
+  :root[data-theme='rock90'] .menu-card .menu-btn-secundario {
+    background:
+      linear-gradient(160deg, rgba(42, 29, 34, 0.98), rgba(20, 13, 16, 0.98)) padding-box,
+      repeating-linear-gradient(45deg, #c81e1e 0 8px, #171114 8px 16px, #8f1d22 16px 20px, #171114 20px 26px) border-box;
+  }
+}
+/* Deshabilitado: gris de cartel viejo, texto aún legible y
+   borde discontinuo en la ayuda para daltonismo (layout.css). */
+:root[data-theme='rock90'] .menu-card .menu-btn-disabled {
+  color: #e8e0cf;
+  background:
+    linear-gradient(160deg, rgba(84, 76, 80, 0.92), rgba(52, 46, 50, 0.92)) padding-box,
+    repeating-linear-gradient(45deg, rgba(200, 30, 30, 0.55) 0 9px, rgba(23, 17, 20, 0.8) 9px 18px) border-box;
+}
+:root[data-theme='rock90'] .menu-card select {
+  border: 4px solid transparent;
+  border-radius: 11px;
+  color: #fff6e3;
+  font-weight: 700;
+  background:
+    linear-gradient(160deg, rgba(42, 29, 34, 0.98), rgba(20, 13, 16, 0.98)) padding-box,
+    repeating-linear-gradient(45deg, #c81e1e 0 7px, #171114 7px 14px, #8f1d22 14px 18px, #171114 18px 23px) border-box;
+}
+/* Acciones de partida, cada una con su luz de escenario. */
+:root[data-theme='rock90'] .control-btn {
+  border: 2px solid rgba(245, 179, 1, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(255, 246, 227, 0.25), 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+:root[data-theme='rock90'] .btn-hint { background: linear-gradient(135deg, #0f766e, #134e4a); color: #ecfdf5; }
+:root[data-theme='rock90'] .btn-undo { background: linear-gradient(135deg, #ffd23e, #d97706); color: #2b1d00; }
+:root[data-theme='rock90'] .btn-reset { background: linear-gradient(135deg, #fff6e3, #e8dcc0); color: #641010; }
+:root[data-theme='rock90'] .btn-surrender { background: linear-gradient(135deg, #c81e1e, #7f1d1d); color: #fff6e3; }
+/* Fichas de frente: crema con marco negro grueso y divisoria
+   roja, como una pegatina sobre el escenario. */
+:root[data-theme='rock90'] .domino-tile > rect:not([fill-opacity]) {
+  stroke: #171114;
+  stroke-width: 4;
+}
+:root[data-theme='rock90'] .domino-tile > line {
+  stroke: #c81e1e;
+  stroke-width: 3.5;
+}
+:root[data-theme='rock90'] .domino-tile {
+  filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 3px rgba(245, 179, 1, 0.4));
+}
+/* Reversos: panel negro con motivos que se alternan —guitarra,
+   rayo, casete y vinilo— dibujados por código y legibles en
+   pequeño, en vez del rombo. */
+:root[data-theme='rock90'] .shuffle-tile,
+:root[data-theme='rock90'] .opponent-tile .tile-back {
+  border: 2px solid #f5b301;
+  box-shadow: inset 0 0 0 2px rgba(255, 246, 227, 0.5), 0 5px 12px rgba(0, 0, 0, 0.5);
+}
+:root[data-theme='rock90'] .shuffle-tile::before,
+:root[data-theme='rock90'] .opponent-tile .tile-back::before {
+  inset: 11% 14%;
+  border-radius: 0;
+  background-color: transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  clip-path: none;
+  box-shadow: none;
+}
+/* Guitarra roja inclinada. */
+:root[data-theme='rock90'] .shuffle-tile:nth-child(odd)::before,
+:root[data-theme='rock90'] .opponent-tile:nth-child(odd) .tile-back::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 90'%3E%3Cg transform='rotate(-22 35 45)'%3E%3Crect x='31' y='4' width='8' height='42' rx='3' fill='%23e3d3ae' stroke='%23fff6e3' stroke-width='2'/%3E%3Cpath d='M29 4 h12 l3-4 h-18Z' fill='%23f5b301'/%3E%3Cpath d='M18 52 q-12 4-10 17 q2 12 16 13 q6 8 18 5 q13-4 10-18 q-3-11-16-12 q-5-8-18-5Z' fill='%23c81e1e' stroke='%23fff6e3' stroke-width='2.4'/%3E%3Ccircle cx='35' cy='68' r='7' fill='%23171114' stroke='%23ffd23e' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* Rayo ámbar. */
+:root[data-theme='rock90'] .shuffle-tile:nth-child(even)::before,
+:root[data-theme='rock90'] .opponent-tile:nth-child(even) .tile-back::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 90'%3E%3Cpath d='M44 4 L16 52 h16 L24 86 L56 34 H38 L50 4Z' fill='%23ffd23e' stroke='%23fff6e3' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* Casete con etiqueta ámbar. */
+:root[data-theme='rock90'] .shuffle-tile:nth-child(4n)::before,
+:root[data-theme='rock90'] .opponent-tile:nth-child(4n) .tile-back::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 70'%3E%3Crect x='4' y='8' width='82' height='54' rx='8' fill='%232a1d22' stroke='%23fff6e3' stroke-width='3'/%3E%3Crect x='14' y='17' width='62' height='22' rx='5' fill='%23f5b301'/%3E%3Ccircle cx='32' cy='28' r='7.5' fill='%23171114'/%3E%3Ccircle cx='58' cy='28' r='7.5' fill='%23171114'/%3E%3Cpath d='M22 56 L32 44 h26 L68 56Z' fill='%23fff6e3' fill-opacity='.8'/%3E%3C/svg%3E");
+}
+/* Vinilo con centro rojo. */
+:root[data-theme='rock90'] .shuffle-tile:nth-child(8n)::before,
+:root[data-theme='rock90'] .opponent-tile:nth-child(8n) .tile-back::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='35' fill='%23100d10' stroke='%23fff6e3' stroke-width='2.6'/%3E%3Ccircle cx='40' cy='40' r='24' fill='none' stroke='%23c9b48c' stroke-width='2'/%3E%3Ccircle cx='40' cy='40' r='12' fill='%23c81e1e'/%3E%3Ccircle cx='40' cy='40' r='3' fill='%23fff6e3'/%3E%3Cpath d='M18 24 a26 26 0 0 1 14-9' fill='none' stroke='%23ffffff' stroke-opacity='.75' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+:root[data-theme='rock90'] .shuffle-tile::after,
+:root[data-theme='rock90'] .opponent-tile .tile-back::after {
+  content: none;
+}
+/* Dado del título: diseño original en todos los temas. En Rock
+   solo cambia el punto rojo: lleva un rayo dentro del mismo
+   tamaño del punto, y un anillo ámbar suave invita a pulsarlo
+   (sin movimiento si el teléfono pide menos). */
+.dice-rock-detail { display: none; }
+:root[data-theme='rock90'] .dice-rock-detail { display: block; }
+:root[data-theme='rock90'] .menu-dice {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(245, 179, 1, 0.85), 0 0 14px rgba(245, 179, 1, 0.45);
+  animation: rock90-dado-luz 2.6s ease-in-out infinite;
+}
+@keyframes rock90-dado-luz {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(245, 179, 1, 0.65), 0 0 8px rgba(245, 179, 1, 0.3); }
+  50% { box-shadow: 0 0 0 3px rgba(255, 210, 62, 0.95), 0 0 18px rgba(245, 179, 1, 0.6); }
+}
+/* Al pulsar el dado: focos de escenario que barren la pantalla
+   y púas que caen, en una capa que no captura toques. Lo monta
+   src/js/rock90-tema.js; con menos movimiento queda quieto. */
+.rock90-capa {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  overflow: hidden;
+}
+.rock90-foco {
+  position: absolute;
+  top: -12%;
+  width: 46vmax;
+  height: 115%;
+  opacity: 0;
+  transform-origin: 50% 0;
+  mix-blend-mode: screen;
+}
+.rock90-foco {
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  filter: blur(5px);
+}
+.rock90-foco-a {
+  left: -6%;
+  background: linear-gradient(180deg, rgba(255, 210, 62, 0.50), rgba(255, 210, 62, 0.06) 78%, transparent);
+  animation: rock90-foco-a 3.4s ease-in-out forwards;
+}
+.rock90-foco-b {
+  right: -6%;
+  background: linear-gradient(180deg, rgba(45, 212, 191, 0.44), rgba(45, 212, 191, 0.05) 78%, transparent);
+  animation: rock90-foco-b 3.4s ease-in-out forwards;
+}
+.rock90-foco-c {
+  left: 27%;
+  background: linear-gradient(180deg, rgba(248, 113, 113, 0.42), rgba(248, 113, 113, 0.05) 78%, transparent);
+  animation: rock90-foco-c 3.4s ease-in-out forwards;
+}
+@keyframes rock90-foco-a {
+  0% { opacity: 0; transform: rotate(-16deg); }
+  18% { opacity: 1; }
+  55% { transform: rotate(20deg); }
+  82% { opacity: 1; transform: rotate(-6deg); }
+  100% { opacity: 0; transform: rotate(4deg); }
+}
+@keyframes rock90-foco-b {
+  0% { opacity: 0; transform: rotate(16deg); }
+  18% { opacity: 1; }
+  55% { transform: rotate(-20deg); }
+  82% { opacity: 1; transform: rotate(6deg); }
+  100% { opacity: 0; transform: rotate(-4deg); }
+}
+@keyframes rock90-foco-c {
+  0% { opacity: 0; transform: rotate(10deg); }
+  22% { opacity: 1; }
+  60% { transform: rotate(-14deg); }
+  100% { opacity: 0; transform: rotate(0deg); }
+}
+.rock90-pua {
+  position: absolute;
+  top: -8%;
+  width: 26px;
+  height: 29px;
+  opacity: 0;
+  animation: rock90-pua-cae 3.1s ease-in forwards;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
+}
+.rock90-pua svg { display: block; width: 100%; height: 100%; }
+@keyframes rock90-pua-cae {
+  0% { opacity: 0; transform: translateY(0) rotate(0deg); }
+  10% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(112vh) rotate(540deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='rock90'] .menu-dice { animation: none; }
+  /* Sin barrido ni caída: focos quietos y tenues unos segundos
+     y las púas posadas abajo, como tras el concierto. */
+  .rock90-foco { animation: rock90-foco-quieto 3.2s ease forwards; }
+  .rock90-pua {
+    top: auto;
+    bottom: 11%;
+    animation: rock90-pua-quieta 3.2s ease forwards;
+  }
+  @keyframes rock90-pua-quieta {
+    0% { opacity: 0; }
+    15%, 85% { opacity: 0.55; }
+    100% { opacity: 0; }
+  }
+  @keyframes rock90-foco-quieto {
+    0% { opacity: 0; }
+    15%, 85% { opacity: 0.85; }
+    100% { opacity: 0; }
+  }
+}
+/* Muestra del fondo en Diseño: franela, rayo y ficha crema. */
+.fondo-rock90 {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 60'%3E%3Cpath d='M22 2 L6 34 h9 L10 58 L30 22 h-10 L27 2Z' fill='%23ffd23e' stroke='%23171114' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") left 6px center / 13px 23px no-repeat,
+    repeating-linear-gradient(0deg, rgba(200, 30, 30, 0.35) 0 6px, transparent 6px 16px), repeating-linear-gradient(90deg, rgba(200, 30, 30, 0.35) 0 6px, transparent 6px 16px), linear-gradient(160deg, #2a1d22, #120c0f);
+}
