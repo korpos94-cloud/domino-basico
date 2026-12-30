@@ -433,11 +433,16 @@
     repeat;
   box-shadow: inset 0 0 42px rgba(0,0,0,0.34);
 }
-/* Menú y paneles: misma capa de fondo, textos y botones encima. */
+/* Menú y paneles: misma capa de fondo, textos y botones encima.
+   Ojo (0.31.1): aquí había overflow:hidden y, por especificidad,
+   ganaba al overflow-y:auto de la tarjeta: en Navidad no se
+   podía bajar en Ajustes. La tarjeta desplaza en vertical y el
+   panel de ajustes no recorta nada. */
 :root[data-theme='navidad'] .menu-card,
 :root[data-theme='navidad'] .settings-panel {
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   border: 2px solid #d4af37;
   box-shadow: 0 0 0 2px #8f1616, 0 10px 30px rgba(0,0,0,0.45);
   background:
@@ -647,8 +652,13 @@
 }
 
 /* Lienzo de fondo del menú navideño: detrás de todo el
-   contenido, sin capturar toques. */
+   contenido, sin capturar toques. Fuera de Navidad no existe
+   en pantalla (0.31.1): antes quedaba como un bloque vacío
+   dentro de la tarjeta y empujaba todo el menú hacia abajo
+   al cambiar de fondo, dejando la pantalla rara. */
+.menu-card .navidad-fondo { display: none; }
 :root[data-theme='navidad'] .menu-card .navidad-fondo {
+  display: block;
   position: absolute;
   inset: 0;
   width: 100%;

@@ -49,7 +49,14 @@
   function medir() {
     var card = canvas.parentElement;
     var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    var w = card.clientWidth, h = card.clientHeight;
+    var w = card.clientWidth;
+    // El lienzo cubre todo el contenido desplazable, no solo
+    // la parte visible: al bajar en Ajustes la nieve sigue.
+    // Se mide sin el propio lienzo, o su alto se realimenta y
+    // la tarjeta crece sin parar (0.31.1).
+    canvas.style.height = '0px';
+    var h = Math.max(card.clientHeight, card.scrollHeight);
+    canvas.style.height = h + 'px';
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);

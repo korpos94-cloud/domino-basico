@@ -566,7 +566,7 @@ igual(detectarIdioma([null, 42, "it-IT"]), "it", "detectar: entradas raras");
 
 igual(setIdioma("en"), "en", "elegir inglés");
 igual(getIdioma(), "en", "idioma elegido guardado en el motor");
-igual(t("menu.ajustesAdicionales"), "Extra settings", "inglés: texto traducido");
+igual(t("menu.ajustes"), "Settings", "inglés: texto traducido");
 igual(t("mensaje.tuTurno"), "Your turn.", "inglés: tu turno");
 igual(t("juego.robarUna"), "Draw a tile", "inglés: robar una ficha");
 igual(idiomaEfectivo(), "en", "con textos, el idioma efectivo es inglés");
@@ -584,11 +584,11 @@ igual(
 );
 // Francés ya traducido: se ve en francés, no cae al español.
 igual(setIdioma("fr"), "fr", "elegir francés");
-igual(t("menu.ajustesAdicionales"), "Réglages supplémentaires", "francés: texto traducido");
+igual(t("menu.ajustes"), "Réglages", "francés: texto traducido");
 igual(idiomaEfectivo(), "fr", "con textos, el idioma efectivo es francés");
 igual(setIdioma("xx"), "es", "idioma no válido: español");
 igual(setIdioma("es"), "es", "volver al español");
-igual(t("menu.ajustesAdicionales"), "Ajustes adicionales", "texto en español");
+igual(t("menu.ajustes"), "Ajustes", "texto en español");
 
 // --- Selector en Ajustes y pantalla simulada mínima ---
 const html = leer("index.html");
@@ -640,9 +640,9 @@ class ElementoFalso {
 
 const pantalla = new ElementoFalso("body");
 const botonAjustes = new ElementoFalso("span");
-botonAjustes.setAttribute("data-i18n", "menu.ajustesAdicionales");
+botonAjustes.setAttribute("data-i18n", "menu.ajustes");
 const botonSonido = new ElementoFalso("button");
-botonSonido.setAttribute("data-i18n-title", "juego.sonidoTitulo");
+botonSonido.setAttribute("data-i18n-title", "juego.deshacerTitulo");
 botonSonido.setAttribute("data-i18n-aria-label", "modal.cerrar");
 const campo = new ElementoFalso("input");
 campo.setAttribute("data-i18n-placeholder", "menu.comoSeJuega");
@@ -668,8 +668,8 @@ comprobaciones += 1;
 igual(selector.value, "fr", "selector: marca el elegido");
 
 igual(aplicarTextos(pantalla), 4, "aplicarTextos toca los marcados");
-igual(botonAjustes.textContent, "Réglages supplémentaires", "data-i18n en francés");
-igual(botonSonido.getAttribute("title"), "Son oui ou non", "data-i18n-title");
+igual(botonAjustes.textContent, "Réglages", "data-i18n en francés");
+igual(botonSonido.getAttribute("title"), "Annule ton dernier tour complet et la réponse de l'ordinateur", "data-i18n-title");
 igual(botonSonido.getAttribute("aria-label"), "Fermer", "data-i18n-aria-label");
 igual(campo.getAttribute("placeholder"), "Comment jouer", "data-i18n-placeholder");
 
@@ -692,7 +692,7 @@ setIdioma("es");
 // --- Toda clave usada existe en es.js ---
 const clavesUsadas = new Set();
 const patronClave =
-  /['"]((?:app|menu|dificultad|ajustes|como|juego|pasar|modal|nombres|confirmar|salida|mensaje|maquina|ui|reglas|robo|version|estadisticas|pista|deshacer|guiada|dado)\.[a-zA-Z0-9]+(?:\.[a-zA-Z0-9]+)?)['"]/g;
+  /['"]((?:app|menu|dificultad|ajustes|como|juego|pasar|modal|nombres|confirmar|salida|mensaje|maquina|ui|reglas|robo|version|estadisticas|pista|deshacer|guiada|dado|bloqueo|aviso)\.[a-zA-Z0-9]+(?:\.[a-zA-Z0-9]+)?)['"]/g;
 for (const ruta of ["index.html", "src/js/ui.js", "src/js/ai.js", "src/js/reglas.js", "src/js/version.js", "src/js/estadisticas.js", "src/js/pista.js", "src/js/deshacer.js", "src/js/guiada.js", "src/js/dado-tema.js", "src/js/navidad-fondo.js"]) {
   for (const coincidencia of leer(ruta).matchAll(patronClave)) {
     clavesUsadas.add(coincidencia[1]);
@@ -915,8 +915,8 @@ const sw = leer("service-worker.js");
 ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
 ok(sw.includes("'domino-cache-b' + globalThis.CACHE_BUILD_JUEGO"), "caché formada con el contador interno");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = '0\.31\.0';/.test(versionJS), "versión visible 0.31.0");
-ok(/var CACHE_BUILD = 59;/.test(versionJS), "contador de caché subido");
+ok(/var VERSION = '0\.31\.1';/.test(versionJS), "versión visible 0.31.1");
+ok(/var CACHE_BUILD = 60;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 // 0.30.13: pantalla completa opcional, esquinas y desplegable.
 ok(html.includes("fullscreen: false"), "pantalla completa apagada por defecto");
@@ -940,13 +940,26 @@ for (const id of ["seccionInicio", "seccionDiseno", "seccionProximamente", "opci
   ok(html.includes(`id="${id}"`), `menú 0.31.0 incluye ${id}`);
 }
 ok(html.indexOf('id="btnPlayOnline"') > html.indexOf('id="seccionProximamente"'), "online vive en Próximamente");
-ok(html.includes("menu.ajustesAdicionales"), "ajustes extra tras su botón");
+ok(html.includes("menu.ajustes"), "ajustes tras su botón");
 ok(html.includes("avatar: 'estrella'"), "avatar por defecto");
 ok(html.includes("function renderDiseno()"), "Diseño se repinta al cambiar idioma/tema");
 ok(html.includes("function mostrarSeccion("), "cambio de sección del menú");
 ok(layoutCSS.includes(".menu-nav"), "barra inferior de secciones");
 ok(layoutCSS.includes("background: var(--mat-bg)"), "tapete único bajo manos y mesa");
 ok(html.includes("Sin monedas"), "sin monedas en el menú, dicho en el código");
+// 0.31.1: ajustes por categorías, sin duplicados y bloqueos
+// que explican por qué.
+for (const clave of ["ajustes.catReglas", "ajustes.catMaquina", "ajustes.catSonidoImagen", "ajustes.catAccesibilidad", "ajustes.catGeneral", "ajustes.talkbackNota"]) {
+  ok(html.includes(`data-i18n="${clave}"`), `categoría de ajustes ${clave}`);
+}
+for (const id of ["menuDifficulty", "setTheme", "setTileStyle", "btnSound", "btnBoardView"]) {
+  ok(!html.includes(`id="${id}"`), `duplicado retirado: ${id}`);
+}
+ok(html.includes('id="tileNumberSizeRow"') && html.indexOf('id="tileNumberSizeRow"') > html.indexOf('id="seccionDiseno"'), "tamaño del número junto al aspecto en Diseño");
+ok(html.includes("function marcarBloqueo(") && html.includes("function mostrarAvisoBloqueo("), "bloqueos que explican por qué");
+ok(html.includes('aria-disabled="true" data-bloqueo="menu.onlineBloqueado"'), "online bloqueado tocable con motivo");
+ok(!html.includes("s.disabled = locked") && !leer("src/js/ui.js").includes(".disabled ="), "sin disabled que no responde");
+ok(leer("src/css/themes.css").includes("overflow-y: auto;") && layoutCSS.includes(":root[data-theme] .menu-card"), "desplazamiento de la tarjeta en todos los temas");
 for (const ruta of [
   "./src/idiomas/es.js",
   "./src/idiomas/en.js",

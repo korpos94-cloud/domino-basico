@@ -213,3 +213,15 @@
     transform: none;
   }
 }
+
+/* Anterior bloqueado en el primer paso (0.31.1): tocable y
+   explica por qué en el aviso de la tarjeta. */
+.guiada-btn.is-bloqueado { opacity: 0.55; cursor: not-allowed; }
+.guiada-aviso {
+  min-height: 1.3em;
+  margin: 0;
+  text-align: center;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.guiada-aviso:empty { min-height: 0; }

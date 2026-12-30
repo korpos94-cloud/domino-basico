@@ -4980,3 +4980,99 @@ body:has(.menu-screen:not(.hidden)) .version-juego {
   .menu-nav-btn,
   .diseno-opcion { transition: none !important; animation: none !important; }
 }
+
+/* ============================================
+   0.31.1: AJUSTES POR CATEGORÍAS, CONTROLES
+   BLOQUEADOS QUE EXPLICAN Y DESPLAZAMIENTO
+   ============================================ */
+
+/* La tarjeta del menú desplaza siempre en vertical, en todos
+   los temas y orientaciones; el anclaje de desplazamiento del
+   navegador no debe moverla al repintar Diseño. Centrado
+   seguro: si la tarjeta no cabe, se pega arriba en vez de
+   quedar centrada con el principio fuera de la pantalla. */
+.menu-screen { justify-content: safe center; }
+.menu-card {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overflow-anchor: none;
+  min-height: 0;
+}
+:root[data-theme] .menu-card { overflow-x: hidden; overflow-y: auto; }
+:root[data-theme] .settings-panel { overflow: visible; }
+
+/* Categorías de Ajustes: título claro y separación */
+.settings-panel .ajustes-categoria {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(var(--accent-rgb), 0.35);
+  font-size: 1.02rem;
+  color: var(--accent-soft);
+}
+.settings-panel .ajustes-categoria:first-of-type {
+  margin-top: 2px;
+  padding-top: 0;
+  border-top: none;
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .settings-panel .ajustes-categoria,
+  .settings-panel .setting-note { grid-column: 1 / -1; }
+}
+
+/* Control bloqueado tocable (aria-disabled): se ve apagado,
+   pero recibe el toque para explicar por qué. */
+.is-bloqueado { cursor: not-allowed; }
+select.is-bloqueado,
+.control-btn.is-bloqueado {
+  opacity: 0.55;
+  filter: saturate(0.6);
+}
+.control-btn.is-bloqueado:hover,
+.control-btn.is-bloqueado:active { transform: none; }
+select.is-bloqueado:focus-visible,
+.control-btn.is-bloqueado:focus-visible,
+.menu-btn.is-bloqueado:focus-visible {
+  outline: 3px solid rgba(var(--accent-rgb), 0.9);
+  outline-offset: 2px;
+}
+
+/* Aviso de bloqueo: pastilla flotante legible, sin capturar
+   la pantalla; solo su botón de cerrar recibe toques. */
+.aviso-bloqueo {
+  position: fixed;
+  left: 50%;
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 9500;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(480px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 2px solid rgba(var(--accent-rgb), 0.8);
+  background: rgba(var(--overlay-rgb), 0.97);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+.aviso-bloqueo.hidden { display: none !important; }
+.aviso-bloqueo-cerrar {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--accent-rgb), 0.6);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aviso-bloqueo { transition: none; }
+}

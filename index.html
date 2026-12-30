@@ -76,7 +76,7 @@
              Inicio (jugar) y Próximamente, con barra inferior.
              Todo lo de antes sigue alcanzable: modos y continuar
              en Inicio, fondos/fichas/avatares en Diseño, y el
-             resto tras «Ajustes adicionales». Sin monedas, sin
+             resto tras «Ajustes». Sin monedas, sin
              anuncios y sin temporizador de turno. -->
         <div class="menu-seccion" id="seccionInicio">
         <h1 class="menu-title"><button type="button" class="menu-dice" id="menuDice" data-i18n-aria-label="dado.clasico" aria-label="Pulsar el dado"><svg class="dice-original" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="diceTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3eee3"/></linearGradient><linearGradient id="diceLeft" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#e9e1d2"/></linearGradient><linearGradient id="diceRight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f1e5"/><stop offset="1" stop-color="#ddd2bf"/></linearGradient></defs><path d="M32 5 52 16q4 2 0 5L32 32 12 21q-4-3 0-5Z" fill="url(#diceTop)"/><path d="M12 21l20 11v23q0 5-5 3L14 50Q9 47 9 41V25q0-5 3-4Z" fill="url(#diceLeft)"/><path d="M52 21 32 32v23q0 5 5 3l13-8q5-3 5-9V25q0-5-3-4Z" fill="url(#diceRight)"/><g fill="#26302b"><ellipse cx="18" cy="32" rx="3.2" ry="4.4" transform="rotate(-18 18 32)"/><ellipse cx="24" cy="47" rx="3.2" ry="4.4" transform="rotate(-18 24 47)"/><ellipse cx="46" cy="32" rx="3.2" ry="4.4" transform="rotate(18 46 32)"/><ellipse cx="40" cy="41" rx="3.2" ry="4.4" transform="rotate(18 40 41)"/><ellipse cx="34" cy="50" rx="3" ry="4.2" transform="rotate(18 34 50)"/></g><ellipse class="dice-red-dot" cx="32" cy="18" rx="5.2" ry="3.6" fill="#ef2323"/><g class="dice-bauble-detail" aria-hidden="true"><path d="M27.4 17.2q4.6 2.7 9.2 0" fill="none" stroke="#ffe08a" stroke-width="1"/><rect x="30.7" y="14.7" width="2.6" height="1.5" rx=".4" fill="#f2c94c"/><ellipse cx="30.2" cy="16.7" rx="1.2" ry=".7" fill="#ffffff" opacity=".9"/></g></svg></button> <span data-i18n="menu.titulo"></span></h1>
@@ -89,15 +89,6 @@
           <button class="menu-btn menu-btn-primary" id="btnPlayAi">
             <span aria-hidden="true">🤖</span> <span data-i18n="menu.jugadorContraMaquina"></span>
           </button>
-
-          <div class="setting-row">
-            <label for="menuDifficulty"><span data-i18n="menu.dificultadMaquina"></span></label>
-            <select id="menuDifficulty">
-              <option value="easy" data-i18n="dificultad.facil"></option>
-              <option value="medium" selected data-i18n="dificultad.medio"></option>
-              <option value="hard" data-i18n="dificultad.dificil"></option>
-            </select>
-          </div>
 
           <button class="menu-btn" id="btnPlayLocal">
             <span aria-hidden="true">👥</span> <span data-i18n="menu.local"></span>
@@ -118,14 +109,20 @@
           <div class="menu-secundarios">
             <button class="menu-btn menu-btn-secundario" id="btnHowTo"><span aria-hidden="true">❓</span> <span data-i18n="menu.comoSeJuega"></span></button>
             <button class="menu-btn menu-btn-secundario" id="btnStats" aria-controls="statsPanel" aria-expanded="false"><span aria-hidden="true">📊</span> <span data-i18n="menu.estadisticas"></span></button>
-            <button class="menu-btn menu-btn-secundario" id="btnSettings" aria-controls="settingsPanel" aria-expanded="false"><span aria-hidden="true">⚙️</span> <span data-i18n="menu.ajustesAdicionales"></span></button>
+            <button class="menu-btn menu-btn-secundario" id="btnSettings" aria-controls="settingsPanel" aria-expanded="false"><span aria-hidden="true">⚙️</span> <span data-i18n="menu.ajustes"></span></button>
           </div>
         </div>
 
-        <!-- Ajustes -->
+        <!-- Ajustes por categorías (0.31.1): Reglas del juego,
+             Ajustes de máquina (solo dificultad y velocidad),
+             Sonido e imagen, Accesibilidad y General (idioma y
+             funciones especiales). El fondo/tema y el aspecto de
+             las fichas viven solo en Diseño, sin duplicar. -->
         <div class="settings-panel hidden" id="settingsPanel">
           <h2 data-i18n="ajustes.titulo"></h2>
           <p class="settings-note" id="settingsLockNote"></p>
+
+          <h3 class="ajustes-categoria" data-i18n="ajustes.catReglas"></h3>
 
           <div class="setting-row">
             <label for="setTargetScore"><span data-i18n="ajustes.metaPuntos"></span></label>
@@ -159,6 +156,8 @@
             </select>
           </div>
 
+          <h3 class="ajustes-categoria" data-i18n="ajustes.catMaquina"></h3>
+
           <div class="setting-row">
             <label for="setDifficulty"><span data-i18n="menu.dificultadMaquina"></span></label>
             <select id="setDifficulty">
@@ -176,9 +175,11 @@
             </select>
           </div>
 
-          <!-- Sonido (0.30.8): activación, ambiente musical y
-               tono al colocar ficha, cambiables siempre. -->
-          <h3 data-i18n="ajustes.sonido"></h3>
+          <!-- Sonido e imagen: música y sonidos (ambiente, al
+               colocar y al robar), la animación de barajado, la
+               marca de la última ficha, la vista de la mesa y la
+               pantalla completa. Todo cambiable siempre. -->
+          <h3 class="ajustes-categoria" data-i18n="ajustes.catSonidoImagen"></h3>
 
           <div class="setting-row">
             <label for="setSound"><span data-i18n="ajustes.sonidoActivado"></span></label>
@@ -257,6 +258,8 @@
           </div>
           <p class="setting-note" id="fullscreenNote" data-i18n="ajustes.pantallaCompletaNota"></p>
 
+          <h3 class="ajustes-categoria" data-i18n="ajustes.catAccesibilidad"></h3>
+
           <div class="setting-row">
             <label for="setColorblind"><span data-i18n="ajustes.daltonismo"></span></label>
             <!-- Botón ? de leyenda (0.26.5, idea de Petru): patrón
@@ -270,32 +273,18 @@
             ><span aria-hidden="true">?</span></button>
             <input type="checkbox" id="setColorblind" />
           </div>
+          <!-- TalkBack: nota de futuro, sin interruptor falso. El
+               lector de pantalla ya anuncia fichas y turnos; un
+               ajuste propio llegará si hace falta. -->
+          <p class="setting-note" data-i18n="ajustes.talkbackNota"></p>
+
+          <h3 class="ajustes-categoria" data-i18n="ajustes.catGeneral"></h3>
 
           <div class="setting-row">
-            <label for="setTileStyle"><span data-i18n="ajustes.aspectoFichas"></span></label>
-            <select id="setTileStyle">
-              <option value="clasicas" selected data-i18n="ajustes.aspectoClasicas"></option>
-              <option value="puntos-numero" data-i18n="ajustes.aspectoPuntosNumero"></option>
-              <option value="solo-numeros" data-i18n="ajustes.aspectoSoloNumeros"></option>
-            </select>
-          </div>
-
-          <div class="setting-row hidden" id="tileNumberSizeRow">
-            <label for="setTileNumberSize"><span data-i18n="ajustes.tamanoNumero"></span></label>
-            <select id="setTileNumberSize">
-              <option value="0.85" data-i18n="ajustes.tamanoNormal"></option>
-              <option value="1" selected data-i18n="ajustes.tamanoGrande"></option>
-              <option value="1.25" data-i18n="ajustes.tamanoMuyGrande"></option>
-            </select>
-          </div>
-
-          <div class="setting-row">
-            <label for="setTheme"><span data-i18n="ajustes.tema"></span></label>
-            <select id="setTheme">
-              <option value="clasico" selected data-i18n="ajustes.temaClasico"></option>
-              <option value="madera" data-i18n="ajustes.temaMadera"></option>
-              <option value="oscuro" data-i18n="ajustes.temaOscuro"></option>
-            </select>
+            <label for="setLanguage"><span data-i18n="ajustes.idioma"></span></label>
+            <!-- Las opciones las rellena el motor de idiomas con el
+                 nombre nativo de cada idioma (i18n.js). -->
+            <select id="setLanguage"></select>
           </div>
 
           <div class="setting-row" id="specialRow">
@@ -307,13 +296,6 @@
             <button type="button" class="menu-btn" id="btnSpecialOk" data-i18n="ajustes.codigoAceptar"></button>
           </div>
           <p class="settings-note hidden" id="specialMsg" aria-live="polite"></p>
-
-          <div class="setting-row">
-            <label for="setLanguage"><span data-i18n="ajustes.idioma"></span></label>
-            <!-- Las opciones las rellena el motor de idiomas con el
-                 nombre nativo de cada idioma (i18n.js). -->
-            <select id="setLanguage"></select>
-          </div>
 
           <button class="menu-btn hidden" id="btnAbandon" data-i18n="ajustes.abandonar"></button>
         </div>
@@ -350,6 +332,14 @@
           <div class="diseno-grupo">
             <h3 data-i18n="ajustes.aspectoFichas"></h3>
             <div class="diseno-opciones diseno-fichas" id="opcionesFicha"></div>
+            <div class="setting-row hidden" id="tileNumberSizeRow">
+              <label for="setTileNumberSize"><span data-i18n="ajustes.tamanoNumero"></span></label>
+              <select id="setTileNumberSize">
+                <option value="0.85" data-i18n="ajustes.tamanoNormal"></option>
+                <option value="1" selected data-i18n="ajustes.tamanoGrande"></option>
+                <option value="1.25" data-i18n="ajustes.tamanoMuyGrande"></option>
+              </select>
+            </div>
           </div>
           <div class="diseno-grupo">
             <h3 data-i18n="ajustes.avatares"></h3>
@@ -364,7 +354,7 @@
           <h2 class="menu-seccion-titulo" data-i18n="menu.proximamente"></h2>
           <p class="menu-welcome" data-i18n="menu.proximamenteNota"></p>
           <div class="menu-buttons">
-            <button class="menu-btn menu-btn-disabled" id="btnPlayOnline" disabled>
+            <button type="button" class="menu-btn menu-btn-disabled is-bloqueado" id="btnPlayOnline" aria-disabled="true" data-bloqueo="menu.onlineBloqueado">
               <span aria-hidden="true">🌐</span> <span data-i18n="menu.online"></span>
               <span class="menu-badge" data-i18n="menu.proximamente"></span>
             </button>
@@ -404,9 +394,8 @@
           <span class="score-sep" aria-hidden="true">·</span>
           <span class="score-side opponent-score"><span id="opponentScoreLabel"></span> <strong class="stat-value" id="opponentScore">0</strong></span>
         </span>
-        <button class="icon-btn" id="btnSound" data-i18n-title="juego.sonidoTitulo">🔊</button>
       <!-- Acciones de partida desplegables (0.30.13): botón
-           discreto en la franja superior, junto al sonido;
+           discreto en la franja superior;
            al abrirse flotan sobre la mesa y al tocar fuera
            se cierran, sin quitarle ancho ni tapar la mano. -->
       <div class="control-panel" id="controlPanel">
@@ -424,7 +413,7 @@
             <span class="btn-icon" aria-hidden="true">💡</span>
             <span class="btn-text" data-i18n="juego.pista"></span>
           </button>
-          <button class="control-btn btn-undo" id="btn-undo" disabled data-i18n-title="juego.deshacerTitulo">
+          <button type="button" class="control-btn btn-undo" id="btn-undo" data-i18n-title="juego.deshacerTitulo">
             <span class="btn-icon" aria-hidden="true">↩️</span>
             <span class="btn-text" data-i18n="juego.deshacer"></span>
           </button>
@@ -461,7 +450,6 @@
           <span class="stock-corner-icon" aria-hidden="true">🎴</span>
           <span class="stock-corner-label"><span id="stockLabel" data-i18n="juego.pozo"></span><span id="stockColon">: </span><strong id="stockCount">14</strong></span>
         </div>
-        <button class="board-view-btn" id="btnBoardView" data-i18n-title="juego.cambiarVistaTitulo"></button>
         <p class="game-message" id="gameMessage" aria-live="polite"></p>
 
         <!-- Robo a la manera de Petru: frase y botón grande, solo
@@ -506,6 +494,14 @@
 
     <!-- Canvas de confetti -->
     <canvas id="confettiCanvas"></canvas>
+
+    <!-- Aviso cuando se toca un control bloqueado (0.31.1):
+         explica por qué no se puede, sin robar el foco; el
+         lector de pantalla lo anuncia por aria-live. -->
+    <div class="aviso-bloqueo hidden" id="avisoBloqueo" role="status" aria-live="polite">
+      <span id="avisoBloqueoTexto"></span>
+      <button type="button" class="aviso-bloqueo-cerrar" id="avisoBloqueoCerrar" data-i18n-aria-label="aviso.cerrar"><span aria-hidden="true">✕</span></button>
+    </div>
 
     <!-- Modal -->
     <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -755,6 +751,96 @@
         }
       }
 
+      // ---------- Controles bloqueados que explican por qué (0.31.1) ----------
+      // Un control bloqueado por un motivo concreto ya no usa
+      // disabled (que no recibe toques ni foco): lleva
+      // aria-disabled, se puede enfocar y tocar, y al tocarlo un
+      // aviso claro dice por qué no se puede y qué hacer. La
+      // clave del motivo va en data-bloqueo y se traduce al
+      // mostrarlo, así sigue al idioma elegido.
+      let avisoBloqueoTimer = null
+      function mostrarAvisoBloqueo(clave) {
+        const aviso = $('avisoBloqueo')
+        const texto = $('avisoBloqueoTexto')
+        if (!aviso || !texto) return
+        texto.textContent = t(clave)
+        aviso.classList.remove('hidden')
+        sfx('invalid')
+        clearTimeout(avisoBloqueoTimer)
+        avisoBloqueoTimer = setTimeout(
+          () => aviso.classList.add('hidden'),
+          7000
+        )
+      }
+      function marcarBloqueo(el, bloqueado, claveMotivo) {
+        if (!el) return
+        el.removeAttribute('disabled')
+        if (bloqueado) {
+          el.setAttribute('aria-disabled', 'true')
+          el.classList.add('is-bloqueado')
+          if (claveMotivo) el.dataset.bloqueo = claveMotivo
+        } else {
+          el.removeAttribute('aria-disabled')
+          el.classList.remove('is-bloqueado')
+          delete el.dataset.bloqueo
+        }
+      }
+      function controlBloqueadoDe(evento) {
+        const directo = evento.target.closest?.(
+          '[aria-disabled="true"][data-bloqueo]'
+        )
+        if (directo) return directo
+        // Tocar la etiqueta de un selector bloqueado también
+        // debe explicar, no abrirlo.
+        const etiqueta = evento.target.closest?.('label[for]')
+        if (etiqueta) {
+          const control = $(etiqueta.htmlFor)
+          if (control?.getAttribute('aria-disabled') === 'true') return control
+        }
+        return null
+      }
+      function bindControlesBloqueados() {
+        // En captura: el aviso manda y el control no hace su
+        // acción (ni abre su lista, si es un selector).
+        document.addEventListener(
+          'click',
+          (e) => {
+            const el = controlBloqueadoDe(e)
+            if (!el) return
+            e.preventDefault()
+            e.stopPropagation()
+            mostrarAvisoBloqueo(el.dataset.bloqueo)
+          },
+          true
+        )
+        document.addEventListener(
+          'pointerdown',
+          (e) => {
+            const el = controlBloqueadoDe(e)
+            if (!el || el.tagName !== 'SELECT') return
+            e.preventDefault()
+            el.focus({ preventScroll: true })
+            mostrarAvisoBloqueo(el.dataset.bloqueo)
+          },
+          true
+        )
+        document.addEventListener(
+          'keydown',
+          (e) => {
+            const el = controlBloqueadoDe(e)
+            if (!el || el.tagName !== 'SELECT') return
+            if (e.key === 'Tab' || e.key === 'Escape') return
+            e.preventDefault()
+            mostrarAvisoBloqueo(el.dataset.bloqueo)
+          },
+          true
+        )
+        $('avisoBloqueoCerrar')?.addEventListener('click', () => {
+          clearTimeout(avisoBloqueoTimer)
+          $('avisoBloqueo')?.classList.add('hidden')
+        })
+      }
+
       // Las reglas quedan bloqueadas mientras hay una partida en curso
       function rulesLocked() {
         const state = getGameState()
@@ -985,8 +1071,26 @@
             refreshUndoButton()
           }, 700)
         }
+        const enabled = historialDeshacer.puedeDeshacer(state, undoBusy())
+        // Motivo concreto si está bloqueado, para explicarlo al
+        // tocarlo (0.31.1) en vez de no responder.
+        let reason = 'deshacer.nada'
+        if (state && !esModoDeshacible(state.mode)) {
+          reason = 'deshacer.noDisponibleModo'
+        } else if (undoBusy()) {
+          reason = 'deshacer.bloqueadoOcupado'
+        } else if (
+          state &&
+          (state.phase !== 'playing' ||
+            state.matchWinner ||
+            state.currentPlayer !== 'player' ||
+            historialDeshacer.haActuadoEsteTurno())
+        ) {
+          reason = 'deshacer.bloqueadoTurno'
+        }
         return {
-          enabled: historialDeshacer.puedeDeshacer(state, undoBusy()),
+          enabled,
+          reason,
           title:
             state && !esModoDeshacible(state.mode)
               ? t('deshacer.noDisponibleModo')
@@ -998,7 +1102,7 @@
         const btn = $('btn-undo')
         if (!btn) return
         const info = undoInfo(getGameState())
-        btn.disabled = !info.enabled
+        marcarBloqueo(btn, !info.enabled, info.reason)
         btn.title = info.title
       }
 
@@ -1155,7 +1259,20 @@
       }
 
       // ---------- Menú ----------
+      // Enseña un panel bajando solo dentro de la tarjeta del
+      // menú. scrollIntoView también desplazaba la pantalla
+      // entera y la tarjeta quedaba rara (0.31.1).
+      function scrollPanelEnTarjeta(panel) {
+        const tarjeta = document.querySelector('.menu-card')
+        if (!tarjeta || !panel) return
+        tarjeta.scrollTo({
+          top: Math.max(0, panel.offsetTop - 8),
+          behavior: 'smooth'
+        })
+      }
+
       function bindMenu() {
+        bindControlesBloqueados()
         document.querySelectorAll('.menu-nav-btn').forEach((btn) => {
           btn.addEventListener('click', () => mostrarSeccion(btn.dataset.seccion))
         })
@@ -1177,7 +1294,7 @@
           hideStatsPanel()
           refreshMenu()
           if (!panel.classList.contains('hidden')) {
-            panel.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            scrollPanelEnTarjeta(panel)
           }
         })
         $('btnHowTo').addEventListener('click', () => {
@@ -1188,7 +1305,7 @@
           $('settingsPanel').classList.add('hidden')
           hideStatsPanel()
           if (!panel.classList.contains('hidden')) {
-            panel.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            scrollPanelEnTarjeta(panel)
           }
         })
         $('btnStats').addEventListener('click', () => {
@@ -1201,7 +1318,7 @@
           $('btnStats').setAttribute('aria-expanded', String(abrir))
           if (abrir) {
             renderStats()
-            panel.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            scrollPanelEnTarjeta(panel)
           }
         })
         $('btnDeleteStats').addEventListener('click', () => {
@@ -1248,7 +1365,6 @@
           changeAIDifficulty(value)
           applySettingsToUI()
         }
-        $('menuDifficulty').addEventListener('change', (e) => onDifficulty(e.target.value))
         $('setDifficulty').addEventListener('change', (e) => onDifficulty(e.target.value))
 
         // Reglas
@@ -1352,12 +1468,6 @@
           else exitFullscreen()
         })
 
-        // Tema visual: igual que la vista, solo cambia colores,
-        // así que también se puede cambiar en mitad de la partida.
-        $('setTheme').addEventListener('change', (e) => {
-          applyTheme(e.target.value)
-        })
-
         // Ayuda para daltonismo: solo cambia cómo se ve (símbolos
         // además de color), así que también se puede cambiar en
         // mitad de la partida.
@@ -1369,9 +1479,6 @@
         // daltonismo, también solo visual y cambiable en mitad de
         // partida. El tamaño del número solo se enseña con
         // «Solo números».
-        $('setTileStyle').addEventListener('change', (e) => {
-          applyTileStyle(e.target.value, settings.tileNumberSize)
-        })
         $('setTileNumberSize').addEventListener('change', (e) => {
           applyTileStyle(settings.tileStyle, Number(e.target.value))
         })
@@ -1388,7 +1495,6 @@
           if (['setTileTone','setDrawTone','setSound','setMusic'].includes(e.target.id)) return
           sfx('tick')
         })
-        $('menuDifficulty')?.addEventListener('change', () => sfx('tick'))
         $('btnSpecial')?.addEventListener('click', () => {
           sfx('panelOpen')
           $('specialCodeRow')?.classList.toggle('hidden')
@@ -1411,8 +1517,6 @@
         document.documentElement.dataset.theme = settings.theme
         applyThemeColor()
         saveSettings()
-        const select = $('setTheme')
-        if (select) select.value = settings.theme
         // El ambiente musical sigue al tema visual.
         audioManager?.setMusicTheme(settings.theme)
         renderDiseno()
@@ -1455,8 +1559,6 @@
           : 1
         setTileStyle(settings.tileStyle, settings.tileNumberSize)
         saveSettings()
-        const select = $('setTileStyle')
-        if (select) select.value = settings.tileStyle
         const sizeSelect = $('setTileNumberSize')
         if (sizeSelect) sizeSelect.value = String(settings.tileNumberSize)
         const sizeRow = $('tileNumberSizeRow')
@@ -1532,6 +1634,15 @@
       // marcada (borde, ✓ y aria-pressed: no solo color). Se
       // repinta al cambiar idioma, tema, aspecto o avatar.
       function renderDiseno() {
+        // Al repintar (cambiar fondo, aspecto o avatar) la
+        // tarjeta no debe saltar ni perder el foco del botón
+        // tocado: se guarda el desplazamiento y, si el foco
+        // estaba en una opción, vuelve a la opción elegida.
+        const tarjeta = document.querySelector('.menu-card')
+        const desplazamiento = tarjeta?.scrollTop || 0
+        const focoEnDiseno = !!document.activeElement?.closest?.(
+          '#seccionDiseno .diseno-opcion'
+        )
         const fondos = $('opcionesFondo')
         const fichas = $('opcionesFicha')
         const avatares = $('opcionesAvatar')
@@ -1595,24 +1706,22 @@
           btn.addEventListener('click', () => { sfx('tick'); aplicarAvatar(btn.dataset.avatar) })
         )
         pintarAvatar()
+        if (tarjeta) tarjeta.scrollTop = desplazamiento
+        if (focoEnDiseno) {
+          document
+            .querySelector('#seccionDiseno .diseno-opcion.is-elegida')
+            ?.focus({ preventScroll: true })
+          if (tarjeta) tarjeta.scrollTop = desplazamiento
+        }
       }
 
       // Tema oculto tras código (cerradura de juguete, idea de
       // Petru): sin desbloquear no aparece en el selector ni se
       // anuncia; al acertar queda guardado en el aparato.
       function refrescarTemaNavidad() {
-        const select = $('setTheme')
-        if (!select) return
-        let opt = select.querySelector('option[value="navidad"]')
-        if (settings.navidadDesbloqueado && !opt) {
-          opt = document.createElement('option')
-          opt.value = 'navidad'
-          opt.setAttribute('data-i18n', 'ajustes.temaNavidad')
-          opt.textContent = t('ajustes.temaNavidad')
-          select.appendChild(opt)
-        }
-        if (!settings.navidadDesbloqueado && opt) opt.remove()
-        select.value = settings.theme
+        // El fondo Navidad aparece en Diseño al desbloquearlo;
+        // en Ajustes solo queda el botón del código mientras
+        // no esté desbloqueado.
         $('specialRow')?.classList.toggle('hidden', settings.navidadDesbloqueado)
         renderDiseno()
       }
@@ -1642,7 +1751,6 @@
         $('setNextStarter').value = settings.nextStarter
         $('setBlockedScoring').value = settings.blockedScoring
         $('setDifficulty').value = settings.difficulty
-        $('menuDifficulty').value = settings.difficulty
         $('setAiSpeed').value = settings.aiSpeed
         $('setSound').checked = settings.sound
         $('setMusic').checked = settings.music
@@ -1664,7 +1772,6 @@
           ? 'on'
           : 'off'
         setColorblindAid(settings.colorblind)
-        $('setTileStyle').value = settings.tileStyle
         $('setTileNumberSize').value = String(settings.tileNumberSize)
         $('tileNumberSizeRow').classList.toggle(
           'hidden',
@@ -1676,15 +1783,7 @@
         $('setFullscreen').checked = settings.fullscreen
         document.documentElement.dataset.theme = settings.theme
         applyThemeColor()
-        $('setTheme').value = settings.theme
         refrescarTemaNavidad()
-        const viewBtn = $('btnBoardView')
-        if (viewBtn) {
-          viewBtn.textContent =
-            settings.boardView === 'large'
-              ? t('ajustes.vistaFichasGrandes')
-              : t('ajustes.vistaMesaCompleta')
-        }
         const languageSelect = $('setLanguage')
         if (languageSelect && languageSelect.options.length) {
           languageSelect.value = settings.language
@@ -1739,9 +1838,10 @@
           ? t('ajustes.notaBloqueadas')
           : t('ajustes.notaProximaPartida')
 
-        document.querySelectorAll('[data-rule]').forEach((s) => (s.disabled = locked))
-        $('setDifficulty').disabled = locked
-        $('menuDifficulty').disabled = locked
+        document
+          .querySelectorAll('[data-rule]')
+          .forEach((sel) => marcarBloqueo(sel, locked, 'ajustes.bloqueoRegla'))
+        marcarBloqueo($('setDifficulty'), locked, 'ajustes.bloqueoDificultad')
       }
 
       // Leyenda de la ayuda para daltonismo, dibujada como se ve
@@ -2411,13 +2511,6 @@
       function bindGameButtons() {
         bindControlMenu()
         $('btnMenu').addEventListener('click', () => showMenu(true))
-        $('btnSound').addEventListener('click', () => {
-          settings.sound = !settings.sound
-          saveSettings()
-          applySound()
-          applySettingsToUI()
-          if (settings.sound) sfx('soundOn')
-        })
         $('btnResetMatch').addEventListener('click', () => {
           askConfirm({
             title: t('confirmar.tituloReiniciar'),
@@ -2472,10 +2565,6 @@
           }
         })
         $('modalClose').addEventListener('click', () => { sfx('panelClose'); hideModal() })
-        $('btnBoardView').addEventListener('click', () => {
-          sfx('toggle')
-          applyBoardView(settings.boardView === 'large' ? 'full' : 'large')
-        })
         // Tocar la pantalla salta el barajado y el reparto.
         $('shuffleOverlay').addEventListener('pointerdown', () => {
           // Gracia inicial: el toque que abrió la partida (o un
@@ -2490,7 +2579,7 @@
           if (!pendingEnd) return
           if (
             e.target.closest(
-              '.player-tile, .board-end-target, .board-end-tile, #btnBoardView'
+              '.player-tile, .board-end-target, .board-end-tile'
             )
           ) {
             return
@@ -2528,8 +2617,6 @@
           audioManager.sfxEnabled = settings.sound
           audioManager.saveSettings?.()
         }
-        const btn = $('btnSound')
-        if (btn) btn.textContent = settings.sound ? '🔊' : '🔇'
         // Sin sonido general tampoco hay música.
         applyMusic()
       }
@@ -3071,11 +3158,7 @@
         const state = getGameState()
         if (!historialDeshacer.puedeDeshacer(state, undoBusy())) {
           sfx('invalid')
-          setMessage(
-            state && !esModoDeshacible(state.mode)
-              ? t('deshacer.noDisponibleModo')
-              : t('deshacer.nada')
-          )
+          setMessage(t(undoInfo(state).reason))
           refreshUndoButton()
           return
         }

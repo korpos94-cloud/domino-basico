@@ -612,22 +612,53 @@ function updateButtons() {
   const canDraw = humanTurn && noPlayable && pozo && stockCount > 0;
   const canPass = humanTurn && noPlayable && (!pozo || stockCount === 0);
 
-  if (btnDraw) {
-    btnDraw.disabled = !canDraw;
-    btnDraw.classList.toggle("hidden", !canDraw);
-  }
-  if (btnPass) {
-    btnPass.disabled = !canPass;
-    btnPass.classList.toggle("hidden", !canPass);
-  }
-  if (btnHint) btnHint.disabled = !humanTurn;
+  // Controles bloqueados (0.31.1): aria-disabled en vez de
+  // disabled, con la clave del motivo en data-bloqueo para
+  // que al tocarlos se explique por qué (index.html muestra
+  // el aviso). Robar/Pasar además se ocultan cuando no tocan.
+  const marcarBloqueo = (el, bloqueado, clave) => {
+    if (!el) return;
+    el.removeAttribute("disabled");
+    if (bloqueado) {
+      el.setAttribute("aria-disabled", "true");
+      el.classList.add("is-bloqueado");
+      el.dataset.bloqueo = clave;
+    } else {
+      el.removeAttribute("aria-disabled");
+      el.classList.remove("is-bloqueado");
+      delete el.dataset.bloqueo;
+    }
+  };
+  const motivoRobar = !humanTurn
+    ? "bloqueo.noTuTurno"
+    : !noPlayable
+      ? "mensaje.tienesJugableNoRobar"
+      : !pozo
+        ? "bloqueo.robarSinPozo"
+        : "mensaje.pozoVacioPasar";
+  const motivoPasar = !humanTurn
+    ? "bloqueo.noTuTurno"
+    : !noPlayable
+      ? "mensaje.tienesJugableNoPasar"
+      : "mensaje.quedanPozoRobar";
+  marcarBloqueo(btnDraw, !canDraw, motivoRobar);
+  if (btnDraw) btnDraw.classList.toggle("hidden", !canDraw);
+  marcarBloqueo(btnPass, !canPass, motivoPasar);
+  if (btnPass) btnPass.classList.toggle("hidden", !canPass);
+  marcarBloqueo(
+    btnHint,
+    !humanTurn,
+    gameState.phase !== "playing"
+      ? "bloqueo.pistaSinJugada"
+      : "bloqueo.pistaNoTuTurno"
+  );
 
   // Deshacer: lo decide index.html (historial, animaciones y
-  // modo); sin comprobador registrado queda desactivado.
+  // modo); sin comprobador registrado queda bloqueado.
   const btnUndo = document.getElementById("btn-undo");
   if (btnUndo) {
     const info = undoChecker ? undoChecker(gameState) : null;
-    btnUndo.disabled = !info?.enabled;
+    marcarBloqueo(btnUndo, !info?.enabled, info?.reason || "deshacer.nada");
     if (info?.title) btnUndo.title = info.title;
   }
 
@@ -1689,7 +1720,7 @@ export function showModal(config) {
         if (e.key === 'Escape' && dismissible) { hideModal(); return; }
         if (e.key !== 'Tab') return;
         const focusables = [...overlay.querySelectorAll('button')]
-            .filter((b) => b.getClientRects().length > 0 && !b.disabled);
+            .filter((b) => b.getClientRects().length > 0);
         if (!focusables.length) return;
         const primero = focusables[0];
         const ultimo = focusables[focusables.length - 1];

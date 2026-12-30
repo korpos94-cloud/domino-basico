@@ -202,7 +202,19 @@ export function iniciarGuiada(opciones = {}) {
     const btnSiguiente = fondo.querySelector(".guiada-siguiente");
     const btnSaltar = fondo.querySelector(".guiada-saltar");
     btnAnterior.textContent = texto("guiada.anterior");
-    btnAnterior.disabled = recorrido.esPrimero();
+    // Bloqueado en el primer paso, pero tocable: al tocarlo
+    // explica por qué en vez de no responder (0.31.1).
+    const esPrimero = recorrido.esPrimero();
+    btnAnterior.removeAttribute("disabled");
+    if (esPrimero) {
+      btnAnterior.setAttribute("aria-disabled", "true");
+      btnAnterior.classList.add("is-bloqueado");
+    } else {
+      btnAnterior.removeAttribute("aria-disabled");
+      btnAnterior.classList.remove("is-bloqueado");
+      const aviso = fondo.querySelector(".guiada-aviso");
+      if (aviso) aviso.textContent = "";
+    }
     btnSiguiente.textContent = texto(
       recorrido.esUltimo() ? "guiada.empezar" : "guiada.siguiente"
     );
@@ -243,12 +255,18 @@ export function iniciarGuiada(opciones = {}) {
         '<button type="button" class="guiada-btn guiada-anterior"></button>' +
         '<button type="button" class="guiada-btn guiada-btn-principal guiada-siguiente"></button>' +
         "</div>" +
+        '<p class="guiada-aviso" aria-live="polite"></p>' +
         '<button type="button" class="guiada-btn guiada-saltar"></button>' +
         "</div>";
 
       fondo
         .querySelector(".guiada-anterior")
         .addEventListener("click", () => {
+          if (recorrido?.esPrimero()) {
+            const aviso = fondo.querySelector(".guiada-aviso");
+            if (aviso) aviso.textContent = texto("guiada.anteriorBloqueado");
+            return;
+          }
           if (recorrido?.anterior()) pintar(true);
         });
       fondo
@@ -276,7 +294,7 @@ export function iniciarGuiada(opciones = {}) {
           return;
         }
         if (e.key !== "Tab") return;
-        const botones = [...fondo.querySelectorAll("button:not(:disabled)")];
+        const botones = [...fondo.querySelectorAll("button")];
         if (!botones.length) return;
         const primero = botones[0];
         const ultimo = botones[botones.length - 1];

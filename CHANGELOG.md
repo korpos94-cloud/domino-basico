@@ -19,6 +19,37 @@ en cada subida.
 
 ## Versiones
 
+### 0.31.1 — 30 de diciembre de 2026
+
+Ajustes ordenados por categorías: «Reglas del juego», «Ajustes
+de máquina» (solo dificultad y velocidad), «Sonido e imagen»
+(música, sonidos al colocar y al robar, barajado, marca de la
+última ficha, vista de la mesa y pantalla completa),
+«Accesibilidad» (ayuda para daltonismo y una nota sobre
+TalkBack, sin interruptor falso) y «General» (idioma y
+funciones especiales). El botón del inicio se llama ahora
+«Ajustes», sin «adicionales», en los seis idiomas.
+
+Sin duplicados: cada cosa se cambia en un solo sitio. El fondo
+(tema) y el aspecto de las fichas se eligen solo en «Diseño»
+(el tamaño del número va junto al aspecto); la dificultad solo
+en «Ajustes de máquina»; el sonido y la vista de la mesa solo
+en «Sonido e imagen» (fuera el botón de sonido de la franja
+superior y el de vista de la esquina de la mesa).
+
+Si tocas algo bloqueado, ahora te dice por qué: la dificultad
+y las reglas con una partida en curso, la pista y deshacer
+cuando no tocan, el online que aún no está y el «Anterior» de
+la guía en el primer paso explican el motivo en un aviso, en
+vez de no responder.
+
+Arreglado el desplazamiento: en el tema Navidad no se podía
+bajar en Ajustes (una regla de la decoración tapaba el
+desplazamiento de la tarjeta), y al cambiar de fondo la
+pantalla podía quedar rara; ahora la tarjeta desplaza igual
+en todos los temas, en vertical y en horizontal, y cambiar de
+fondo no mueve la pantalla ni pierde el foco.
+
 ### 0.31.0 — 30 de diciembre de 2026
 
 Menú nuevo y simple, con tres secciones abajo: «Diseño»,
