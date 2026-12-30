@@ -259,6 +259,49 @@
     document.head.appendChild(guion);
   }
 
+  /* Zigzag redondeado descendente, como acercándose: curva
+     en S continua generada por código (0.30.6). La posición
+     lateral es senoidal con envolvente creciente, la bajada
+     y la escala usan smoothstep y el volteo al girar pasa
+     por cero de forma continua (tangente hiperbólica de la
+     velocidad lateral), así no hay cambios bruscos de
+     sentido ni de orientación: el trineo «gira» en las
+     curvas con los renos siempre delante. */
+  function animarZigzag(capa) {
+    function suave(t) { return t * t * (3 - 2 * t); }
+    function punto(t) {
+      var amplitud = 30 + 14 * t; /* vw, crece al acercarse */
+      return {
+        x: 50 + amplitud * Math.sin(t * Math.PI * 2.5 - Math.PI / 2),
+        y: -28 + 112 * suave(t),
+        escala: 0.5 + 0.78 * suave(t)
+      };
+    }
+    var fotogramas = [];
+    var pasos = 110;
+    for (var i = 0; i <= pasos; i++) {
+      var t = i / pasos;
+      var p = punto(t);
+      var antes = punto(Math.max(0, t - 0.01));
+      var despues = punto(Math.min(1, t + 0.01));
+      var vx = despues.x - antes.x;
+      var vy = despues.y - antes.y;
+      var volteo = Math.tanh(vx * 1.6);
+      if (Math.abs(volteo) < 0.12) volteo = volteo < 0 ? -0.12 : 0.12;
+      var inclinacion = Math.atan2(vy, Math.abs(vx) + 2) * 180 / Math.PI * 0.35;
+      var opacidad = t < 0.06 ? t / 0.06 : (t > 0.94 ? (1 - t) / 0.06 : 1);
+      fotogramas.push({
+        transform: 'translate(' + (p.x - 48 * p.escala).toFixed(2) + 'vw, ' +
+          p.y.toFixed(2) + 'vh) scale(' + (p.escala * volteo).toFixed(3) +
+          ', ' + p.escala.toFixed(3) + ') rotate(' +
+          (inclinacion * (volteo < 0 ? -1 : 1)).toFixed(2) + 'deg)',
+        opacity: opacidad.toFixed(3),
+        offset: t
+      });
+    }
+    capa.animate(fotogramas, { duration: 11000, easing: 'linear', fill: 'forwards' });
+  }
+
   function cruzar() {
     if (document.documentElement.dataset.theme !== 'navidad' || cruzando) return;
     cruzando = true;
@@ -275,6 +318,7 @@
         '<img class="navidad-trineo-img" alt="" draggable="false" src="' +
         globalThis.TRINEO_NAVIDAD_IMG + '"></div>';
       document.body.appendChild(capa);
+      if (elegido === 2 && !menos && capa.animate) animarZigzag(capa);
       setTimeout(function () {
         capa.remove();
         cruzando = false;

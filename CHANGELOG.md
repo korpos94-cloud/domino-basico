@@ -19,6 +19,13 @@ en cada subida.
 
 ## Versiones
 
+### 0.30.6 — 30 de diciembre de 2026
+
+Zigzag del trineo suavizado: la curva en S se genera por código
+con movimiento lateral senoidal, bajada y escala con smoothstep
+y volteo continuo al girar, sin cambios bruscos de sentido.
+Misma duración de unos 11 segundos y misma ilustración.
+
 ### 0.30.5 — 30 de diciembre de 2026
 
 El trineo del tema Navidad ya no se dibuja por código: es la

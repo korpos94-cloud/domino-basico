@@ -786,20 +786,11 @@
   to { transform: translate(-110%, 78vh) scale(-1, 1) rotate(9deg); opacity: 0; }
 }
 
-.navidad-trineo--zigzag { animation-name: navidad-trineo-zigzag; animation-duration: 11s; }
-/* Zigzag redondeado descendente, como acercándose: aparece
-   pequeño arriba, gira en curvas suaves orientado según la
-   marcha (renos siempre delante) y desaparece más grande. */
-@keyframes navidad-trineo-zigzag {
-  0% { transform: translate(-60%, -45%) scale(0.5, 0.5) rotate(7deg); opacity: 0; }
-  8% { opacity: 1; }
-  28% { transform: translate(34vw, 16vh) scale(0.68, 0.68) rotate(3deg); opacity: 1; }
-  42% { transform: translate(44vw, 30vh) scale(-0.8, 0.8) rotate(7deg); opacity: 1; }
-  64% { transform: translate(2vw, 52vh) scale(-0.98, 0.98) rotate(3deg); opacity: 1; }
-  78% { transform: translate(-8vw, 64vh) scale(1.1, 1.1) rotate(7deg); opacity: 1; }
-  93% { opacity: 1; }
-  100% { transform: translate(72vw, 90vh) scale(1.28, 1.28) rotate(7deg); opacity: 0; }
-}
+/* Zigzag redondeado descendente, como acercándose: la curva
+   en S continua la genera navidad-fondo.js (animarZigzag)
+   con la Web Animations API; aquí solo se apaga la
+   animación CSS de las diagonales. */
+.navidad-trineo--zigzag { animation: none; opacity: 0; }
 @keyframes navidad-trineo-vaiven {
   from { transform: translateY(-5px) rotate(-0.6deg); }
   to { transform: translateY(5px) rotate(0.6deg); }
