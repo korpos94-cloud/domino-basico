@@ -674,7 +674,7 @@ for (const linea of bloqueContexto[0].split("\n")) {
 // La versión visible no se toca en esta tanda.
 {
   const version = readFileSync(join(aqui, "src/js/version.js"), "utf8");
-  ok(version.includes("VERSION = '0.30.6'"), "versión visible 0.30.6 (candidata local)");
+  ok(version.includes("VERSION = '0.30.8'"), "versión visible 0.30.8 (candidata local)");
 }
 
 imprimir("Resultados de dificultad:");

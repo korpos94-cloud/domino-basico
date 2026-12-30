@@ -172,9 +172,40 @@
             </select>
           </div>
 
+          <!-- Sonido (0.30.8): activación, ambiente musical y
+               tono al colocar ficha, cambiables siempre. -->
+          <h3 data-i18n="ajustes.sonido"></h3>
+
           <div class="setting-row">
-            <label for="setSound"><span data-i18n="ajustes.sonido"></span></label>
+            <label for="setSound"><span data-i18n="ajustes.sonidoActivado"></span></label>
             <input type="checkbox" id="setSound" checked />
+          </div>
+
+          <div class="setting-row">
+            <label for="setMusic"><span data-i18n="ajustes.musica"></span></label>
+            <input type="checkbox" id="setMusic" />
+          </div>
+
+          <div class="setting-row">
+            <label for="setMusicAmbience"><span data-i18n="ajustes.musicaAmbiente"></span></label>
+            <select id="setMusicAmbience">
+              <option value="auto" selected data-i18n="ajustes.ambienteAutomatico"></option>
+              <option value="navidad" data-i18n="ajustes.ambienteVillancico"></option>
+              <option value="clasico" data-i18n="ajustes.ambienteCalido"></option>
+              <option value="madera" data-i18n="ajustes.ambienteMadera"></option>
+              <option value="oscuro" data-i18n="ajustes.ambienteNoche"></option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <label for="setTileTone"><span data-i18n="ajustes.tonoFicha"></span></label>
+            <select id="setTileTone">
+              <option value="auto" selected data-i18n="ajustes.tonoAutomatico"></option>
+              <option value="clasico" data-i18n="ajustes.tonoClasico"></option>
+              <option value="petru" data-i18n="ajustes.tonoCascabelesPetru"></option>
+              <option value="sintetizados" data-i18n="ajustes.tonoCascabelesSintetizados"></option>
+              <option value="madera" data-i18n="ajustes.tonoMadera"></option>
+            </select>
           </div>
 
           <div class="setting-row">
@@ -485,6 +516,9 @@
         difficulty: 'medium',
         aiSpeed: 'normal',
         sound: true,
+        music: false,
+        musicAmbience: 'auto',
+        tileTone: 'auto',
         shuffle: true,
         markLastTile: true,
         boardView: 'full',
@@ -525,6 +559,8 @@
             blockedScoring: ['opponentPoints', 'difference'],
             difficulty: ['easy', 'medium', 'hard'],
             aiSpeed: ['normal', 'fast'],
+            musicAmbience: ['auto', 'navidad', 'clasico', 'madera', 'oscuro'],
+            tileTone: ['auto', 'clasico', 'petru', 'sintetizados', 'madera'],
             boardView: ['full', 'large'],
             theme: ['clasico', 'madera', 'oscuro', 'navidad'],
             tileStyle: ['clasicas', 'puntos-numero', 'solo-numeros'],
@@ -535,6 +571,7 @@
             if (allowed.includes(saved[key])) clean[key] = saved[key]
           }
           if (typeof saved.sound === 'boolean') clean.sound = saved.sound
+          if (typeof saved.music === 'boolean') clean.music = saved.music
           if (typeof saved.shuffle === 'boolean') clean.shuffle = saved.shuffle
           if (typeof saved.markLastTile === 'boolean') clean.markLastTile = saved.markLastTile
           if (typeof saved.colorblind === 'boolean') clean.colorblind = saved.colorblind
@@ -1125,6 +1162,31 @@
           applySound()
         })
 
+        // Música de fondo por tema: apagada por defecto,
+        // cambiable siempre; sin sonido general no suena.
+        $('setMusic').addEventListener('change', (e) => {
+          settings.music = e.target.checked
+          saveSettings()
+          applyMusic()
+        })
+
+        // Ambiente musical fijado o automático según el tema.
+        $('setMusicAmbience').addEventListener('change', (e) => {
+          settings.musicAmbience = e.target.value
+          saveSettings()
+          applyMusic()
+        })
+
+        // Tono al colocar ficha, con escucha previa al elegir.
+        $('setTileTone').addEventListener('change', (e) => {
+          settings.tileTone = e.target.value
+          saveSettings()
+          if (audioManager) {
+            audioManager.setTileTone(settings.tileTone)
+            if (settings.sound) audioManager.previewTileTone()
+          }
+        })
+
         // Barajado animado: solo es una animación, cambiable siempre.
         // Si se apaga en mitad del barajado, este termina al momento.
         $('setShuffle').addEventListener('change', (e) => {
@@ -1211,6 +1273,8 @@
         saveSettings()
         const select = $('setTheme')
         if (select) select.value = settings.theme
+        // El ambiente musical sigue al tema visual.
+        audioManager?.setMusicTheme(settings.theme)
       }
 
       // La barra del navegador sigue al tema (antes se quedaba en el
@@ -1307,6 +1371,9 @@
         $('menuDifficulty').value = settings.difficulty
         $('setAiSpeed').value = settings.aiSpeed
         $('setSound').checked = settings.sound
+        $('setMusic').checked = settings.music
+        $('setMusicAmbience').value = settings.musicAmbience
+        $('setTileTone').value = settings.tileTone
         $('setShuffle').checked = settings.shuffle
         // El interruptor refleja el valor guardado real; si el
         // teléfono pide menos movimiento, el aviso lo dice claro
@@ -2098,13 +2165,29 @@
       function applySound() {
         if (audioManager) {
           audioManager.sfxEnabled = settings.sound
-          // Todavía no hay música de fondo: no marcarla activada en el
-          // estado del audio, que contradecía los ajustes (tanda 4).
-          audioManager.musicEnabled = false
           audioManager.saveSettings?.()
         }
         const btn = $('btnSound')
         if (btn) btn.textContent = settings.sound ? '🔊' : '🔇'
+        // Sin sonido general tampoco hay música.
+        applyMusic()
+      }
+
+      // Música de fondo (0.30.7): ambiente suave distinto por
+      // tema, apagada por defecto. Solo suena con el sonido
+      // general activado y la pestaña visible; audio.js la
+      // pausa sola al ocultarse la pestaña.
+      function applyMusic() {
+        if (!audioManager) return
+        audioManager.setMusicAmbience(settings.musicAmbience)
+        audioManager.setTileTone(settings.tileTone)
+        audioManager.musicEnabled = settings.music && settings.sound
+        if (audioManager.musicEnabled) {
+          audioManager.startMusic(settings.theme)
+        } else {
+          audioManager.stopMusic()
+        }
+        audioManager.saveSettings?.()
       }
 
       function isHumanTurn(state) {

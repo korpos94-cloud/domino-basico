@@ -3,6 +3,7 @@
  * Gestiona música de fondo y efectos de sonido usando Web Audio API
  * @module Audio
  */
+import { CASCABELES_PETRU_MP3 } from './tonos-audio.js';
 
 /**
  * Clase para gestionar el audio del juego
@@ -10,13 +11,21 @@
 export class AudioManager {
     constructor() {
         this.context = null;
-        this.musicEnabled = true;
+        this.musicEnabled = false; // apagada por defecto (0.30.7)
         this.sfxEnabled = true;
-        this.musicVolume = 0.3;
+        this.musicVolume = 0.5;
         this.sfxVolume = 0.7;
         this.musicSource = null;
         this.musicGain = null;
         this.isPlaying = false;
+        this.musicTheme = 'clasico';
+        this.musicAmbience = 'auto'; // auto = sigue al tema visual
+        this.tileTone = 'auto'; // auto = cascabeles de Petru en Navidad, clásico fuera
+        this._petruBellsBuffer = null;
+        this._petruBellsLoading = null;
+        this.musicTimer = null;
+        this.musicStep = 0;
+        this.musicNextTime = 0;
 
         this.initAudioContext();
         this.loadSettings();
@@ -42,10 +51,12 @@ export class AudioManager {
             const settings = localStorage.getItem('domino_audio_settings');
             if (settings) {
                 const parsed = JSON.parse(settings);
-                this.musicEnabled = parsed.musicEnabled ?? true;
+                this.musicEnabled = parsed.musicEnabled ?? false;
                 this.sfxEnabled = parsed.sfxEnabled ?? true;
-                this.musicVolume = parsed.musicVolume ?? 0.3;
+                this.musicVolume = parsed.musicVolume ?? 0.5;
                 this.sfxVolume = parsed.sfxVolume ?? 0.7;
+                if (['auto','navidad','clasico','madera','oscuro'].includes(parsed.musicAmbience)) this.musicAmbience = parsed.musicAmbience;
+                if (['auto','clasico','petru','sintetizados','madera'].includes(parsed.tileTone)) this.tileTone = parsed.tileTone;
                 console.log('🎵 Configuración de audio cargada');
             }
         } catch (e) {
@@ -62,7 +73,9 @@ export class AudioManager {
                 musicEnabled: this.musicEnabled,
                 sfxEnabled: this.sfxEnabled,
                 musicVolume: this.musicVolume,
-                sfxVolume: this.sfxVolume
+                sfxVolume: this.sfxVolume,
+                musicAmbience: this.musicAmbience,
+                tileTone: this.tileTone
             };
             localStorage.setItem('domino_audio_settings', JSON.stringify(settings));
             console.log('💾 Configuración de audio guardada');
@@ -130,9 +143,7 @@ export class AudioManager {
                 break;
 
             case 'place':
-                // Sonido de colocar ficha
-                this.playTone(800, 0.1, 'square');
-                setTimeout(() => this.playTone(400, 0.05, 'square'), 50);
+                this.playTileTone();
                 break;
 
             case 'draw':
@@ -168,6 +179,184 @@ export class AudioManager {
 
             default:
                 console.warn('⚠️ Efecto de sonido desconocido:', name);
+        }
+    }
+
+    /**
+     * Tono al colocar ficha elegido en Ajustes > Sonido
+     * (0.30.8). Automático: los cascabeles de Petru en el
+     * tema Navidad y el tono clásico en los demás. También
+     * se puede fijar cualquiera en todos los temas.
+     */
+    playTileTone() {
+        if (!this.sfxEnabled || !this.context) return;
+        const esNavidad = typeof document !== 'undefined' &&
+            document.documentElement.dataset.theme === 'navidad';
+        const tono = this.tileTone === 'auto'
+            ? (esNavidad ? 'petru' : 'clasico')
+            : this.tileTone;
+        if (tono === 'petru') this.playPetruBells();
+        else if (tono === 'sintetizados') this.playSleighBells();
+        else if (tono === 'madera') this.playWoodenClack();
+        else {
+            this.playTone(800, 0.1, 'square');
+            setTimeout(() => this.playTone(400, 0.05, 'square'), 50);
+        }
+    }
+
+    /** Escucha previa al cambiar el tono en Ajustes. */
+    previewTileTone() {
+        this.resumeContext?.();
+        this.playTileTone();
+    }
+
+    /**
+     * Cascabeles de Petru: su audio de ElevenLabs incrustado
+     * como texto en tonos-audio.js. Se decodifica una sola
+     * vez; si algo falla, caen los sintetizados para que
+     * colocar ficha nunca se quede sin sonido.
+     */
+    async playPetruBells() {
+        if (!this.sfxEnabled || !this.context) return;
+        try {
+            if (this.context.state === 'suspended') {
+                await this.context.resume();
+            }
+            if (!this._petruBellsBuffer) {
+                if (!this._petruBellsLoading) {
+                    const bin = atob(CASCABELES_PETRU_MP3.split(',')[1]);
+                    const bytes = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) {
+                        bytes[i] = bin.charCodeAt(i);
+                    }
+                    this._petruBellsLoading =
+                        this.context.decodeAudioData(bytes.buffer);
+                }
+                this._petruBellsBuffer = await this._petruBellsLoading;
+            }
+            const src = this.context.createBufferSource();
+            const gain = this.context.createGain();
+            src.buffer = this._petruBellsBuffer;
+            gain.gain.value = Math.min(0.85, this.sfxVolume);
+            src.connect(gain).connect(this.context.destination);
+            src.start();
+        } catch (e) {
+            this._petruBellsLoading = null;
+            this.playSleighBells();
+        }
+    }
+
+    /**
+     * Tono nuevo «Madera suave» (0.30.8): golpecito cálido
+     * de ficha de madera sobre la mesa, sintetizado con
+     * ruido filtrado y un cuerpo grave corto, sin archivos.
+     * Runway pedía plan de pago para generar el efecto, así
+     * que de momento nace por código y se podrá sustituir.
+     */
+    playWoodenClack() {
+        if (!this.sfxEnabled || !this.context) return;
+        try {
+            const ctx = this.context;
+            if (ctx.state === 'suspended') ctx.resume()?.catch?.(() => {});
+            const t0 = ctx.currentTime + 0.01;
+            if (!this._noiseBuffer) {
+                const len = ctx.sampleRate;
+                this._noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+                const data = this._noiseBuffer.getChannelData(0);
+                for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+            }
+            const src = ctx.createBufferSource();
+            src.buffer = this._noiseBuffer;
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 1150;
+            filter.Q.value = 1.4;
+            const ng = ctx.createGain();
+            ng.gain.setValueAtTime(this.sfxVolume * 0.28, t0);
+            ng.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.055);
+            src.connect(filter).connect(ng).connect(ctx.destination);
+            src.start(t0, Math.random() * 0.5, 0.07);
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(310, t0);
+            osc.frequency.exponentialRampToValueAtTime(185, t0 + 0.09);
+            const og = ctx.createGain();
+            og.gain.setValueAtTime(this.sfxVolume * 0.22, t0);
+            og.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.11);
+            osc.connect(og).connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + 0.12);
+        } catch (e) { /* silencio */ }
+    }
+
+    /** Fija el tono de ficha elegido y lo guarda. */
+    setTileTone(tone) {
+        if (['auto','clasico','petru','sintetizados','madera'].includes(tone)) {
+            this.tileTone = tone;
+            this.saveSettings();
+        }
+    }
+
+    /** Ambiente que suena: el fijado o, en automático, el tema. */
+    effectiveMusicTheme() {
+        return this.musicAmbience === 'auto'
+            ? this.musicTheme
+            : this.musicAmbience;
+    }
+
+    /** Fija el ambiente musical; si suena, cambia al momento. */
+    setMusicAmbience(ambience) {
+        if (!['auto','navidad','clasico','madera','oscuro'].includes(ambience)) return;
+        if (ambience === this.musicAmbience) return;
+        this.musicAmbience = ambience;
+        this.saveSettings();
+        if (this.isPlaying) {
+            this.stopMusic();
+            this.startMusic(this.musicTheme);
+        }
+    }
+
+    /**
+     * Cascabeles navideños al colocar ficha (0.30.7, idea de
+     * la novia de Petru): tres golpecitos metálicos muy cortos
+     * sintetizados con parciales agudos de caída rápida, sin
+     * archivos. Duran en total unos 0,15 segundos, como el
+     * sonido normal de colocar, para no cambiar el ritmo de
+     * la partida, y a volumen suave. Respeta el ajuste de
+     * efectos porque solo se llama desde playSFX.
+     */
+    playSleighBells() {
+        if (!this.sfxEnabled || !this.context) return;
+        try {
+            const ctx = this.context;
+            if (ctx.state === 'suspended') ctx.resume()?.catch?.(() => {});
+            const t0 = ctx.currentTime + 0.01;
+            // Parciales inarmónicos típicos de un cascabel
+            // pequeño, con su peso relativo.
+            const parciales = [
+                [5233, 0.5], [6985, 0.35], [8372, 0.25], [10465, 0.15]
+            ];
+            // Tres sacudidas seguidas, cada una más floja.
+            [0, 0.04, 0.08].forEach((desfase, golpe) => {
+                const inicio = t0 + desfase;
+                const fuerza = this.sfxVolume * 0.10 * (1 - golpe * 0.25);
+                parciales.forEach(([freq, peso]) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    // Ligera variación para que no suene a
+                    // campana perfecta de laboratorio.
+                    osc.frequency.value = freq * (1 + (Math.random() - 0.5) * 0.01);
+                    gain.gain.setValueAtTime(fuerza * peso, inicio);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.07);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(inicio);
+                    osc.stop(inicio + 0.08);
+                });
+            });
+        } catch (e) {
+            console.warn('⚠️ Error reproduciendo cascabeles:', e);
         }
     }
 
@@ -273,76 +462,156 @@ export class AudioManager {
     }
 
     /**
-     * Inicia la música de fondo
+     * Ambientes musicales por tema (0.30.7, petición de
+     * Petru): cada tema tiene su melodía suave sintetizada,
+     * sin archivos. Notas en Hz (0 = silencio), un paso por
+     * nota; el bajo acompaña cada cuatro pasos. Volumen muy
+     * bajo para que acompañe sin tapar los efectos.
      */
-    startMusic() {
+    musicThemes() {
+        return {
+            // Navidad: villancico tranquilo en Do mayor con
+            // aire de cajita de música y cascabel lejano.
+            navidad: {
+                step: 0.42, type: 'sine', level: 0.045,
+                notes: [659, 784, 1047, 784, 880, 784, 659, 587,
+                        523, 659, 784, 659, 587, 523, 0, 0,
+                        659, 784, 1047, 1175, 1047, 880, 784, 659,
+                        587, 659, 523, 0, 523, 0, 0, 0],
+                bass: [131, 175, 196, 131]
+            },
+            // Clásico: ambiente cálido y sereno, como una
+            // partida tranquila en la mesa de siempre.
+            clasico: {
+                step: 0.55, type: 'triangle', level: 0.04,
+                notes: [392, 494, 587, 494, 440, 587, 659, 587,
+                        494, 440, 392, 0, 330, 392, 440, 0],
+                bass: [98, 147, 110, 98]
+            },
+            // Madera y marfil: tonos graves y redondos, aire
+            // de guitarra suave en una habitación de madera.
+            madera: {
+                step: 0.62, type: 'triangle', level: 0.05,
+                notes: [330, 392, 494, 392, 294, 370, 440, 370,
+                        262, 330, 392, 330, 294, 0, 247, 0],
+                bass: [82, 110, 98, 82]
+            },
+            // Oscuro moderno: notas espaciadas en menor, muy
+            // suaves, como una luz tenue de noche.
+            oscuro: {
+                step: 0.8, type: 'sine', level: 0.035,
+                notes: [440, 0, 523, 0, 659, 0, 523, 0,
+                        392, 0, 494, 0, 587, 0, 494, 0],
+                bass: [110, 87, 98, 110]
+            }
+        };
+    }
+
+    /** Una nota suave de la música, con entrada y salida dulces. */
+    playMusicNote(freq, when, duration, type, level) {
+        if (!freq) return;
+        const osc = this.context.createOscillator();
+        const gain = this.context.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, when);
+        gain.gain.exponentialRampToValueAtTime(level, when + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+        osc.connect(gain);
+        gain.connect(this.musicGain);
+        osc.start(when);
+        osc.stop(when + duration + 0.05);
+        // Armónico tenue, como el brillo de una cajita.
+        if (type === 'sine') {
+            const arm = this.context.createOscillator();
+            const armGain = this.context.createGain();
+            arm.type = 'sine';
+            arm.frequency.value = freq * 2;
+            armGain.gain.setValueAtTime(0.0001, when);
+            armGain.gain.exponentialRampToValueAtTime(level * 0.18, when + 0.03);
+            armGain.gain.exponentialRampToValueAtTime(0.0001, when + duration * 0.7);
+            arm.connect(armGain);
+            armGain.connect(this.musicGain);
+            arm.start(when);
+            arm.stop(when + duration);
+        }
+    }
+
+    /** Programa las notas que tocan en los próximos instantes. */
+    scheduleMusic() {
+        if (!this.isPlaying || !this.context) return;
+        const theme = this.musicThemes()[this.effectiveMusicTheme()] ||
+            this.musicThemes().clasico;
+        while (this.musicNextTime < this.context.currentTime + 0.6) {
+            const step = this.musicStep;
+            const note = theme.notes[step % theme.notes.length];
+            this.playMusicNote(note, this.musicNextTime,
+                theme.step * 1.9, theme.type,
+                theme.level * this.musicVolume * 2);
+            if (step % 8 === 0) {
+                const bass = theme.bass[(step / 8) % theme.bass.length];
+                this.playMusicNote(bass, this.musicNextTime,
+                    theme.step * 7, 'sine',
+                    theme.level * 0.8 * this.musicVolume * 2);
+            }
+            this.musicStep += 1;
+            this.musicNextTime += theme.step;
+        }
+    }
+
+    /**
+     * Inicia la música de fondo del tema indicado. Solo suena
+     * si está activada en Ajustes y la pestaña se ve; al
+     * ocultarse se pausa sola (ver applyMusic en index.html y
+     * el aviso de visibilidad de initAudio).
+     */
+    startMusic(theme) {
+        if (theme) this.musicTheme = theme;
         if (!this.musicEnabled || !this.context || this.isPlaying) return;
-
+        if (typeof document !== 'undefined' && document.hidden) return;
         try {
-            // Crear osciladores para música ambiental
+            if (this.context.state === 'suspended') {
+                this.context.resume()?.catch?.(() => {});
+            }
             this.musicGain = this.context.createGain();
+            this.musicGain.gain.value = 1;
             this.musicGain.connect(this.context.destination);
-            this.musicGain.gain.value = this.musicVolume;
-
-            // Crear un tono base suave
-            const oscillator1 = this.context.createOscillator();
-            oscillator1.frequency.value = 220; // La
-            oscillator1.type = 'sine';
-            oscillator1.connect(this.musicGain);
-            oscillator1.start();
-
-            // Crear un tono armónico
-            const oscillator2 = this.context.createOscillator();
-            oscillator2.frequency.value = 330; // Mi
-            oscillator2.type = 'sine';
-            oscillator2.connect(this.musicGain);
-            oscillator2.start();
-
-            // Crear LFO para variación
-            const lfo = this.context.createOscillator();
-            const lfoGain = this.context.createGain();
-            lfo.frequency.value = 0.5; // Variación lenta
-            lfoGain.gain.value = 5;
-            lfo.connect(lfoGain);
-            lfoGain.connect(oscillator1.frequency);
-            lfo.start();
-
-            this.musicSource = { oscillator1, oscillator2, lfo };
+            this.musicStep = 0;
+            this.musicNextTime = this.context.currentTime + 0.08;
             this.isPlaying = true;
-
-            console.log('🎵 Música iniciada');
+            this.scheduleMusic();
+            this.musicTimer = setInterval(() => this.scheduleMusic(), 250);
         } catch (e) {
             console.warn('⚠️ Error iniciando música:', e);
         }
     }
 
-    /**
-     * Detiene la música de fondo
-     */
+    /** Detiene la música de fondo con una salida suave. */
     stopMusic() {
-        if (!this.musicSource || !this.isPlaying) return;
+        if (this.musicTimer) {
+            clearInterval(this.musicTimer);
+            this.musicTimer = null;
+        }
+        this.isPlaying = false;
+        if (this.musicGain && this.context) {
+            const gain = this.musicGain;
+            try {
+                gain.gain.setTargetAtTime(0.0001, this.context.currentTime, 0.12);
+                setTimeout(() => { try { gain.disconnect(); } catch {} }, 600);
+            } catch {}
+            this.musicGain = null;
+        }
+    }
 
-        try {
-            if (this.musicGain) {
-                // Fade out
-                this.musicGain.gain.exponentialRampToValueAtTime(
-                    0.01,
-                    this.context.currentTime + 0.5
-                );
-            }
-
-            setTimeout(() => {
-                if (this.musicSource) {
-                    this.musicSource.oscillator1.stop();
-                    this.musicSource.oscillator2.stop();
-                    this.musicSource.lfo.stop();
-                    this.musicSource = null;
-                }
-                this.isPlaying = false;
-                console.log('🎵 Música detenida');
-            }, 500);
-        } catch (e) {
-            console.warn('⚠️ Error deteniendo música:', e);
+    /** Cambia el ambiente al cambiar de tema, si está sonando. */
+    setMusicTheme(theme) {
+        if (!theme || theme === this.musicTheme) return;
+        this.musicTheme = theme;
+        // Con ambiente fijado, cambiar de tema visual no cambia
+        // la música; en automático sí, y se reinicia suave.
+        if (this.isPlaying && this.musicAmbience === 'auto') {
+            this.stopMusic();
+            this.startMusic(theme);
         }
     }
 
@@ -350,17 +619,11 @@ export class AudioManager {
      * Alterna el estado de la música
      * @returns {boolean} Nuevo estado de la música
      */
-    toggleMusic() {
+    toggleMusic(theme) {
         this.musicEnabled = !this.musicEnabled;
-
-        if (this.musicEnabled) {
-            this.startMusic();
-        } else {
-            this.stopMusic();
-        }
-
+        if (this.musicEnabled) this.startMusic(theme);
+        else this.stopMusic();
         this.saveSettings();
-        console.log('🎵 Música:', this.musicEnabled ? 'activada' : 'desactivada');
         return this.musicEnabled;
     }
 
@@ -407,6 +670,8 @@ export class AudioManager {
             musicVolume: this.musicVolume,
             sfxVolume: this.sfxVolume,
             isPlaying: this.isPlaying,
+            musicAmbience: this.musicAmbience,
+            tileTone: this.tileTone,
             contextState: this.context?.state
         };
     }
@@ -450,8 +715,21 @@ export function initAudio() {
 
     // Resumir contexto al hacer clic en cualquier parte
     document.addEventListener('click', () => {
-        manager.resumeContext();
+        manager.resumeContext().then(() => {
+            // Si la música estaba activada, arranca tras el
+            // primer toque, que es cuando el navegador deja.
+            if (manager.musicEnabled && !manager.isPlaying) {
+                manager.startMusic();
+            }
+        });
     }, { once: true });
+
+    // La música se pausa al ocultar la pestaña y vuelve al
+    // regresar, si estaba activada en Ajustes.
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) manager.stopMusic();
+        else if (manager.musicEnabled) manager.startMusic();
+    });
 
     console.log('🎵 Sistema de audio inicializado');
     return manager;

@@ -19,6 +19,37 @@ en cada subida.
 
 ## Versiones
 
+### 0.30.8 — 30 de diciembre de 2026
+
+Sección «Sonido» en Ajustes: sonido activado o no, música de
+fondo (apagada por defecto) con ambiente a elegir —automático
+según el tema, villancico tranquilo, ambiente cálido, madera
+suave o noche tranquila— y tono al colocar ficha a elegir, con
+escucha previa al cambiarlo. Tonos: automático (los cascabeles
+de Petru, su audio de ElevenLabs incrustado como texto en
+`src/js/tonos-audio.js`, en el tema Navidad y el clásico en los
+demás), clásico, cascabeles de Petru, cascabeles sintetizados y
+madera suave, un golpecito cálido nuevo sintetizado por código
+(Runway pedía plan de pago para generar el efecto). Todo en los
+seis idiomas y cambiable en mitad de partida.
+
+### 0.30.7 — 30 de diciembre de 2026
+
+En el tema Navidad, al colocar una ficha suenan cascabeles
+suaves sintetizados por código (idea de la novia de Petru) en
+vez del sonido normal: tres golpecitos metálicos de parciales
+agudos con caída rápida, unos 0,15 segundos en total como el
+sonido de siempre y a volumen flojo, sin archivos. Respeta el
+ajuste de efectos; los demás temas no cambian.
+
+Además, música de fondo con un ambiente suave distinto por
+tema —villancico tranquilo en Navidad, ambiente cálido en
+Clásico, tonos de madera en Madera y marfil y notas
+espaciadas en Oscuro—, sintetizada por código sin archivos,
+con interruptor en Ajustes, apagada por defecto, volumen
+bajo, pausa al ocultar la pestaña y respeto al sonido
+general. Nombre del ajuste en los seis idiomas.
+
 ### 0.30.6 — 30 de diciembre de 2026
 
 Zigzag del trineo suavizado: la curva en S se genera por código

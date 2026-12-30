@@ -58,6 +58,7 @@ const ASSETS_TO_CACHE = [
   './src/js/snake-layout.js',
   './src/js/ai.js',
   './src/js/audio.js',
+  './src/js/tonos-audio.js',
   './src/js/confetti.js',
   './src/js/guiada.js'
 ];

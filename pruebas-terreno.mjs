@@ -915,8 +915,8 @@ const sw = leer("service-worker.js");
 ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
 ok(sw.includes("'domino-cache-b' + globalThis.CACHE_BUILD_JUEGO"), "caché formada con el contador interno");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = '0\.30\.6';/.test(versionJS), "versión visible 0.30.6");
-ok(/var CACHE_BUILD = 51;/.test(versionJS), "contador de caché subido");
+ok(/var VERSION = '0\.30\.8';/.test(versionJS), "versión visible 0.30.8");
+ok(/var CACHE_BUILD = 53;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 for (const ruta of [
   "./src/idiomas/es.js",
