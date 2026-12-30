@@ -191,6 +191,23 @@
             <input type="checkbox" id="setMusic" />
           </div>
 
+          <!-- Volumen (0.39.0, petición de Petru tras probar
+               el tema Rock en su móvil): dos deslizadores
+               separados, música y efectos, guardados y
+               cambiables siempre, también en mitad de
+               partida. El porcentaje se ve al lado. -->
+          <div class="setting-row setting-row-volumen">
+            <label for="setMusicVolume"><span data-i18n="ajustes.volumenMusica"></span></label>
+            <input type="range" id="setMusicVolume" min="0" max="100" step="5" value="50" />
+            <output id="setMusicVolumeValor" for="setMusicVolume">50%</output>
+          </div>
+
+          <div class="setting-row setting-row-volumen">
+            <label for="setSfxVolume"><span data-i18n="ajustes.volumenEfectos"></span></label>
+            <input type="range" id="setSfxVolume" min="0" max="100" step="5" value="70" />
+            <output id="setSfxVolumeValor" for="setSfxVolume">70%</output>
+          </div>
+
           <div class="setting-row">
             <label for="setMusicAmbience"><span data-i18n="ajustes.musicaAmbiente"></span></label>
             <select id="setMusicAmbience">
@@ -608,6 +625,11 @@
         aiSpeed: 'normal',
         sound: true,
         music: false,
+        // Volumen 0-100 (0.39.0); 50/70 son los valores que
+        // ya usaba audio.js por dentro, para que nadie note
+        // un cambio solo por estrenar los deslizadores.
+        musicVolume: 50,
+        sfxVolume: 70,
         musicAmbience: 'auto',
         tileTone: 'auto',
         drawTone: 'auto',
@@ -665,6 +687,11 @@
           const clean = { ...DEFAULT_SETTINGS }
           for (const [key, allowed] of Object.entries(valid)) {
             if (allowed.includes(saved[key])) clean[key] = saved[key]
+          }
+          for (const key of ['musicVolume', 'sfxVolume']) {
+            if (Number.isFinite(saved[key])) {
+              clean[key] = Math.max(0, Math.min(100, Math.round(saved[key])))
+            }
           }
           if (typeof saved.sound === 'boolean') clean.sound = saved.sound
           if (typeof saved.music === 'boolean') clean.music = saved.music
@@ -1405,6 +1432,25 @@
           sfx(settings.music ? 'soundOn' : 'toggle')
         })
 
+        // Volumen de la música: manda en vivo sobre el
+        // bucle que suene y sobre las notas sintetizadas.
+        $('setMusicVolume').addEventListener('input', (e) => {
+          settings.musicVolume = Number(e.target.value)
+          saveSettings()
+          $('setMusicVolumeValor').textContent = settings.musicVolume + '%'
+          audioManager?.setMusicVolume(settings.musicVolume / 100)
+        })
+
+        // Volumen de los efectos: al soltar el deslizador
+        // suena un toque suave para juzgar el nivel.
+        $('setSfxVolume').addEventListener('input', (e) => {
+          settings.sfxVolume = Number(e.target.value)
+          saveSettings()
+          $('setSfxVolumeValor').textContent = settings.sfxVolume + '%'
+          audioManager?.setSFXVolume(settings.sfxVolume / 100)
+        })
+        $('setSfxVolume').addEventListener('change', () => sfx('toggle'))
+
         // Ambiente musical fijado o automático según el tema.
         $('setMusicAmbience').addEventListener('change', (e) => {
           settings.musicAmbience = e.target.value
@@ -1763,6 +1809,10 @@
         $('setAiSpeed').value = settings.aiSpeed
         $('setSound').checked = settings.sound
         $('setMusic').checked = settings.music
+        $('setMusicVolume').value = String(settings.musicVolume)
+        $('setMusicVolumeValor').textContent = settings.musicVolume + '%'
+        $('setSfxVolume').value = String(settings.sfxVolume)
+        $('setSfxVolumeValor').textContent = settings.sfxVolume + '%'
         $('setMusicAmbience').value = settings.musicAmbience
         $('setTileTone').value = settings.tileTone
         $('setDrawTone').value = settings.drawTone
@@ -2636,6 +2686,7 @@
       function applySound() {
         if (audioManager) {
           audioManager.sfxEnabled = settings.sound
+          audioManager.setSFXVolume(settings.sfxVolume / 100)
           audioManager.saveSettings?.()
         }
         // Sin sonido general tampoco hay música.
@@ -2648,6 +2699,7 @@
       // pausa sola al ocultarse la pestaña.
       function applyMusic() {
         if (!audioManager) return
+        audioManager.setMusicVolume(settings.musicVolume / 100)
         audioManager.setMusicAmbience(settings.musicAmbience)
         audioManager.setTileTone(settings.tileTone)
         audioManager.setDrawTone(settings.drawTone)

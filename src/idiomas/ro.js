@@ -98,6 +98,8 @@ export default {
     "ajustes.velocidadNormal": "Normală",
     "ajustes.velocidadRapida": "Rapidă",
     "ajustes.musica": "Muzică de fundal",
+    "ajustes.volumenMusica": "Volumul muzicii",
+    "ajustes.volumenEfectos": "Volumul efectelor sonore",
     "ajustes.sonidoActivado": "Sunet activat",
     "ajustes.musicaAmbiente": "Ambianță muzicală",
     "ajustes.ambienteAutomatico": "Automat după temă",

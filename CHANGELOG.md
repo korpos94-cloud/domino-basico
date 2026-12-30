@@ -19,6 +19,19 @@ en cada subida.
 
 ## Versiones
 
+### 0.39.0 — 30 de diciembre de 2026
+
+Volumen a mano en Ajustes, petición de Petru tras probar la
+0.38.0 en su móvil: la música de fondo del tema Rock sonaba
+más alta que las demás y tapaba los sonidos al tocar cosas.
+El fondo rock se suaviza un poco (factor 0,44 → 0,36) y
+Ajustes > Sonido e imagen estrena dos deslizadores separados
+con porcentaje visible, «Volumen de la música» y «Volumen de
+los efectos», guardados y cambiables siempre, también en
+mitad de partida; el de efectos suena un toque suave al
+soltarlo para juzgar el nivel. Valores de partida 50 % y
+70 %, los que ya usaba el audio por dentro. Seis idiomas.
+
 ### 0.38.0 — 30 de diciembre de 2026
 
 El tema «Rock de los 90» estrena el arte ilustrado de Petru,

@@ -1184,7 +1184,12 @@ export class AudioManager {
     fileMusicThemes() {
         return {
             rock90: {
-                factor: 0.44,
+                // 0.39.0: Petru lo oyó en su móvil más alto
+                // que los demás ambientes y tapando los
+                // sonidos de la interfaz; se suaviza un poco
+                // (0,44 -> 0,36) y además ahora hay
+                // deslizadores de volumen en Ajustes.
+                factor: 0.36,
                 cargar: async () => {
                     const { ROCK_PETRU_MP3 } =
                         await import('./rock-audio.js');
@@ -1323,7 +1328,11 @@ export class AudioManager {
      * @param {number} volume - Volumen (0-1)
      */
     setMusicVolume(volume) {
-        this.musicVolume = Math.max(0, Math.min(1, volume));
+        // Mínimo 0,001 y no 0: las rampas exponenciales de
+        // Web Audio no admiten llegar a cero y lanzarían un
+        // error con el deslizador al mínimo. A 0,001 es
+        // silencio en la práctica.
+        this.musicVolume = Math.max(0.001, Math.min(1, volume));
         // Las notas sintetizadas ya se escalan con musicVolume
         // al programarse; aquí solo se ajusta en vivo el bucle
         // de Petru que suene (rock, zoo o Navidad), continuo.
@@ -1343,7 +1352,9 @@ export class AudioManager {
      * @param {number} volume - Volumen (0-1)
      */
     setSFXVolume(volume) {
-        this.sfxVolume = Math.max(0, Math.min(1, volume));
+        // Como en la música: mínimo 0,001, silencio práctico
+        // sin rampas exponenciales a cero.
+        this.sfxVolume = Math.max(0.001, Math.min(1, volume));
         this.saveSettings();
     }
 

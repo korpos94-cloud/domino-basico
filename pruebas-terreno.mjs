@@ -915,8 +915,8 @@ const sw = leer("service-worker.js");
 ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
 ok(sw.includes("'domino-cache-b' + globalThis.CACHE_BUILD_JUEGO"), "caché formada con el contador interno");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = '0\.38\.0';/.test(versionJS), "versión visible 0.38.0");
-ok(/var CACHE_BUILD = 67;/.test(versionJS), "contador de caché subido");
+ok(/var VERSION = '0\.39\.0';/.test(versionJS), "versión visible 0.39.0");
+ok(/var CACHE_BUILD = 68;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 // 0.30.13: pantalla completa opcional, esquinas y desplegable.
 ok(html.includes("fullscreen: false"), "pantalla completa apagada por defecto");
@@ -1007,7 +1007,7 @@ ok(!sw.includes("pruebas-terreno"), "las pruebas no entran en la precache");
   const audio = leer("src/js/audio.js");
   ok(audio.includes("import('./rock-audio.js')"), "rock-audio se carga solo al sonar el ambiente");
   ok(audio.includes("src.loop = true"), "el tema de Petru suena en bucle");
-  ok(audio.includes("factor: 0.44"), "volumen rock suave ligado al ajuste");
+  ok(audio.includes("factor: 0.36"), "volumen rock suavizado en 0.39.0 ligado al ajuste");
   ok(audio.includes("startSynthMusic()"), "riff sintetizado queda de respaldo");
   const rockAudio = leer("src/js/rock-audio.js");
   ok(rockAudio.includes("export const ROCK_PETRU_MP3"), "audio rock incrustado como texto");
@@ -1150,6 +1150,23 @@ writeFileSync(rutaScript, scriptIndex);
 execFileSync(process.execPath, ["--check", rutaScript]);
 comprobaciones += 1;
 
+// 0.39.0: deslizadores de volumen música/efectos en Ajustes.
+{
+  ok(html.includes('id="setMusicVolume"'), "deslizador volumen música");
+  ok(html.includes('id="setSfxVolume"'), "deslizador volumen efectos");
+  ok(html.includes('data-i18n="ajustes.volumenMusica"'), "etiqueta volumen música");
+  ok(html.includes('data-i18n="ajustes.volumenEfectos"'), "etiqueta volumen efectos");
+  ok(html.includes("musicVolume: 50"), "volumen música por defecto 50");
+  ok(html.includes("sfxVolume: 70"), "volumen efectos por defecto 70");
+  ok(html.includes("setMusicVolume(settings.musicVolume / 100)"), "volumen música aplicado");
+  ok(html.includes("setSFXVolume(settings.sfxVolume / 100)"), "volumen efectos aplicado");
+  for (const idioma of ["es", "en", "fr", "ro", "pt", "it"]) {
+    const textos = leer(`src/idiomas/${idioma}.js`);
+    ok(textos.includes('"ajustes.volumenMusica"'), `clave volumenMusica en ${idioma}`);
+    ok(textos.includes('"ajustes.volumenEfectos"'), `clave volumenEfectos en ${idioma}`);
+  }
+}
+
 Math.random = azarOriginal;
 console.log = logOriginal;
 console.warn = warnOriginal;
@@ -1159,3 +1176,4 @@ console.log(
     `${robosMaquina} robos de la máquina de una en una), ` +
     `${clavesUsadas.size} claves de texto, ${archivosJS.length} archivos JS con sintaxis válida.`
 );
+

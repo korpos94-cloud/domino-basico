@@ -94,6 +94,8 @@ export default {
     "ajustes.velocidadNormal": "Normal",
     "ajustes.velocidadRapida": "Rápida",
     "ajustes.musica": "Música de fondo",
+    "ajustes.volumenMusica": "Volumen de la música",
+    "ajustes.volumenEfectos": "Volumen de los efectos",
     "ajustes.sonidoActivado": "Sonido activado",
     "ajustes.musicaAmbiente": "Ambiente musical",
     "ajustes.ambienteAutomatico": "Automático según el tema",
