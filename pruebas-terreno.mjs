@@ -566,7 +566,7 @@ igual(detectarIdioma([null, 42, "it-IT"]), "it", "detectar: entradas raras");
 
 igual(setIdioma("en"), "en", "elegir inglés");
 igual(getIdioma(), "en", "idioma elegido guardado en el motor");
-igual(t("menu.ajustes"), "Settings", "inglés: texto traducido");
+igual(t("menu.ajustesAdicionales"), "Extra settings", "inglés: texto traducido");
 igual(t("mensaje.tuTurno"), "Your turn.", "inglés: tu turno");
 igual(t("juego.robarUna"), "Draw a tile", "inglés: robar una ficha");
 igual(idiomaEfectivo(), "en", "con textos, el idioma efectivo es inglés");
@@ -584,11 +584,11 @@ igual(
 );
 // Francés ya traducido: se ve en francés, no cae al español.
 igual(setIdioma("fr"), "fr", "elegir francés");
-igual(t("menu.ajustes"), "Réglages", "francés: texto traducido");
+igual(t("menu.ajustesAdicionales"), "Réglages supplémentaires", "francés: texto traducido");
 igual(idiomaEfectivo(), "fr", "con textos, el idioma efectivo es francés");
 igual(setIdioma("xx"), "es", "idioma no válido: español");
 igual(setIdioma("es"), "es", "volver al español");
-igual(t("menu.ajustes"), "Ajustes", "texto en español");
+igual(t("menu.ajustesAdicionales"), "Ajustes adicionales", "texto en español");
 
 // --- Selector en Ajustes y pantalla simulada mínima ---
 const html = leer("index.html");
@@ -640,7 +640,7 @@ class ElementoFalso {
 
 const pantalla = new ElementoFalso("body");
 const botonAjustes = new ElementoFalso("span");
-botonAjustes.setAttribute("data-i18n", "menu.ajustes");
+botonAjustes.setAttribute("data-i18n", "menu.ajustesAdicionales");
 const botonSonido = new ElementoFalso("button");
 botonSonido.setAttribute("data-i18n-title", "juego.sonidoTitulo");
 botonSonido.setAttribute("data-i18n-aria-label", "modal.cerrar");
@@ -668,7 +668,7 @@ comprobaciones += 1;
 igual(selector.value, "fr", "selector: marca el elegido");
 
 igual(aplicarTextos(pantalla), 4, "aplicarTextos toca los marcados");
-igual(botonAjustes.textContent, "Réglages", "data-i18n en francés");
+igual(botonAjustes.textContent, "Réglages supplémentaires", "data-i18n en francés");
 igual(botonSonido.getAttribute("title"), "Son oui ou non", "data-i18n-title");
 igual(botonSonido.getAttribute("aria-label"), "Fermer", "data-i18n-aria-label");
 igual(campo.getAttribute("placeholder"), "Comment jouer", "data-i18n-placeholder");
@@ -915,9 +915,38 @@ const sw = leer("service-worker.js");
 ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
 ok(sw.includes("'domino-cache-b' + globalThis.CACHE_BUILD_JUEGO"), "caché formada con el contador interno");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = '0\.30\.11';/.test(versionJS), "versión visible 0.30.11");
-ok(/var CACHE_BUILD = 56;/.test(versionJS), "contador de caché subido");
+ok(/var VERSION = '0\.31\.0';/.test(versionJS), "versión visible 0.31.0");
+ok(/var CACHE_BUILD = 59;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
+// 0.30.13: pantalla completa opcional, esquinas y desplegable.
+ok(html.includes("fullscreen: false"), "pantalla completa apagada por defecto");
+ok(html.includes('id="setFullscreen"'), "interruptor de pantalla completa en Ajustes");
+ok(html.includes("applyFullscreenPreference()"), "pantalla completa se pide tras toque");
+ok(html.includes('id="btnControlToggle"'), "botón redondo de acciones");
+ok(html.includes('aria-expanded="false"'), "desplegable empieza cerrado");
+ok(html.includes("setControlMenuOpen(false, true)"), "Escape cierra y devuelve el foco");
+ok(layoutCSS.includes("grid-template-columns: minmax(0, 1fr);"), "horizontal sin columna lateral");
+ok(layoutCSS.includes(".game-container.is-pairs .ai-hand-area .hand-header"), "compañero en esquina en parejas");
+ok(leer("src/js/ui.js").includes('aria-current'), "turno anunciado además de marcado");
+// 0.30.13: mano centrada, turno flotante en la unión y
+// acciones en la franja superior (Petru probando la 0.30.12).
+ok(layoutCSS.includes("MANO CENTRADA, TURNO FLOTANTE"), "sección 0.30.13 en layout");
+ok(html.indexOf('id="controlPanel"') < html.indexOf('id="aiHandArea"'), "acciones viven en la franja superior, no en la mesa");
+ok(!html.slice(html.indexOf('id="boardArea"'), html.indexOf('id="playerHandArea"')).includes('id="controlPanel"'), "la mesa ya no contiene el botón de funciones");
+// 0.31.0: menú simple de tres secciones, Diseño gratis con
+// avatares y tapete único con la mano rival asomando.
+ok(layoutCSS.includes("FUSIÓN 0.31.0"), "sección 0.31.0 en layout");
+for (const id of ["seccionInicio", "seccionDiseno", "seccionProximamente", "opcionesFondo", "opcionesFicha", "opcionesAvatar", "playerAvatar"]) {
+  ok(html.includes(`id="${id}"`), `menú 0.31.0 incluye ${id}`);
+}
+ok(html.indexOf('id="btnPlayOnline"') > html.indexOf('id="seccionProximamente"'), "online vive en Próximamente");
+ok(html.includes("menu.ajustesAdicionales"), "ajustes extra tras su botón");
+ok(html.includes("avatar: 'estrella'"), "avatar por defecto");
+ok(html.includes("function renderDiseno()"), "Diseño se repinta al cambiar idioma/tema");
+ok(html.includes("function mostrarSeccion("), "cambio de sección del menú");
+ok(layoutCSS.includes(".menu-nav"), "barra inferior de secciones");
+ok(layoutCSS.includes("background: var(--mat-bg)"), "tapete único bajo manos y mesa");
+ok(html.includes("Sin monedas"), "sin monedas en el menú, dicho en el código");
 for (const ruta of [
   "./src/idiomas/es.js",
   "./src/idiomas/en.js",

@@ -525,6 +525,7 @@ function updateLabels() {
   if (!gameState) return;
 
   const mode = getMode(gameState);
+  document.getElementById("gameContainer")?.classList.toggle("is-pairs", mode === "pairs");
   const bottom = getBottomPlayer(gameState);
   const top = getTopPlayer(gameState);
 
@@ -552,6 +553,14 @@ function updateLabels() {
   const bottomArea = document.getElementById("playerHandArea");
   if (topArea) topArea.classList.toggle("is-turn", playing && gameState.currentPlayer === top);
   if (bottomArea) bottomArea.classList.toggle("is-turn", playing && gameState.currentPlayer === bottom);
+  if (topArea) {
+    if (playing && gameState.currentPlayer === top) topArea.setAttribute("aria-current", "true");
+    else topArea.removeAttribute("aria-current");
+  }
+  if (bottomArea) {
+    if (playing && gameState.currentPlayer === bottom) bottomArea.setAttribute("aria-current", "true");
+    else bottomArea.removeAttribute("aria-current");
+  }
   if (opponentTitle) opponentTitle.dataset.seat = top;
   if (playerTitle) playerTitle.dataset.seat = bottom;
   if (opponentTitle && playing && gameState.currentPlayer === top) {
@@ -1078,15 +1087,15 @@ function updatePlayerHand() {
   const animateDraw = !!drawnTileId && drawKey !== lastAnimatedDrawKey;
   if (animateDraw) lastAnimatedDrawKey = drawKey;
 
-  // En horizontal de móvil la mano es una tira baja junto a su
-  // cabecera: fichas de 64 px de alto como máximo (56 en pantallas
-  // muy bajas), suficientes para tocar sin robar mesa.
+  // En horizontal de móvil tu mano va ancha y centrada sobre el
+  // tapete (0.31.0): fichas de 68 px de alto como máximo (48 en
+  // pantallas muy bajas), suficientes para tocar sin robar mesa.
   const landscapePhone =
     window.innerWidth > window.innerHeight && window.innerHeight <= 600;
   const size = handTileSize(
     domRefs.playerHand,
     hand.length,
-    landscapePhone ? (window.innerHeight <= 340 ? 24 : 27) : 56
+    landscapePhone ? (window.innerHeight <= 340 ? 24 : 34) : 56
   );
   let handHTML = `<div class="player-hand-tiles" style="${handRowStyle(true)}">`;
 
@@ -1243,7 +1252,12 @@ function updatePairsRivals() {
       return `
         <div class="pairs-rival seat-${seat} ${isTurn ? "is-turn" : ""}"
              role="img"
-             aria-label="${escapeHTML(t("ui.manoDe", { quien: label, n: hand.length }))}">
+             ${isTurn ? 'aria-current="true"' : ""}
+             aria-label="${escapeHTML(
+               isTurn
+                 ? `${t("juego.turno", { quien: label })}. ${t("ui.manoDe", { quien: label, n: hand.length })}`
+                 : t("ui.manoDe", { quien: label, n: hand.length })
+             )}">
           <span class="seat-dot" aria-hidden="true"></span>
           <span class="pairs-rival-name">${isTurn ? "▶ " : ""}${escapeHTML(label)}</span>
           <span class="pairs-rival-backs" aria-hidden="true">${backs}</span>

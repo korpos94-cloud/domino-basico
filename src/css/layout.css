@@ -4280,3 +4280,703 @@ body.tile-dragging .empty-board-message.drag-over {
   .draw-phrase { font-size: 0.85rem; }
   .draw-big-btn { min-height: 44px; font-size: 0.95rem; }
 }
+
+/* ============================================
+   ESQUINAS Y ACCIONES DESPLEGABLES (0.30.12)
+   Inspiración de ubicación vista por Petru, sin
+   monedas ni temporizador: cada jugador vive en
+   su esquina con nombre, cuenta y turno marcado
+   con ▶ y borde. Las acciones salen de la
+   columna lateral y quedan tras un botón redondo
+   discreto; solo tapan la mesa mientras están
+   abiertas. La mesa gana todo el ancho.
+   ============================================ */
+.game-container { position: relative; }
+
+/* Cabeceras de mano como insignias de esquina. En
+   individual: oponente arriba a la izquierda y tú
+   abajo a la izquierda. En parejas el compañero
+   pasa arriba a la derecha y los rivales quedan
+   en las esquinas superiores de la mesa. */
+.ai-hand-area .hand-header,
+.player-hand-area .hand-header {
+  align-self: flex-start;
+  width: fit-content;
+  max-width: min(78vw, 320px);
+  padding: 3px 9px;
+  border: 1px solid rgba(var(--border-rgb), 0.75);
+  border-radius: 999px;
+  background: rgba(var(--overlay-rgb), 0.62);
+  box-shadow: 0 2px 8px var(--shadow-color);
+}
+.ai-hand-area .hand-header {
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+}
+.player-hand-area .hand-header {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+}
+.game-container.is-pairs .ai-hand-area .hand-header {
+  order: 2;
+  margin-left: auto;
+  text-align: right;
+}
+.game-container.is-pairs .ai-hand-area .hand-content { order: 1; }
+.ai-hand-area.is-turn .hand-header,
+.player-hand-area.is-turn .hand-header {
+  border: 2px solid var(--accent);
+  background: rgba(var(--accent-rgb), 0.24);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.45), 0 2px 8px var(--shadow-color);
+}
+.pairs-rival {
+  box-shadow: 0 2px 8px var(--shadow-color);
+}
+.pairs-rival.is-turn {
+  background: rgba(var(--accent-rgb), 0.24);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.45), 0 2px 8px var(--shadow-color);
+}
+
+/* Desplegable de acciones: fuera del flujo, en la
+   esquina inferior derecha de la mesa, sin tapar
+   la mano ni la versión visible. */
+.control-panel {
+  position: absolute;
+  grid-column: auto;
+  grid-row: auto;
+  right: 8px;
+  bottom: 8px;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+.control-toggle {
+  pointer-events: auto;
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  padding: 0;
+  border: 2px solid rgba(var(--accent-rgb), 0.72);
+  border-radius: 50%;
+  background: rgba(var(--card-rgb), 0.94);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 5px 16px var(--shadow-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.control-toggle[aria-expanded="true"] {
+  background: var(--btn-primary);
+  color: var(--btn-primary-text);
+}
+.control-toggle:focus-visible,
+.control-panel .control-btn:focus-visible {
+  outline: 3px solid rgba(var(--accent-rgb), 0.9);
+  outline-offset: 2px;
+}
+.control-panel .control-buttons {
+  pointer-events: auto;
+  order: -1;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 6px;
+  width: min(190px, calc(100vw - 24px));
+  max-height: min(62dvh, 340px);
+  overflow-y: auto;
+  padding: 8px;
+  border: 2px solid rgba(var(--accent-rgb), 0.58);
+  border-radius: 16px;
+  background: rgba(var(--card-rgb), 0.97);
+  box-shadow: 0 12px 30px var(--shadow-color);
+}
+.control-panel .control-buttons[hidden] { display: none !important; }
+.control-panel .control-btn {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  min-height: 44px;
+  padding: 8px 12px;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 9px;
+  font-size: 0.92rem;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.control-panel .control-btn .btn-icon {
+  flex: 0 0 auto;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+/* Horizontal: ya no hay columna lateral; top, rival,
+   mesa y tu mano ocupan una sola columna ancha. */
+@media (orientation: landscape) and (max-width: 1000px) and (max-height: 600px) {
+  .game-container {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+  .top-bar,
+  .ai-hand-area,
+  .board-area,
+  .player-hand-area {
+    grid-column: 1;
+  }
+  .top-bar { grid-row: 1; }
+  .ai-hand-area { grid-row: 2; }
+  .board-area { grid-row: 3; }
+  .player-hand-area { grid-row: 4; }
+  .pairs-rivals {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .control-panel {
+    right: 7px;
+    bottom: 7px;
+  }
+  .control-panel .control-buttons {
+    gap: 4px;
+    padding: 6px;
+  }
+  .control-panel .control-btn {
+    min-height: 38px;
+    padding: 6px 10px;
+  }
+  .control-toggle {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    font-size: 1.3rem;
+  }
+  .ai-hand-area .hand-header,
+  .player-hand-area .hand-header {
+    flex: 0 1 auto;
+    flex-basis: auto;
+    max-width: min(34vw, 260px);
+    padding: 2px 8px;
+  }
+  .game-container.is-pairs .ai-hand-area .hand-header {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control-toggle,
+  .control-panel .control-btn {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.game-container.is-dealing .control-toggle,
+.game-container.is-dealing .control-panel .control-buttons {
+  pointer-events: none;
+}
+
+/* ============================================
+   MANO CENTRADA, TURNO FLOTANTE Y ACCIONES
+   EN LA FRANJA SUPERIOR (0.30.13)
+   Petru probando la 0.30.12: las fichas de la
+   mano no quedaban centradas porque la insignia
+   de esquina («Tu mano · 7 fichas») ocupaba
+   sitio en la fila y las fichas se centraban
+   solo en el hueco restante, corridas a la
+   derecha. Ahora las insignias flotan fuera del
+   flujo, en su esquina, y las fichas se centran
+   en todo el ancho. El aviso de turno («La
+   máquina juega. Tu turno.») deja de vivir
+   dentro de la mesa: flota sobre la raya de
+   unión entre la mesa y tu mano, en capa
+   aparte que no captura toques ni desplaza
+   fichas. El botón de funciones sale de la
+   esquina de la mesa (no gustaba ahí) y vive
+   discreto en la franja superior, junto al
+   sonido; el desplegable cae sobre la mesa.
+   ============================================ */
+.ai-hand-area,
+.player-hand-area {
+  position: relative;
+}
+.ai-hand-area .hand-header,
+.player-hand-area .hand-header {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  z-index: 6;
+  pointer-events: none;
+}
+.game-container.is-pairs .ai-hand-area .hand-header {
+  left: auto;
+  right: 6px;
+  margin-left: 0;
+}
+.ai-hand-area .hand-content,
+.player-hand-area .hand-content {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Aviso de turno flotando en la unión mesa/mano:
+   mitad sobre el borde inferior de la mesa y
+   mitad sobre el hueco hasta la mano. */
+.board-area { overflow: visible; }
+.board-area .game-message {
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 50%);
+  z-index: 40;
+  max-width: min(72%, 430px);
+  box-shadow: 0 4px 14px var(--shadow-color);
+  pointer-events: none;
+}
+/* La vista de mesa queda a la izquierda, sin
+   chocar con el aviso centrado. */
+.board-area .board-view-btn { bottom: 8px; }
+
+/* Acciones en la franja superior: botón pequeño
+   junto al sonido; desplegable absoluto que cae
+   sobre la mesa solo mientras está abierto. */
+.top-bar { position: relative; z-index: 60; }
+.top-bar .control-panel {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  z-index: 61;
+  flex: 0 0 auto;
+  display: block;
+  pointer-events: auto;
+}
+.top-bar .control-toggle {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  font-size: 1.25rem;
+  border-width: 1.5px;
+  box-shadow: 0 2px 8px var(--shadow-color);
+}
+.top-bar .control-panel .control-buttons {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  order: 0;
+  z-index: 62;
+}
+
+@media (orientation: landscape) and (max-width: 1000px) and (max-height: 600px) {
+  .ai-hand-area .hand-header,
+  .player-hand-area .hand-header {
+    top: 3px;
+    left: 5px;
+    flex: none;
+    flex-basis: auto;
+  }
+  .game-container.is-pairs .ai-hand-area .hand-header {
+    left: auto;
+    right: 5px;
+  }
+  .ai-hand-area .hand-content,
+  .player-hand-area .hand-content {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+  .board-area .game-message {
+    bottom: 0;
+    max-width: min(56%, 430px);
+  }
+  .top-bar .control-toggle {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    font-size: 1.15rem;
+  }
+}
+
+/* Vertical: las fichas ocupan casi todo el ancho, así que
+   la insignia flotante necesita su franja reservada arriba
+   para no tapar la primera ficha; el centrado horizontal
+   no cambia. En horizontal sobra sitio a los lados. */
+@media (orientation: portrait) {
+  .ai-hand-area { padding-top: 32px; }
+  .player-hand-area { padding-top: 36px; }
+}
+
+/* La mesa va en capa sobre la mano para que el aviso de
+   turno flotante en la unión se vea entero, sin que el
+   borde de la mano lo recorte. */
+.board-area { position: relative; z-index: 5; }
+.player-hand-area { position: relative; z-index: 1; }
+.ai-hand-area { position: relative; z-index: 1; }
+
+/* El panel de acciones heredaba overflow-y:auto de la
+   antigua columna lateral y recortaba el desplegable
+   al vivir en la franja superior. */
+.top-bar .control-panel { overflow: visible; }
+
+/* ============================================
+   FUSIÓN 0.31.0: MENÚ SIMPLE, DISEÑO Y
+   TAPETE ÚNICO (plan aprobado por Petru)
+   Inspiración de ubicación de dos juegos que
+   probó, sin copiar nada: sin monedas, sin
+   anuncios, sin apuestas y sin temporizador.
+   Vertical y horizontal comparten el mismo
+   diseño: misma tarjeta, misma barra inferior
+   de tres secciones (Diseño, Inicio,
+   Próximamente), mismos botones grandes y,
+   en partida, la misma columna sobre un solo
+   tapete. Al girar solo cambia el ancho y
+   algún reparto, no el aspecto.
+   ============================================ */
+
+/* --- Menú: tarjeta con hueco para la barra --- */
+.menu-screen {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 12px 12px 84px;
+}
+.menu-card {
+  max-height: calc(100dvh - 96px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.menu-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.menu-seccion.hidden { display: none !important; }
+.menu-seccion-titulo {
+  margin: 0;
+  text-align: center;
+  font-size: 1.45rem;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+/* Botones grandes y simples para lo importante */
+#seccionInicio .menu-btn,
+#seccionProximamente .menu-btn {
+  min-height: 58px;
+  padding: 15px 16px;
+  font-size: 1.08rem;
+  border-radius: 14px;
+}
+#seccionInicio .menu-buttons { gap: 11px; }
+.menu-secundarios {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+#seccionInicio .menu-btn-secundario {
+  min-height: 52px;
+  padding: 9px 6px;
+  font-size: 0.86rem;
+  line-height: 1.2;
+  flex-direction: column;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+/* Barra inferior de secciones, igual en las dos orientaciones */
+.menu-nav {
+  position: fixed;
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 50;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: min(520px, calc(100vw - 16px));
+  padding: 6px;
+  border: 2px solid rgba(var(--accent-rgb), 0.45);
+  border-radius: 18px;
+  background: rgba(var(--card-rgb), 0.96);
+  box-shadow: 0 10px 28px var(--shadow-color);
+  box-sizing: border-box;
+}
+.menu-nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 54px;
+  padding: 6px 4px;
+  border: 2px solid transparent;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.menu-nav-btn svg { width: 26px; height: 26px; flex: 0 0 auto; }
+.menu-nav-btn.is-activa {
+  background: rgba(var(--accent-rgb), 0.28);
+  border-color: rgba(var(--accent-rgb), 0.85);
+  color: var(--text-primary);
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+.menu-nav-btn:focus-visible,
+.diseno-opcion:focus-visible {
+  outline: 3px solid rgba(var(--accent-rgb), 0.9);
+  outline-offset: 2px;
+}
+/* La versión sigue visible abajo a la derecha, sobre la barra */
+body:has(.menu-screen:not(.hidden)) .version-juego {
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  z-index: 51;
+}
+
+/* --- Diseño: fondos, fichas y avatares gratis --- */
+.diseno-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.diseno-grupo h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  color: var(--accent-soft);
+}
+.diseno-nota {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+  text-align: center;
+}
+.diseno-opciones {
+  display: grid;
+  gap: 8px;
+}
+.diseno-fondos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.diseno-fichas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.diseno-avatares { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.diseno-opcion {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 76px;
+  padding: 9px 5px;
+  border: 2px solid rgba(var(--accent-rgb), 0.35);
+  border-radius: 14px;
+  background: rgba(var(--overlay-rgb), 0.6);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.diseno-opcion.is-elegida {
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.26);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.45);
+}
+.diseno-marca {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--success);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 22px;
+  text-align: center;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+}
+.diseno-muestra {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 84px;
+  height: 42px;
+  border-radius: 9px;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+.diseno-muestra .fondo-ficha {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 15px;
+  height: 30px;
+  transform: translate(-50%, -50%);
+  border-radius: 3px;
+  background: #fff8e7;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+.fondo-clasico { background: linear-gradient(160deg, #1d7a47, #14532d); }
+.fondo-madera { background: repeating-linear-gradient(92deg, #7a4a2b 0 9px, #6e4525 9px 18px); }
+.fondo-oscuro { background: linear-gradient(160deg, #24344f, #0f172a); }
+.fondo-navidad { background: radial-gradient(circle at 22% 28%, #ff6b6b 0 3px, transparent 4px), radial-gradient(circle at 78% 68%, #ffe08a 0 3px, transparent 4px), linear-gradient(160deg, #0d4726, #3d0d12); }
+.ficha-muestra {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: #fff8e7;
+  color: #26302b;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.avatar-muestra { display: block; width: 46px; height: 46px; }
+.avatar-muestra svg { width: 100%; height: 100%; display: block; }
+.player-avatar {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+}
+.player-avatar svg { width: 100%; height: 100%; display: block; }
+.player-avatar:empty { display: none; }
+
+/* Horizontal: el mismo menú, solo más ancho y modos en dos
+   columnas para que quepa sin bajar. Barra y botones iguales. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .menu-screen { padding: 8px 12px 80px; }
+  .menu-card {
+    display: flex;
+    flex-direction: column;
+    width: min(680px, 100%);
+    max-width: 680px;
+    max-height: calc(100dvh - 88px);
+    padding: 10px 18px;
+  }
+  .menu-seccion { width: 100%; }
+  .menu-seccion { gap: 8px; }
+  .menu-title { font-size: 1.3rem; align-self: stretch; text-align: center; }
+  /* En horizontal la bienvenida se aparta para que los modos
+     quepan sin bajar; el diseño es el mismo. */
+  .menu-welcome { display: none; }
+  #seccionProximamente .menu-welcome { display: block; align-self: stretch; }
+  #seccionInicio .menu-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  #seccionInicio .menu-btn { min-height: 44px; padding: 9px 12px; font-size: 0.98rem; }
+  #btnContinue, #btnPlayAi, .menu-secundarios { grid-column: 1 / -1; }
+  #seccionInicio .menu-btn-secundario { min-height: 40px; flex-direction: row; }
+  #seccionInicio .setting-row select { min-height: 36px; }
+  #seccionInicio .setting-row { grid-column: 1 / -1; }
+  .diseno-opcion { min-height: 64px; }
+  .menu-nav-btn { min-height: 50px; }
+  .menu-nav-btn svg { width: 23px; height: 23px; }
+}
+
+/* --- Partida: un solo tapete para todo ---
+   Las manos dejan de ser bandejas con borde propio y viven
+   sobre la misma superficie que la cadena: el fondo del
+   tapete del tema cubre rival, mesa y tu mano sin costuras
+   ni marcos entre zonas. La franja superior sigue aparte.
+   El tapete no encoge: gana el alto que antes ocupaban los
+   bordes y huecos entre bandejas. */
+.game-container {
+  background: var(--mat-bg);
+  padding: 5px;
+  gap: 0;
+}
+.ai-hand-area,
+.board-area,
+.player-hand-area {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.board-area::before {
+  inset: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+/* Navidad: su decoración sigue sobre toda la mesa; el marco
+   dorado pasa a rodear el tapete entero, no solo la cadena. */
+:root[data-theme='navidad'] .board-area {
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+:root[data-theme='navidad'] .game-container {
+  outline: 2px solid #8f1616;
+  outline-offset: -7px;
+  box-shadow: inset 0 0 0 3px #d4af37;
+}
+/* Sin bandeja, el turno se marca en la insignia de esquina
+   (borde, ▶ y fondo), no con un marco alrededor de la mano. */
+.ai-hand-area.is-turn,
+.player-hand-area.is-turn {
+  border-color: transparent;
+  box-shadow: none;
+}
+/* Mano del rival asomando: solo la parte baja de los dorsos,
+   lo justo para contarlas, con su cuenta en la insignia.
+   Ocupa poco alto y ese alto pasa a la mesa. */
+.ai-hand-area {
+  padding: 30px 8px 0;
+  overflow: hidden;
+}
+.ai-hand-area .hand-content {
+  height: 34px;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.ai-hand-area .hand-content:has(.empty-hand) { height: auto; }
+.ai-hand-area .empty-hand { padding: 2px 10px; }
+.ai-hand-area .hand-header { top: 3px; }
+/* Tu mano ancha y centrada sobre el tapete, sin bandeja. */
+.player-hand-area { padding: 34px 6px 8px; }
+.player-hand-area .hand-header { top: 3px; }
+@media (orientation: landscape) and (max-width: 1000px) and (max-height: 600px) {
+  .game-container { padding: 4px; gap: 0; }
+  .ai-hand-area { padding: 26px 8px 0; }
+  .ai-hand-area .hand-content { height: 20px; }
+  .player-hand-area { padding: 26px 6px 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-nav-btn,
+  .diseno-opcion { transition: none !important; animation: none !important; }
+}

@@ -19,6 +19,58 @@ en cada subida.
 
 ## Versiones
 
+### 0.31.0 — 30 de diciembre de 2026
+
+Menú nuevo y simple, con tres secciones abajo: «Diseño»,
+«Inicio» y «Próximamente». En Inicio están los modos de juego
+en botones grandes, continuar partida, cómo se juega, las
+estadísticas y un botón de «Ajustes adicionales» con todo lo
+demás (reglas, sonido, pantalla completa, idioma y funciones
+especiales). En Diseño se eligen gratis, sin monedas, el fondo
+(los temas de siempre), el aspecto de las fichas y un avatar
+dibujado por código que se ve junto a tu nombre en la partida.
+El 1 contra 1 online pasa a «Próximamente», porque aún no está.
+Vertical y horizontal se ven igual: misma tarjeta, misma barra
+inferior y mismos botones; al girar solo cambia el ancho.
+
+En partida, la mesa es ahora un solo tapete: tus fichas y las
+del rival viven sobre la misma superficie que la cadena, sin
+bandejas ni marcos entre zonas. Tu mano va ancha y centrada
+abajo; la del rival solo asoma lo justo para contar sus fichas,
+con su cuenta en la insignia de la esquina, y ese sitio que
+sobra pasa a la mesa. Se mantiene todo lo demás: insignias de
+esquina, aviso de turno flotante, botón de funciones en la
+franja superior, accesibilidad y versión visible.
+
+### 0.30.13 — 30 de diciembre de 2026
+
+Correcciones de ubicación (Petru probando la 0.30.12): las
+fichas de la mano no quedaban centradas porque la insignia
+de esquina ocupaba sitio en la fila; ahora las insignias
+flotan fuera del flujo y las fichas se centran en todo el
+ancho, en tu mano y en la del rival. El aviso de turno
+(«La máquina juega. Tu turno.») flota en capa aparte sobre
+la raya de unión entre la mesa y tu mano, sin capturar
+toques ni desplazar fichas. El botón de funciones sale de
+la esquina de la mesa y vive discreto en la franja
+superior, junto al sonido; el desplegable cae sobre la
+mesa solo mientras está abierto. Solo local.
+
+### 0.30.12 — 30 de diciembre de 2026
+
+Pantalla completa opcional en Ajustes, apagada por defecto y
+en los seis idiomas: al activarla se oculta la barra de
+estado del teléfono; si el navegador exige un toque, se pide
+al empezar o continuar la partida. Jugadores en las esquinas
+también en los modos individuales —oponente arriba, tú abajo,
+compañero y rivales en parejas— con nombre, fichas restantes
+y turno marcado con ▶ y borde, sin quitar espacio a la mesa.
+Pista, Deshacer, Reiniciar y Rendirse dejan la columna lateral:
+viven tras un botón redondo discreto en la esquina, se
+despliegan sobre la mesa solo mientras están abiertos y se
+cierran tocando fuera, con Escape o al elegir una acción; la
+mesa gana todo el ancho en horizontal. Solo local.
+
 ### 0.30.11 — 30 de diciembre de 2026
 
 Todos los sonidos mejorados y adaptados por tema (Petru).

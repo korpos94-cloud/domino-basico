@@ -72,6 +72,13 @@
     <!-- ================= PANTALLA DE INICIO ================= -->
     <section class="menu-screen" id="menuScreen">
       <div class="menu-card">
+        <!-- Menú simple de tres secciones (0.31.0): Diseño,
+             Inicio (jugar) y Próximamente, con barra inferior.
+             Todo lo de antes sigue alcanzable: modos y continuar
+             en Inicio, fondos/fichas/avatares en Diseño, y el
+             resto tras «Ajustes adicionales». Sin monedas, sin
+             anuncios y sin temporizador de turno. -->
+        <div class="menu-seccion" id="seccionInicio">
         <h1 class="menu-title"><button type="button" class="menu-dice" id="menuDice" data-i18n-aria-label="dado.clasico" aria-label="Pulsar el dado"><svg class="dice-original" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="diceTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3eee3"/></linearGradient><linearGradient id="diceLeft" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#e9e1d2"/></linearGradient><linearGradient id="diceRight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f1e5"/><stop offset="1" stop-color="#ddd2bf"/></linearGradient></defs><path d="M32 5 52 16q4 2 0 5L32 32 12 21q-4-3 0-5Z" fill="url(#diceTop)"/><path d="M12 21l20 11v23q0 5-5 3L14 50Q9 47 9 41V25q0-5 3-4Z" fill="url(#diceLeft)"/><path d="M52 21 32 32v23q0 5 5 3l13-8q5-3 5-9V25q0-5-3-4Z" fill="url(#diceRight)"/><g fill="#26302b"><ellipse cx="18" cy="32" rx="3.2" ry="4.4" transform="rotate(-18 18 32)"/><ellipse cx="24" cy="47" rx="3.2" ry="4.4" transform="rotate(-18 24 47)"/><ellipse cx="46" cy="32" rx="3.2" ry="4.4" transform="rotate(18 46 32)"/><ellipse cx="40" cy="41" rx="3.2" ry="4.4" transform="rotate(18 40 41)"/><ellipse cx="34" cy="50" rx="3" ry="4.2" transform="rotate(18 34 50)"/></g><ellipse class="dice-red-dot" cx="32" cy="18" rx="5.2" ry="3.6" fill="#ef2323"/><g class="dice-bauble-detail" aria-hidden="true"><path d="M27.4 17.2q4.6 2.7 9.2 0" fill="none" stroke="#ffe08a" stroke-width="1"/><rect x="30.7" y="14.7" width="2.6" height="1.5" rx=".4" fill="#f2c94c"/><ellipse cx="30.2" cy="16.7" rx="1.2" ry=".7" fill="#ffffff" opacity=".9"/></g></svg></button> <span data-i18n="menu.titulo"></span></h1>
         <p class="menu-welcome" data-i18n="menu.bienvenida"></p>
         <p class="sr-only" id="dadoLive" aria-live="polite"></p>
@@ -108,14 +115,11 @@
             <span aria-hidden="true">🧱</span> <span data-i18n="menu.blockLocal"></span>
           </button>
 
-          <button class="menu-btn menu-btn-disabled" id="btnPlayOnline" disabled>
-            <span aria-hidden="true">🌐</span> <span data-i18n="menu.online"></span>
-            <span class="menu-badge" data-i18n="menu.proximamente"></span>
-          </button>
-
-          <button class="menu-btn" id="btnSettings"><span aria-hidden="true">⚙️</span> <span data-i18n="menu.ajustes"></span></button>
-          <button class="menu-btn" id="btnHowTo"><span aria-hidden="true">❓</span> <span data-i18n="menu.comoSeJuega"></span></button>
-          <button class="menu-btn" id="btnStats" aria-controls="statsPanel" aria-expanded="false"><span aria-hidden="true">📊</span> <span data-i18n="menu.estadisticas"></span></button>
+          <div class="menu-secundarios">
+            <button class="menu-btn menu-btn-secundario" id="btnHowTo"><span aria-hidden="true">❓</span> <span data-i18n="menu.comoSeJuega"></span></button>
+            <button class="menu-btn menu-btn-secundario" id="btnStats" aria-controls="statsPanel" aria-expanded="false"><span aria-hidden="true">📊</span> <span data-i18n="menu.estadisticas"></span></button>
+            <button class="menu-btn menu-btn-secundario" id="btnSettings" aria-controls="settingsPanel" aria-expanded="false"><span aria-hidden="true">⚙️</span> <span data-i18n="menu.ajustesAdicionales"></span></button>
+          </div>
         </div>
 
         <!-- Ajustes -->
@@ -248,6 +252,12 @@
           </div>
 
           <div class="setting-row">
+            <label for="setFullscreen"><span data-i18n="ajustes.pantallaCompleta"></span></label>
+            <input type="checkbox" id="setFullscreen" aria-describedby="fullscreenNote" />
+          </div>
+          <p class="setting-note" id="fullscreenNote" data-i18n="ajustes.pantallaCompletaNota"></p>
+
+          <div class="setting-row">
             <label for="setColorblind"><span data-i18n="ajustes.daltonismo"></span></label>
             <!-- Botón ? de leyenda (0.26.5, idea de Petru): patrón
                  reutilizable, data-ayuda dice qué leyenda abre. -->
@@ -325,7 +335,61 @@
           <p class="stats-live" id="statsLive" aria-live="polite"></p>
           <button class="menu-btn stats-delete-btn hidden" id="btnDeleteStats"><span aria-hidden="true">🗑️</span> <span data-i18n="estadisticas.borrar"></span></button>
         </div>
+        </div>
+
+        <!-- Diseño (0.31.0): fondos, fichas y avatares, todo
+             gratis y dibujado por código. Los botones los rellena
+             el módulo con el idioma y la elección guardada. -->
+        <div class="menu-seccion hidden" id="seccionDiseno">
+          <h2 class="menu-seccion-titulo" data-i18n="menu.seccionDiseno"></h2>
+          <div class="diseno-grupo">
+            <h3 data-i18n="ajustes.fondos"></h3>
+            <p class="diseno-nota" data-i18n="ajustes.fondosNota"></p>
+            <div class="diseno-opciones diseno-fondos" id="opcionesFondo"></div>
+          </div>
+          <div class="diseno-grupo">
+            <h3 data-i18n="ajustes.aspectoFichas"></h3>
+            <div class="diseno-opciones diseno-fichas" id="opcionesFicha"></div>
+          </div>
+          <div class="diseno-grupo">
+            <h3 data-i18n="ajustes.avatares"></h3>
+            <p class="diseno-nota" data-i18n="ajustes.avataresNota"></p>
+            <div class="diseno-opciones diseno-avatares" id="opcionesAvatar"></div>
+          </div>
+        </div>
+
+        <!-- Próximamente (0.31.0): lo que aún no está, dicho
+             claro y sin prometer fechas. -->
+        <div class="menu-seccion hidden" id="seccionProximamente">
+          <h2 class="menu-seccion-titulo" data-i18n="menu.proximamente"></h2>
+          <p class="menu-welcome" data-i18n="menu.proximamenteNota"></p>
+          <div class="menu-buttons">
+            <button class="menu-btn menu-btn-disabled" id="btnPlayOnline" disabled>
+              <span aria-hidden="true">🌐</span> <span data-i18n="menu.online"></span>
+              <span class="menu-badge" data-i18n="menu.proximamente"></span>
+            </button>
+          </div>
+          <p class="diseno-nota" data-i18n="menu.onlineNota"></p>
+        </div>
       </div>
+
+      <!-- Barra inferior de secciones: misma en vertical y en
+           horizontal, para que al girar el teléfono se reconozca
+           el mismo menú. -->
+      <nav class="menu-nav" data-i18n-aria-label="menu.seccionesEtiqueta" aria-label="Secciones del menú">
+        <button type="button" class="menu-nav-btn" data-seccion="diseno" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="3.2" fill="#2e9e5b"/><circle cx="16.5" cy="6" r="2.6" fill="#e0a458"/><circle cx="8" cy="16.5" r="2.6" fill="#5b8dd9"/><circle cx="16.5" cy="15.5" r="3.2" fill="#c94f4f"/></svg>
+          <span data-i18n="menu.seccionDiseno"></span>
+        </button>
+        <button type="button" class="menu-nav-btn is-activa" data-seccion="inicio" aria-pressed="true" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="2.5" width="10" height="19" rx="2.4" fill="#fff8e7" stroke="#26302b" stroke-width="1.4"/><line x1="8.5" y1="12" x2="15.5" y2="12" stroke="#26302b" stroke-width="1.2"/><circle cx="10" cy="7" r="1.5" fill="#26302b"/><circle cx="14" cy="7" r="1.5" fill="#26302b"/><circle cx="12" cy="16.8" r="1.5" fill="#c0272d"/></svg>
+          <span data-i18n="menu.seccionInicio"></span>
+        </button>
+        <button type="button" class="menu-nav-btn" data-seccion="proximamente" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.5 5.6 6 .7-4.4 4.1 1.2 5.9L12 16.4l-5.3 2.9 1.2-5.9L3.5 9.3l6-.7Z" fill="#f2c94c" stroke="#8a6d1a" stroke-width="1.1" stroke-linejoin="round"/></svg>
+          <span data-i18n="menu.proximamente"></span>
+        </button>
+      </nav>
     </section>
 
     <!-- ================= PANTALLA DE JUEGO ================= -->
@@ -341,6 +405,39 @@
           <span class="score-side opponent-score"><span id="opponentScoreLabel"></span> <strong class="stat-value" id="opponentScore">0</strong></span>
         </span>
         <button class="icon-btn" id="btnSound" data-i18n-title="juego.sonidoTitulo">🔊</button>
+      <!-- Acciones de partida desplegables (0.30.13): botón
+           discreto en la franja superior, junto al sonido;
+           al abrirse flotan sobre la mesa y al tocar fuera
+           se cierran, sin quitarle ancho ni tapar la mano. -->
+      <div class="control-panel" id="controlPanel">
+        <button
+          type="button"
+          class="control-toggle"
+          id="btnControlToggle"
+          aria-controls="controlButtons"
+          aria-expanded="false"
+          data-i18n-aria-label="juego.accionesAbrir"
+          aria-label="Abrir acciones de partida"
+        ><span aria-hidden="true">⋯</span></button>
+        <div class="control-buttons" id="controlButtons" hidden>
+          <button class="control-btn btn-hint" id="btn-hint">
+            <span class="btn-icon" aria-hidden="true">💡</span>
+            <span class="btn-text" data-i18n="juego.pista"></span>
+          </button>
+          <button class="control-btn btn-undo" id="btn-undo" disabled data-i18n-title="juego.deshacerTitulo">
+            <span class="btn-icon" aria-hidden="true">↩️</span>
+            <span class="btn-text" data-i18n="juego.deshacer"></span>
+          </button>
+          <button class="control-btn btn-reset" id="btnResetMatch" data-i18n-title="juego.reiniciarTitulo">
+            <span class="btn-icon" aria-hidden="true">🔄</span>
+            <span class="btn-text" data-i18n="juego.reiniciar"></span>
+          </button>
+          <button class="control-btn btn-surrender" id="btnSurrender" data-i18n-title="juego.rendirseTitulo">
+            <span class="btn-icon" aria-hidden="true">🏳️</span>
+            <span class="btn-text" data-i18n="juego.rendirse"></span>
+          </button>
+        </div>
+      </div>
       </div>
 
       <!-- Mano del rival, resumida: fichas boca abajo y su número -->
@@ -389,33 +486,13 @@
       <!-- Tu mano, abajo -->
       <section class="player-hand-area" id="playerHandArea">
         <div class="hand-header">
+          <span class="player-avatar" id="playerAvatar" aria-hidden="true"></span>
           <h3 class="hand-title" id="playerTitle" data-i18n="ui.tuMano"></h3>
           <div class="hand-count" id="playerCount"></div>
         </div>
         <div class="hand-content" id="playerHand"></div>
       </section>
 
-      <!-- Barra inferior mínima -->
-      <footer class="control-panel" id="controlPanel">
-        <div class="control-buttons">
-          <button class="control-btn btn-hint" id="btn-hint">
-            <span class="btn-icon" aria-hidden="true">💡</span>
-            <span class="btn-text" data-i18n="juego.pista"></span>
-          </button>
-          <button class="control-btn btn-undo" id="btn-undo" disabled data-i18n-title="juego.deshacerTitulo">
-            <span class="btn-icon" aria-hidden="true">↩️</span>
-            <span class="btn-text" data-i18n="juego.deshacer"></span>
-          </button>
-          <button class="control-btn btn-reset" id="btnResetMatch" data-i18n-title="juego.reiniciarTitulo">
-            <span class="btn-icon" aria-hidden="true">🔄</span>
-            <span class="btn-text" data-i18n="juego.reiniciar"></span>
-          </button>
-          <button class="control-btn btn-surrender" id="btnSurrender" data-i18n-title="juego.rendirseTitulo">
-            <span class="btn-icon" aria-hidden="true">🏳️</span>
-            <span class="btn-text" data-i18n="juego.rendirse"></span>
-          </button>
-        </div>
-      </footer>
     </div>
 
     <!-- Pantalla de pasar el teléfono (1 contra 1 local) -->
@@ -534,11 +611,13 @@
         shuffle: true,
         markLastTile: true,
         boardView: 'full',
+        fullscreen: false,
         theme: 'clasico',
         navidadDesbloqueado: false,
         colorblind: false,
         tileStyle: 'clasicas',
         tileNumberSize: 1,
+        avatar: 'estrella',
         // La primera vez se detecta el idioma del teléfono; si
         // no es uno de los seis, español. Luego manda lo guardado.
         language: detectarIdioma()
@@ -577,7 +656,8 @@
             boardView: ['full', 'large'],
             theme: ['clasico', 'madera', 'oscuro', 'navidad'],
             tileStyle: ['clasicas', 'puntos-numero', 'solo-numeros'],
-            tileNumberSize: [0.85, 1, 1.25]
+            tileNumberSize: [0.85, 1, 1.25],
+            avatar: ['estrella', 'luna', 'sol', 'hoja', 'ola', 'rombo', 'corona', 'ficha']
           }
           const clean = { ...DEFAULT_SETTINGS }
           for (const [key, allowed] of Object.entries(valid)) {
@@ -588,6 +668,7 @@
           if (typeof saved.shuffle === 'boolean') clean.shuffle = saved.shuffle
           if (typeof saved.markLastTile === 'boolean') clean.markLastTile = saved.markLastTile
           if (typeof saved.colorblind === 'boolean') clean.colorblind = saved.colorblind
+          if (typeof saved.fullscreen === 'boolean') clean.fullscreen = saved.fullscreen
           if (typeof saved.navidadDesbloqueado === 'boolean') clean.navidadDesbloqueado = saved.navidadDesbloqueado
           // Sin desbloquear, el tema oculto no existe para el jugador.
           if (clean.theme === 'navidad' && !clean.navidadDesbloqueado) clean.theme = 'clasico'
@@ -1075,15 +1156,22 @@
 
       // ---------- Menú ----------
       function bindMenu() {
-        $('btnPlayAi').addEventListener('click', () => { sfx('start'); startMatch('ai') })
-        $('btnPlayLocal').addEventListener('click', () => { sfx('start'); startMatch('local') })
-        $('btnPlayPairs').addEventListener('click', () => { sfx('start'); startMatch('pairs') })
-        $('btnPlayBlock').addEventListener('click', () => { sfx('start'); startMatch('block') })
-        $('btnPlayBlockLocal').addEventListener('click', () => { sfx('start'); startMatch('block-local') })
-        $('btnContinue').addEventListener('click', () => { sfx('start'); continueMatch() })
+        document.querySelectorAll('.menu-nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => mostrarSeccion(btn.dataset.seccion))
+        })
+        $('btnPlayAi').addEventListener('click', () => { sfx('start'); applyFullscreenPreference(); startMatch('ai') })
+        $('btnPlayLocal').addEventListener('click', () => { sfx('start'); applyFullscreenPreference(); startMatch('local') })
+        $('btnPlayPairs').addEventListener('click', () => { sfx('start'); applyFullscreenPreference(); startMatch('pairs') })
+        $('btnPlayBlock').addEventListener('click', () => { sfx('start'); applyFullscreenPreference(); startMatch('block') })
+        $('btnPlayBlockLocal').addEventListener('click', () => { sfx('start'); applyFullscreenPreference(); startMatch('block-local') })
+        $('btnContinue').addEventListener('click', () => { sfx('start'); applyFullscreenPreference(); continueMatch() })
         $('btnSettings').addEventListener('click', () => {
           const panel = $('settingsPanel')
           panel.classList.toggle('hidden')
+          $('btnSettings').setAttribute(
+            'aria-expanded',
+            String(!panel.classList.contains('hidden'))
+          )
           sfx(panel.classList.contains('hidden') ? 'panelClose' : 'panelOpen')
           $('howtoPanel').classList.add('hidden')
           hideStatsPanel()
@@ -1254,6 +1342,16 @@
           applyBoardView(e.target.value)
         })
 
+        // Pantalla completa opcional: apagada por defecto y
+        // cambiable siempre. El navegador solo la concede tras
+        // un toque, así que se pide aquí y al empezar partida.
+        $('setFullscreen').addEventListener('change', (e) => {
+          settings.fullscreen = e.target.checked
+          saveSettings()
+          if (settings.fullscreen) applyFullscreenPreference()
+          else exitFullscreen()
+        })
+
         // Tema visual: igual que la vista, solo cambia colores,
         // así que también se puede cambiar en mitad de la partida.
         $('setTheme').addEventListener('change', (e) => {
@@ -1317,6 +1415,7 @@
         if (select) select.value = settings.theme
         // El ambiente musical sigue al tema visual.
         audioManager?.setMusicTheme(settings.theme)
+        renderDiseno()
       }
 
       // La barra del navegador sigue al tema (antes se quedaba en el
@@ -1365,8 +1464,138 @@
           sizeRow.classList.toggle('hidden', settings.tileStyle !== 'solo-numeros')
         }
         updateUI()
+        renderDiseno()
       }
 
+      // ---------- Menú de tres secciones y Diseño (0.31.0) ----------
+      // Diseño, Inicio y Próximamente comparten tarjeta y barra
+      // inferior en vertical y en horizontal. En Diseño todo es
+      // gratis: fondos (los temas de siempre), aspecto de las
+      // fichas (el ajuste de siempre) y avatares dibujados por
+      // código que se ven junto a tu nombre en la partida.
+      const AVATARES = [
+        { id: 'estrella', clave: 'ajustes.avatarEstrella', fondo: '#1d3557', dibujo: '<path d="M24 9l4.4 9.6 10.5 1.2-7.8 7.1 2.1 10.3L24 32l-9.2 5.2 2.1-10.3-7.8-7.1 10.5-1.2Z" fill="#f2c94c" stroke="#8a6d1a" stroke-width="1.4" stroke-linejoin="round"/>' },
+        { id: 'luna', clave: 'ajustes.avatarLuna', fondo: '#2b2d5c', dibujo: '<path d="M31 8a15 15 0 1 0 9 24A17 17 0 0 1 31 8Z" fill="#ffe9a8"/><circle cx="36" cy="13" r="2" fill="#ffffff"/>' },
+        { id: 'sol', clave: 'ajustes.avatarSol', fondo: '#7ec8e3', dibujo: '<g stroke="#e08a00" stroke-width="2.6" stroke-linecap="round"><path d="M24 6v5M24 37v5M6 24h5M37 24h5M11 11l3.5 3.5M33.5 33.5L37 37M37 11l-3.5 3.5M14.5 33.5L11 37"/></g><circle cx="24" cy="24" r="9" fill="#ffd93b" stroke="#e08a00" stroke-width="1.6"/>' },
+        { id: 'hoja', clave: 'ajustes.avatarHoja', fondo: '#dff2e2', dibujo: '<path d="M38 10C24 12 13 20 12 34c-.2 3 1 4 4 4 13-1 21-12 22-28Z" fill="#2e9e5b"/><path d="M15 35C20 27 28 19 36 13" fill="none" stroke="#14532d" stroke-width="2.2" stroke-linecap="round"/>' },
+        { id: 'ola', clave: 'ajustes.avatarOla', fondo: '#dceffb', dibujo: '<path d="M6 30c6-9 12-9 18 0s12 9 18 0v8c-6 5-12 5-18 0s-12-5-18 0Z" fill="#2f7fc4"/><path d="M6 20c6-9 12-9 18 0s12 9 18 0" fill="none" stroke="#2f7fc4" stroke-width="3.4" stroke-linecap="round"/>' },
+        { id: 'rombo', clave: 'ajustes.avatarRombo', fondo: '#efe3f7', dibujo: '<path d="M24 7l13 17-13 17L11 24Z" fill="#8e5bb5" stroke="#5b3580" stroke-width="1.6" stroke-linejoin="round"/><path d="M24 7l6 17-6 17-6-17Z" fill="#b98ad9"/>' },
+        { id: 'corona', clave: 'ajustes.avatarCorona', fondo: '#7a1f2b', dibujo: '<path d="M9 35l-2-17 10 8 7-13 7 13 10-8-2 17Z" fill="#f2c94c" stroke="#8a6d1a" stroke-width="1.5" stroke-linejoin="round"/><rect x="10" y="35" width="28" height="4.5" rx="2" fill="#e0a458"/>' },
+        { id: 'ficha', clave: 'ajustes.avatarFicha', fondo: '#17663c', dibujo: '<rect x="16" y="6" width="16" height="36" rx="3.5" fill="#fff8e7" stroke="#26302b" stroke-width="1.6"/><line x1="18.5" y1="24" x2="29.5" y2="24" stroke="#26302b" stroke-width="1.4"/><circle cx="20.5" cy="13" r="2.2" fill="#26302b"/><circle cx="27.5" cy="13" r="2.2" fill="#26302b"/><circle cx="24" cy="33" r="2.4" fill="#c0272d"/>' }
+      ]
+
+      function avatarSvg(id) {
+        const avatar = AVATARES.find((a) => a.id === id) || AVATARES[0]
+        return (
+          '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">' +
+          `<circle cx="24" cy="24" r="23" fill="${avatar.fondo}"/>` +
+          avatar.dibujo +
+          '</svg>'
+        )
+      }
+
+      function pintarAvatar() {
+        const hueco = $('playerAvatar')
+        if (hueco) hueco.innerHTML = avatarSvg(settings.avatar)
+      }
+
+      function aplicarAvatar(id) {
+        if (!AVATARES.some((a) => a.id === id)) return
+        settings.avatar = id
+        saveSettings()
+        pintarAvatar()
+        renderDiseno()
+      }
+
+      function mostrarSeccion(nombre, sinSonido) {
+        const secciones = {
+          diseno: 'seccionDiseno',
+          inicio: 'seccionInicio',
+          proximamente: 'seccionProximamente'
+        }
+        if (!secciones[nombre]) nombre = 'inicio'
+        for (const [clave, id] of Object.entries(secciones)) {
+          $(id)?.classList.toggle('hidden', clave !== nombre)
+        }
+        document.querySelectorAll('.menu-nav-btn').forEach((btn) => {
+          const activa = btn.dataset.seccion === nombre
+          btn.classList.toggle('is-activa', activa)
+          btn.setAttribute('aria-pressed', String(activa))
+          if (activa) btn.setAttribute('aria-current', 'page')
+          else btn.removeAttribute('aria-current')
+        })
+        if (!sinSonido) sfx('panelOpen')
+        document.querySelector('.menu-card')?.scrollTo({ top: 0 })
+      }
+
+      // Rellena fondos, fichas y avatares con la elección actual
+      // marcada (borde, ✓ y aria-pressed: no solo color). Se
+      // repinta al cambiar idioma, tema, aspecto o avatar.
+      function renderDiseno() {
+        const fondos = $('opcionesFondo')
+        const fichas = $('opcionesFicha')
+        const avatares = $('opcionesAvatar')
+        if (!fondos || !fichas || !avatares) return
+        const boton = (clase, elegido, etiqueta, interior) =>
+          `<button type="button" class="diseno-opcion ${clase}${elegido ? ' is-elegida' : ''}" aria-pressed="${elegido}" aria-label="${etiqueta}">${interior}<span class="diseno-nombre">${etiqueta}</span>${elegido ? '<span class="diseno-marca" aria-hidden="true">✓</span>' : ''}</button>`
+        const temas = [
+          ['clasico', 'ajustes.temaClasico'],
+          ['madera', 'ajustes.temaMadera'],
+          ['oscuro', 'ajustes.temaOscuro']
+        ]
+        if (settings.navidadDesbloqueado) temas.push(['navidad', 'ajustes.temaNavidad'])
+        fondos.innerHTML = temas
+          .map(([valor, clave]) =>
+            boton(
+              'diseno-fondo',
+              settings.theme === valor,
+              t(clave),
+              `<span class="diseno-muestra fondo-${valor}" aria-hidden="true"><span class="fondo-ficha"></span></span>`
+            ).replace('<button ', `<button data-fondo="${valor}" `)
+          )
+          .join('')
+        fondos.querySelectorAll('[data-fondo]').forEach((btn) =>
+          btn.addEventListener('click', () => { sfx('tick'); applyTheme(btn.dataset.fondo) })
+        )
+        const aspectos = [
+          ['clasicas', 'ajustes.aspectoClasicas', '● ●'],
+          ['puntos-numero', 'ajustes.aspectoPuntosNumero', '● 6'],
+          ['solo-numeros', 'ajustes.aspectoSoloNumeros', '6 · 3']
+        ]
+        fichas.innerHTML = aspectos
+          .map(([valor, clave, muestra]) =>
+            boton(
+              'diseno-ficha-opcion',
+              settings.tileStyle === valor,
+              t(clave),
+              `<span class="ficha-muestra" aria-hidden="true">${muestra}</span>`
+            ).replace('<button ', `<button data-aspecto="${valor}" `)
+          )
+          .join('')
+        fichas.querySelectorAll('[data-aspecto]').forEach((btn) =>
+          btn.addEventListener('click', () => {
+            sfx('tick')
+            applyTileStyle(btn.dataset.aspecto, settings.tileNumberSize)
+          })
+        )
+        avatares.innerHTML = AVATARES.map((avatar) =>
+          boton(
+            'diseno-avatar-opcion',
+            settings.avatar === avatar.id,
+            t('ajustes.avatarEtiqueta', { nombre: t(avatar.clave) }),
+            `<span class="avatar-muestra" aria-hidden="true">${avatarSvg(avatar.id)}</span>`
+          )
+            .replace('<button ', `<button data-avatar="${avatar.id}" `)
+            .replace(
+              `<span class="diseno-nombre">${t('ajustes.avatarEtiqueta', { nombre: t(avatar.clave) })}</span>`,
+              `<span class="diseno-nombre">${t(avatar.clave)}</span>`
+            )
+        ).join('')
+        avatares.querySelectorAll('[data-avatar]').forEach((btn) =>
+          btn.addEventListener('click', () => { sfx('tick'); aplicarAvatar(btn.dataset.avatar) })
+        )
+        pintarAvatar()
+      }
 
       // Tema oculto tras código (cerradura de juguete, idea de
       // Petru): sin desbloquear no aparece en el selector ni se
@@ -1385,6 +1614,7 @@
         if (!settings.navidadDesbloqueado && opt) opt.remove()
         select.value = settings.theme
         $('specialRow')?.classList.toggle('hidden', settings.navidadDesbloqueado)
+        renderDiseno()
       }
 
       function intentarDesbloqueo() {
@@ -1443,6 +1673,7 @@
         setTileStyle(settings.tileStyle, settings.tileNumberSize)
         $('setBoardView').value = settings.boardView
         setBoardView(settings.boardView)
+        $('setFullscreen').checked = settings.fullscreen
         document.documentElement.dataset.theme = settings.theme
         applyThemeColor()
         $('setTheme').value = settings.theme
@@ -1458,6 +1689,7 @@
         if (languageSelect && languageSelect.options.length) {
           languageSelect.value = settings.language
         }
+        renderDiseno()
       }
 
       function hideStatsPanel() {
@@ -1672,6 +1904,7 @@
         $('passScreen').classList.add('hidden')
         $('gameContainer').classList.add('hidden')
         $('menuScreen').classList.remove('hidden')
+        mostrarSeccion('inicio', true)
         refreshMenu()
       }
 
@@ -2109,8 +2342,74 @@
         $('passScreen').classList.remove('hidden')
       }
 
+      // Pantalla completa (0.30.12): preferencia guardada,
+      // apagada por defecto. Sin soporte o sin gesto del
+      // usuario, el navegador la rechaza y el juego sigue igual.
+      function applyFullscreenPreference() {
+        if (!settings.fullscreen || document.fullscreenElement) return
+        const root = document.documentElement
+        try {
+          const request = root.requestFullscreen?.({ navigationUI: 'hide' })
+          request?.catch?.(() => {
+            try { root.requestFullscreen?.()?.catch?.(() => {}) } catch {}
+          })
+        } catch {
+          try { root.requestFullscreen?.()?.catch?.(() => {}) } catch {}
+        }
+      }
+
+      function exitFullscreen() {
+        if (!document.fullscreenElement) return
+        try { document.exitFullscreen?.()?.catch?.(() => {}) } catch {}
+      }
+
+      // Acciones desplegables (0.30.12): el botón redondo abre
+      // Pista, Deshacer, Reiniciar y Rendirse sobre la mesa;
+      // tocar fuera, pulsar Escape o elegir una acción cierra.
+      function setControlMenuOpen(open, focusToggle = false) {
+        const toggle = $('btnControlToggle')
+        const buttons = $('controlButtons')
+        if (!toggle || !buttons) return
+        buttons.hidden = !open
+        toggle.setAttribute('aria-expanded', String(open))
+        toggle.setAttribute(
+          'aria-label',
+          t(open ? 'juego.accionesCerrar' : 'juego.accionesAbrir')
+        )
+        toggle.dataset.i18nAriaLabel = open
+          ? 'juego.accionesCerrar'
+          : 'juego.accionesAbrir'
+        if (focusToggle) toggle.focus()
+      }
+
+      function bindControlMenu() {
+        const panel = $('controlPanel')
+        const toggle = $('btnControlToggle')
+        if (!panel || !toggle) return
+        toggle.addEventListener('click', (e) => {
+          e.stopPropagation()
+          const open = $('controlButtons').hidden
+          sfx(open ? 'panelOpen' : 'panelClose')
+          setControlMenuOpen(open)
+        })
+        panel.querySelectorAll('.control-btn').forEach((btn) => {
+          btn.addEventListener('click', () => setControlMenuOpen(false))
+        })
+        document.addEventListener('pointerdown', (e) => {
+          if (!$('controlButtons').hidden && !panel.contains(e.target)) {
+            setControlMenuOpen(false)
+          }
+        })
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !$('controlButtons').hidden) {
+            setControlMenuOpen(false, true)
+          }
+        })
+      }
+
       // ---------- Botones del juego ----------
       function bindGameButtons() {
+        bindControlMenu()
         $('btnMenu').addEventListener('click', () => showMenu(true))
         $('btnSound').addEventListener('click', () => {
           settings.sound = !settings.sound
