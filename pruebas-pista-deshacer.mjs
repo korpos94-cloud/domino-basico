@@ -414,19 +414,27 @@ for (const ruta of archivosJS) {
   execFileSync(process.execPath, ["--check", join(aqui, ruta)]);
 }
 
-// El script de index.html también tiene que parsear, y los
-// archivos nuevos tienen que estar en la precache offline.
+// 0.40.0: el código ya no vive dentro de index.html; index carga
+// app.js (su sintaxis y la de ajustes/menu/partida ya se comprobó
+// arriba con el resto de src/js) y los archivos nuevos tienen que
+// estar en la precache offline.
 const html = readFileSync(join(aqui, "index.html"), "utf8");
-const script = html.match(/<script type="module">([\s\S]*?)<\/script>/);
-assert.ok(script, "script principal de index.html");
-execFileSync(process.execPath, ["--input-type=module", "--check"], {
-  input: script[1],
-});
+assert.ok(
+  html.includes('<script type="module" src="src/js/app.js"></script>'),
+  "index.html carga app.js como módulo principal"
+);
 const sw = readFileSync(join(aqui, "service-worker.js"), "utf8");
 for (const ruta of [
   "./src/js/pista.js",
   "./src/js/deshacer.js",
   "./src/css/pista-deshacer.css",
+  "./src/js/ajustes.js",
+  "./src/js/menu.js",
+  "./src/js/partida.js",
+  "./src/js/app.js",
+  "./src/css/partida.css",
+  "./src/css/menu.css",
+  "./src/css/ajustes.css",
 ]) {
   assert.ok(sw.includes(ruta), `${ruta} debe estar en la precache`);
   assert.ok(html.includes(ruta.replace("./", "")) || ruta.endsWith(".js"),

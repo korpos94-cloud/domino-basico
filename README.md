@@ -119,19 +119,25 @@ Si se cambian archivos del juego, hay que subir el número de `src/js/version.js
 
 ```
 domino-basico/
-├── index.html              # Pantalla de inicio, menú, ajustes y pantalla de juego
+├── index.html              # Pantallas; el código vive en src/js/app.js y compañía
 ├── manifest.json           # Datos de la app instalable (PWA)
 ├── service-worker.js       # Caché para jugar sin conexión
 ├── icons/                  # Iconos de la app en SVG (192, 512 y maskable para Android)
 ├── src/
 │   ├── css/
 │   │   ├── themes.css      # Temas visuales (variables de color)
-│   │   ├── layout.css      # Diseño general y adaptación a móvil y horizontal
+│   │   ├── partida.css     # Mesa, manos y controles (antes layout.css)
+│   │   ├── menu.css        # Menú, Diseño y Próximamente
+│   │   ├── ajustes.css     # Panel de Ajustes y controles bloqueados
 │   │   ├── tiles.css       # Aspecto de las fichas
 │   │   └── tiles-states.css# Estados de las fichas (jugable, seleccionada…)
 │   ├── idiomas/            # Textos por idioma (los seis completos)
 │   └── js/
 │       ├── version.js      # Versión visible y de la caché (única fuente)
+│       ├── app.js          # Arranque y conexión de piezas
+│       ├── ajustes.js      # Ajustes guardados (única fuente, también sonido)
+│       ├── menu.js         # Menú, Diseño, Ajustes en pantalla
+│       ├── partida.js      # Turnos, máquina, robo, barajado, arrastre
 │       ├── i18n.js         # Motor de idiomas
 │       ├── reglas.js       # Reglas como configuración (ficha de cada variante)
 │       ├── game.js         # Estado de la partida y flujo del juego

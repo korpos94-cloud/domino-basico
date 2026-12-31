@@ -591,7 +591,15 @@ igual(setIdioma("es"), "es", "volver al español");
 igual(t("menu.ajustes"), "Ajustes", "texto en español");
 
 // --- Selector en Ajustes y pantalla simulada mínima ---
-const html = leer("index.html");
+// 0.40.0: el código que vivía en index.html ahora está en
+// ajustes.js, menu.js, partida.js y app.js; las comprobaciones
+// estáticas leen la página y sus módulos como un solo texto.
+const html =
+  leer("index.html") +
+  leer("src/js/ajustes.js") +
+  leer("src/js/menu.js") +
+  leer("src/js/partida.js") +
+  leer("src/js/app.js");
 ok(html.includes('id="setLanguage"'), "selector de idioma en index.html");
 ok(html.includes('for="setLanguage"'), "etiqueta del selector");
 ok(html.includes('data-i18n="ajustes.idioma"'), "etiqueta «Idioma» desde el idioma");
@@ -693,7 +701,7 @@ setIdioma("es");
 const clavesUsadas = new Set();
 const patronClave =
   /['"]((?:app|menu|dificultad|ajustes|como|juego|pasar|modal|nombres|confirmar|salida|mensaje|maquina|ui|reglas|robo|version|estadisticas|pista|deshacer|guiada|dado|bloqueo|aviso|zoo)\.[a-zA-Z0-9]+(?:\.[a-zA-Z0-9]+)?)['"]/g;
-for (const ruta of ["index.html", "src/js/ui.js", "src/js/ai.js", "src/js/reglas.js", "src/js/version.js", "src/js/estadisticas.js", "src/js/pista.js", "src/js/deshacer.js", "src/js/guiada.js", "src/js/dado-tema.js", "src/js/navidad-fondo.js", "src/js/zoo-tema.js", "src/js/rock90-tema.js"]) {
+for (const ruta of ["index.html", "src/js/ajustes.js", "src/js/menu.js", "src/js/partida.js", "src/js/app.js", "src/js/ui.js", "src/js/ai.js", "src/js/reglas.js", "src/js/version.js", "src/js/estadisticas.js", "src/js/pista.js", "src/js/deshacer.js", "src/js/guiada.js", "src/js/dado-tema.js", "src/js/navidad-fondo.js", "src/js/zoo-tema.js", "src/js/rock90-tema.js"]) {
   for (const coincidencia of leer(ruta).matchAll(patronClave)) {
     clavesUsadas.add(coincidencia[1]);
   }
@@ -735,7 +743,9 @@ ok(
   rellenoArriba > levantada + 6,
   "la ficha elegida no se corta por arriba (levantamiento + contorno)"
 );
-const layoutCSS = leer("src/css/layout.css");
+// 0.40.0: layout.css partido por zonas (partida, menú, ajustes).
+const layoutCSS =
+  leer("src/css/partida.css") + leer("src/css/menu.css") + leer("src/css/ajustes.css");
 ok(layoutCSS.includes(".ai-hand-area.is-turn"), "compañero/rival en turno con borde");
 ok(layoutCSS.includes(".last-tile-frame"), "marco de última ficha con estilo");
 ok(layoutCSS.includes("lastTilePulse"), "pulso suave al colocar la última ficha");
@@ -915,8 +925,8 @@ const sw = leer("service-worker.js");
 ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
 ok(sw.includes("'domino-cache-b' + globalThis.CACHE_BUILD_JUEGO"), "caché formada con el contador interno");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = '0\.39\.1';/.test(versionJS), "versión visible 0.39.1");
-ok(/var CACHE_BUILD = 69;/.test(versionJS), "contador de caché subido");
+ok(/var VERSION = '0\.40\.0';/.test(versionJS), "versión visible 0.40.0");
+ok(/var CACHE_BUILD = 70;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 // 0.30.13: pantalla completa opcional, esquinas y desplegable.
 ok(html.includes("fullscreen: false"), "pantalla completa apagada por defecto");
@@ -1065,7 +1075,7 @@ ok(html.includes("requestAnimationFrame(() => requestAnimationFrame(begin))"), "
 ok(html.includes("menu.siguienteManoDetalle"), "continuar tras fin de mano dice siguiente mano");
 ok(html.includes("stopConfetti()"), "confeti se para al volver al menú");
 ok(leer("src/js/ui.js").includes("fichasText"), "singular 1 ficha");
-ok(leer("src/css/layout.css").includes(".shuffle-label"), "rótulo de barajando");
+ok(leer("src/css/partida.css").includes(".shuffle-label"), "rótulo de barajando");
 
 // --- Corrección 0.26.3: el barajado se medía oculto ---
 // Causa raíz: startShuffle medía la capa con .hidden
@@ -1088,7 +1098,7 @@ ok(html.includes("aiReducedMotion()"), "el aviso lee el ajuste real del teléfon
 // --- 0.26.5: ayudas fuera de la ficha y sonido del barajado ---
 {
   const ui = leer("src/js/ui.js");
-  const css = leer("src/css/layout.css");
+  const css = leer("src/css/partida.css");
   ok(ui.includes("chooseEndMarkerRect"), "etiquetas de extremo buscan hueco libre");
   ok(!ui.includes('class="end-marker end-marker-${p.end}"'), "sin símbolo dentro de la ficha de extremo");
   ok(css.includes("top: -15px"), "insignia ✓ fuera de la esquina");
@@ -1130,7 +1140,7 @@ ok(html.includes("aria-expanded"), "acordeón anuncia abierto/cerrado");
 ok(html.includes("data-howto-section"), "cabeceras del acordeón tocables");
 ok(leer("src/js/ui.js").includes("modalReturnFocus"), "el foco vuelve al botón ?");
 
-// --- Sintaxis de todos los JS y del script de index.html ---
+// --- Sintaxis de todos los JS (0.40.0: ya no hay script inline) ---
 const archivosJS = ["service-worker.js"];
 for (const carpeta of ["src/js", "src/idiomas"]) {
   for (const nombre of readdirSync(join(aqui, carpeta))) {
@@ -1141,14 +1151,10 @@ for (const ruta of archivosJS) {
   execFileSync(process.execPath, ["--check", join(aqui, ruta)]);
   comprobaciones += 1;
 }
-const scriptIndex = html
-  .split('<script type="module">')[1]
-  .split("</script>")[0];
-const carpetaTmp = mkdtempSync(join(tmpdir(), "domino-pruebas-"));
-const rutaScript = join(carpetaTmp, "index-script.mjs");
-writeFileSync(rutaScript, scriptIndex);
-execFileSync(process.execPath, ["--check", rutaScript]);
-comprobaciones += 1;
+ok(
+  leer("index.html").includes('<script type="module" src="src/js/app.js"></script>'),
+  "index.html carga app.js como módulo principal"
+);
 
 // 0.39.0: deslizadores de volumen música/efectos en Ajustes.
 {

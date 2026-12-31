@@ -15,3 +15,6 @@ Thumbs.db
 # Node (por si algún día lo usas)
 node_modules/
 dist/
+
+# Trabajo local de tandas (capturas y scripts de verificación)
+trabajo/

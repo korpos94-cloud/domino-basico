@@ -1,0 +1,906 @@
+/* ============================================================
+   menu.css — Menú, Diseño y Próximamente (0.40.0, tanda A)
+   ------------------------------------------------------------
+   Parte de layout.css por zonas, sin cambiar ni un píxel:
+   dentro del archivo se conserva el orden original. Se carga
+   después de partida.css y antes de ajustes.css.
+   ============================================================ */
+
+
+/* ===========================================
+   PANTALLA DE INICIO / MENÚ
+   =========================================== */
+
+.menu-screen {
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--card-bg) 0%, var(--accent-soft) 100%);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+}
+
+
+.menu-card {
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+  background: rgba(var(--card-rgb), 0.88);
+  border: 2px solid rgba(var(--accent-rgb), 0.35);
+  border-radius: 18px;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+}
+
+
+.menu-title {
+  font-size: 1.9rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-primary);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  margin: 0;
+}
+
+
+.menu-welcome {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+
+.menu-btn {
+  position: relative;
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid rgba(var(--accent-rgb), 0.4);
+  border-radius: 12px;
+  background: rgba(var(--overlay-rgb), 0.65);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  box-sizing: border-box;
+}
+
+
+.menu-btn:not(.menu-btn-disabled):hover {
+  background: rgba(var(--accent-rgb), 0.25);
+  transform: translateY(-1px);
+}
+
+
+.menu-btn:not(.menu-btn-disabled):active {
+  transform: translateY(0);
+}
+
+
+.menu-btn-primary {
+  background: linear-gradient(135deg, var(--success), var(--success));
+  border-color: rgba(var(--success-rgb), 0.6);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(var(--success-rgb), 0.4);
+}
+
+
+.menu-btn-primary:not(.menu-btn-disabled):hover {
+  background: linear-gradient(135deg, var(--success-soft), var(--success));
+}
+
+
+.menu-btn-disabled {
+  background: rgba(var(--muted-rgb), 0.25);
+  border-color: rgba(var(--muted-rgb), 0.4);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+  opacity: 0.65;
+  box-shadow: none;
+}
+
+
+.menu-badge {
+  position: absolute;
+  top: -8px;
+  right: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--warning);
+  color: var(--surface-bg);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+
+.menu-btn-disabled .menu-badge {
+  background: var(--text-faint);
+  color: var(--text-soft);
+}
+
+
+/* Ajustes (dificultad, meta, reglas...) */
+.howto-panel {
+  background: rgba(var(--overlay-rgb), 0.55);
+  border: 1px solid rgba(var(--accent-rgb), 0.3);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+
+.howto-panel h2, .howto-panel h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--accent-soft);
+}
+
+
+.howto-panel p,
+.howto-panel li {
+  color: var(--text-muted);
+}
+
+
+.howto-panel ul,
+.howto-panel ol {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+
+.pass-screen .menu-btn {
+  max-width: 320px;
+}
+
+
+/* ===========================================
+   HORIZONTAL EN MÓVIL (2026-12-28)
+   En apaisado sobra ancho y falta altura, así que no basta
+   con encoger la pila vertical: la mesa pasa a ser la zona
+   protagonista en el centro, las manos quedan como tiras
+   compactas arriba y abajo, y botones + marcador se mueven
+   a una columna lateral derecha. Solo se aplica a pantallas
+   bajas y anchas; el diseño vertical no se toca.
+   Presupuesto orientativo a 800x360: barra 30 + mano rival
+   ~55 + mano propia ~84 + huecos 20 = 189; quedan ~171 px
+   de alto para la mesa. A 667x320 aún quedan ~145 px.
+   =========================================== */
+
+@media (orientation: landscape) and (max-width: 1000px) and (max-height: 600px) {
+
+  /* --- Menú: dos columnas para aprovechar el ancho --- */
+  .menu-screen {
+    padding: 8px;
+    align-items: stretch;
+  }
+
+
+  .menu-card {
+    width: min(880px, 100%);
+    max-width: none;
+    max-height: calc(100dvh - 16px);
+    margin: auto;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: minmax(190px, 0.85fr) minmax(280px, 1.15fr);
+    /* La fila de botones nunca puede encoger por debajo de su
+       contenido: con «1fr» a secas, al abrir un panel la columna
+       de botones desbordaba centrada y se mezclaba con el panel
+       (visto en el móvil de Petru, 0.30.8). */
+    grid-template-rows: auto auto minmax(min-content, 1fr) auto;
+    column-gap: 18px;
+    row-gap: 8px;
+    padding: 14px 18px;
+  }
+
+
+  .menu-title {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: end;
+    font-size: 1.55rem;
+  }
+
+
+  .menu-welcome {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    font-size: 0.85rem;
+    line-height: 1.35;
+  }
+
+
+  .menu-buttons {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    align-self: start;
+    gap: 6px;
+  }
+
+
+  .menu-btn {
+    padding: 9px 12px;
+    font-size: 0.92rem;
+    border-radius: 10px;
+  }
+
+
+  .howto-panel, .stats-panel {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    padding: 10px 12px;
+    gap: 8px;
+    font-size: 0.84rem;
+    /* Fondo casi opaco: nada del menú se transparenta a través
+       del panel abierto. */
+    background: rgba(var(--overlay-rgb), 0.94);
+  }
+
+
+  .howto-panel ul,
+  .howto-panel ol {
+    gap: 2px;
+  }
+
+
+  .pass-screen .menu-card {
+    width: min(560px, 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 18px;
+  }
+
+
+  .pass-screen .menu-title {
+    font-size: 1.35rem;
+  }
+
+
+  .pass-screen .menu-welcome {
+    font-size: 0.88rem;
+  }
+}
+
+
+/* Horizontal muy bajo (móviles pequeños o navegador con barras):
+   se recorta lo accesorio para que la mesa siga siendo jugable. */
+@media (orientation: landscape) and (max-width: 1000px) and (max-height: 340px) {
+
+  .menu-card {
+    padding: 10px 14px;
+    row-gap: 5px;
+  }
+
+
+  .menu-title {
+    font-size: 1.3rem;
+  }
+
+
+  .menu-welcome {
+    font-size: 0.78rem;
+  }
+
+
+  .menu-btn {
+    padding: 7px 10px;
+    font-size: 0.85rem;
+  }
+}
+
+
+/* Botones: al tocarlos se hunden un poco y se aclaran, también en
+   pantallas táctiles donde no hay hover que avise. Antes el :active
+   solo deshacía la subida del hover, así que en el teléfono no se
+   notaba nada al pulsar. */
+.menu-btn {
+  transition:
+    transform 0.12s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease,
+    filter 0.12s ease;
+}
+
+
+.menu-btn:not(.menu-btn-disabled):active {
+  transform: scale(0.97);
+  filter: brightness(1.12);
+}
+
+
+/* En táctil, el hover se queda pegado tras tocar: se anula la
+   subida para que ningún botón quede levantado sin motivo. */
+@media (hover: none) {
+  .menu-btn:not(.menu-btn-disabled):hover:not(:active) {
+    transform: none;
+  }
+}
+
+
+/* --- Entradas suaves de pantalla y paneles ---
+   Al quitar la clase .hidden la animación arranca sola, así que
+   menú, partida, paso de teléfono, ajustes y «Cómo se juega»
+   aparecen con un fundido corto en vez de de golpe. */
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+.menu-card {
+  animation: cardIn 0.35s ease-out;
+}
+
+
+.howto-panel {
+  animation: panelIn 0.25s ease-out;
+}
+
+
+.menu-title {
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+
+.menu-welcome {
+  text-wrap: balance;
+}
+
+
+.howto-panel {
+  line-height: 1.5;
+}
+
+
+.howto-panel li {
+  line-height: 1.45;
+}
+
+
+/* --- Movimiento reducido ---
+   Si el teléfono pide menos animación, todo lo nuevo se apaga
+   (antes los carteles seguían animándose igualmente). */
+@media (prefers-reduced-motion: reduce) {
+  .menu-card, .howto-panel {
+    animation: none;
+  }
+
+
+  .menu-btn {
+    transition: none;
+  }
+}
+
+
+/* Indicador discreto de versión (esquina inferior derecha).
+   Lo crea src/js/version.js; no captura toques, para no tapar
+   botones ni fichas, y queda por debajo de carteles/modales. */
+.version-juego {
+  position: fixed;
+  right: max(4px, env(safe-area-inset-right));
+  bottom: max(3px, env(safe-area-inset-bottom));
+  z-index: 5;
+  pointer-events: none;
+  user-select: none;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.58);
+  color: rgba(255, 255, 255, 0.94);
+  font: 600 11px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.howto-toggle:focus-visible {
+  outline: 3px solid rgba(var(--accent-rgb), 0.8);
+  outline-offset: 2px;
+}
+
+.legend-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.legend-symbol {
+  flex: 0 0 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+}
+
+.legend-badge-check {
+  display: flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #111111; color: #ffffff; border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.45);
+  font-size: 14px; font-weight: 700; line-height: 1;
+}
+
+.legend-end {
+  display: flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px;
+  background: #ffffff; color: #111111; border: 2px solid #111111;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.45);
+  font-size: 13px; font-weight: 700; line-height: 1;
+}
+
+.legend-end-left { border-radius: 50%; }
+
+.legend-end-right { border-radius: 3px; }
+
+.legend-slot {
+  display: inline-block;
+  width: 30px; height: 18px; border-radius: 4px;
+  background: rgba(255,255,255,0.22);
+}
+
+.legend-slot-solid { border: 3px solid #ffffff; outline: 2px solid #111111; }
+
+.legend-slot-dashed { border: 3px dashed #ffffff; outline: 2px solid #111111; background: rgba(0,0,0,0.28); }
+
+.legend-last-tile {
+  position: relative;
+  display: inline-block;
+  width: 34px; height: 20px; border-radius: 5px;
+  background: #ffffff;
+  border: 1.5px solid var(--accent);
+  box-shadow: 0 0 0 1.5px rgba(var(--overlay-rgb), 0.55), 0 0 0 3px var(--accent);
+}
+
+.legend-last-tile::after {
+  content: "";
+  position: absolute; top: -9px; right: -9px;
+  width: 0; height: 0;
+  border-left: 8px solid transparent;
+  border-top: 8px solid var(--accent);
+}
+
+.howto-section {
+  border: 1px solid rgba(var(--accent-rgb), 0.25);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.howto-heading { margin: 0; }
+
+.howto-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  background: rgba(var(--accent-rgb), 0.12);
+  border: none;
+  color: var(--accent-soft);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.howto-chevron { font-size: 1rem; line-height: 1; }
+
+.howto-body { padding: 10px 12px 12px; }
+
+.howto-body .legend-list { color: var(--text-muted); }
+
+
+/* ============================================
+   FUSIÓN 0.31.0: MENÚ SIMPLE, DISEÑO Y
+   TAPETE ÚNICO (plan aprobado por Petru)
+   Inspiración de ubicación de dos juegos que
+   probó, sin copiar nada: sin monedas, sin
+   anuncios, sin apuestas y sin temporizador.
+   Vertical y horizontal comparten el mismo
+   diseño: misma tarjeta, misma barra inferior
+   de tres secciones (Diseño, Inicio,
+   Próximamente), mismos botones grandes y,
+   en partida, la misma columna sobre un solo
+   tapete. Al girar solo cambia el ancho y
+   algún reparto, no el aspecto.
+   ============================================ */
+
+/* --- Menú: tarjeta con hueco para la barra --- */
+.menu-screen {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 12px 12px 84px;
+}
+
+.menu-card {
+  max-height: calc(100dvh - 96px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.menu-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.menu-seccion.hidden { display: none !important; }
+
+.menu-seccion-titulo {
+  margin: 0;
+  text-align: center;
+  font-size: 1.45rem;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+/* Botones grandes y simples para lo importante */
+#seccionInicio .menu-btn,
+#seccionProximamente .menu-btn {
+  min-height: 58px;
+  padding: 15px 16px;
+  font-size: 1.08rem;
+  border-radius: 14px;
+}
+
+#seccionInicio .menu-buttons { gap: 11px; }
+
+.menu-secundarios {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#seccionInicio .menu-btn-secundario {
+  min-height: 52px;
+  padding: 9px 6px;
+  font-size: 0.86rem;
+  line-height: 1.2;
+  flex-direction: column;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+
+/* Barra inferior de secciones, igual en las dos orientaciones */
+.menu-nav {
+  position: fixed;
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 50;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: min(520px, calc(100vw - 16px));
+  padding: 6px;
+  border: 2px solid rgba(var(--accent-rgb), 0.45);
+  border-radius: 18px;
+  background: rgba(var(--card-rgb), 0.96);
+  box-shadow: 0 10px 28px var(--shadow-color);
+  box-sizing: border-box;
+}
+
+.menu-nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 54px;
+  padding: 6px 4px;
+  border: 2px solid transparent;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.menu-nav-btn svg { width: 26px; height: 26px; flex: 0 0 auto; }
+
+.menu-nav-btn.is-activa {
+  background: rgba(var(--accent-rgb), 0.28);
+  border-color: rgba(var(--accent-rgb), 0.85);
+  color: var(--text-primary);
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+
+.menu-nav-btn:focus-visible,
+.diseno-opcion:focus-visible {
+  outline: 3px solid rgba(var(--accent-rgb), 0.9);
+  outline-offset: 2px;
+}
+
+/* La versión sigue visible abajo a la derecha, sobre la barra */
+body:has(.menu-screen:not(.hidden)) .version-juego {
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  z-index: 51;
+}
+
+
+/* --- Diseño: fondos, fichas y avatares gratis --- */
+.diseno-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.diseno-grupo h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  color: var(--accent-soft);
+}
+
+.diseno-nota {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.diseno-opciones {
+  display: grid;
+  gap: 8px;
+}
+
+.diseno-fondos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.diseno-fichas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.diseno-avatares { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.diseno-opcion {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 76px;
+  padding: 9px 5px;
+  border: 2px solid rgba(var(--accent-rgb), 0.35);
+  border-radius: 14px;
+  background: rgba(var(--overlay-rgb), 0.6);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.diseno-opcion.is-elegida {
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.26);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.45);
+}
+
+.diseno-marca {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--success);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 22px;
+  text-align: center;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.diseno-muestra {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 84px;
+  height: 42px;
+  border-radius: 9px;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.diseno-muestra .fondo-ficha {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 15px;
+  height: 30px;
+  transform: translate(-50%, -50%);
+  border-radius: 3px;
+  background: #fff8e7;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+
+.fondo-clasico { background: linear-gradient(160deg, #1d7a47, #14532d); }
+
+.fondo-madera { background: repeating-linear-gradient(92deg, #7a4a2b 0 9px, #6e4525 9px 18px); }
+
+.fondo-oscuro { background: linear-gradient(160deg, #24344f, #0f172a); }
+
+.fondo-navidad { background: radial-gradient(circle at 22% 28%, #ff6b6b 0 3px, transparent 4px), radial-gradient(circle at 78% 68%, #ffe08a 0 3px, transparent 4px), linear-gradient(160deg, #0d4726, #3d0d12); }
+
+.fondo-zoo { background: radial-gradient(circle at 80% 20%, #f2c94c 0 5px, transparent 6px), radial-gradient(ellipse 16px 8px at 26% 30%, #2e9e5b 96%, transparent), radial-gradient(circle at 68% 72%, #f3ead8 0 3px, transparent 4px), linear-gradient(160deg, #2e6b3e, #5c4322); }
+
+.avatar-muestra { display: block; width: 46px; height: 46px; }
+
+.avatar-muestra svg { width: 100%; height: 100%; display: block; }
+
+.player-avatar {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+}
+
+.player-avatar svg { width: 100%; height: 100%; display: block; }
+
+.player-avatar:empty { display: none; }
+
+
+/* Horizontal: el mismo menú, solo más ancho y modos en dos
+   columnas para que quepa sin bajar. Barra y botones iguales. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .menu-screen { padding: 8px 12px 80px; }
+
+  .menu-card {
+    display: flex;
+    flex-direction: column;
+    width: min(680px, 100%);
+    max-width: 680px;
+    max-height: calc(100dvh - 88px);
+    padding: 10px 18px;
+  }
+
+  .menu-seccion { width: 100%; }
+
+  .menu-seccion { gap: 8px; }
+
+  .menu-title { font-size: 1.3rem; align-self: stretch; text-align: center; }
+
+  /* En horizontal la bienvenida se aparta para que los modos
+     quepan sin bajar; el diseño es el mismo. */
+  .menu-welcome { display: none; }
+
+  #seccionProximamente .menu-welcome { display: block; align-self: stretch; }
+
+  #seccionInicio .menu-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  #seccionInicio .menu-btn { min-height: 44px; padding: 9px 12px; font-size: 0.98rem; }
+
+  .menu-secundarios { grid-column: 1 / -1; }
+
+  #seccionInicio .menu-btn-secundario { min-height: 40px; flex-direction: row; }
+
+  .diseno-opcion { min-height: 64px; }
+
+  .menu-nav-btn { min-height: 50px; }
+
+  .menu-nav-btn svg { width: 23px; height: 23px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-nav-btn,
+  .diseno-opcion { transition: none !important; animation: none !important; }
+}
+
+
+/* ============================================
+   0.31.1: AJUSTES POR CATEGORÍAS, CONTROLES
+   BLOQUEADOS QUE EXPLICAN Y DESPLAZAMIENTO
+   ============================================ */
+
+/* La tarjeta del menú desplaza siempre en vertical, en todos
+   los temas y orientaciones; el anclaje de desplazamiento del
+   navegador no debe moverla al repintar Diseño. Centrado
+   seguro: si la tarjeta no cabe, se pega arriba en vez de
+   quedar centrada con el principio fuera de la pantalla. */
+.menu-screen { justify-content: safe center; }
+
+.menu-card {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overflow-anchor: none;
+  min-height: 0;
+}
+
+:root[data-theme] .menu-card { overflow-x: hidden; overflow-y: auto; }
+
+
+/* Control bloqueado tocable (aria-disabled): se ve apagado,
+   pero recibe el toque para explicar por qué. */
+/* 0.39.1: empezar el arrastre vertical sobre cualquier
+   control de la tarjeta del menú (bloqueado o normal)
+   desplaza el menú; el toque se distingue del arrastre en
+   bindControlesBloqueados (menu.js). */
+.menu-card button,
+.menu-card select,
+.menu-card label,
+.menu-card input[type="checkbox"],
+.menu-card input[type="range"] { touch-action: pan-y; }

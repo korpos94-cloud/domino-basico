@@ -3,7 +3,7 @@
    ------------------------------------------------------------
    Un tema es solo un conjunto de valores: colores de fondo,
    mesa, fichas, botones, letra, bordes y sombras. Todo el
-   diseño (layout.css, tiles.css, tiles-states.css) lee de
+   diseño (partida.css, menu.css, ajustes.css, tiles.css, tiles-states.css) lee de
    estas variables, así que cambiar de tema es cambiar los
    valores, sin tocar la lógica ni las reglas del juego.
 
@@ -15,7 +15,7 @@
 
    El tapete de la mesa también es del tema: cada tema define
    sus variables --mat-* (fondo, patrón, cenefa, pespunte y
-   motivo central) y layout.css lo dibuja siempre igual, así
+   motivo central) y partida.css lo dibuja siempre igual, así
    que un tema futuro solo rellena su ficha --mat-*.
 
    Las variables --*-rgb guardan el mismo color en tres
@@ -1588,7 +1588,7 @@
   }
 }
 /* Deshabilitado: gris de cartel viejo, texto aún legible y
-   borde discontinuo en la ayuda para daltonismo (layout.css). */
+   borde discontinuo en la ayuda para daltonismo (partida.css). */
 :root[data-theme='rock90'] .menu-card .menu-btn-disabled {
   color: #e8e0cf;
   background:

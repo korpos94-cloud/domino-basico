@@ -137,7 +137,7 @@
 }
 
 /* Horizontal en móvil: el panel ocupa todo el ancho de la tarjeta
-   (la colocación en la rejilla está en layout.css) y el contenido
+   (la colocación en la rejilla está en menu.css) y el contenido
    se reparte en dos columnas, en vez de una columna larga y
    estrecha con medio pantalla vacía (Petru, 0.30.8). */
 @media (orientation: landscape) and (max-width: 1000px) and (max-height: 600px) {

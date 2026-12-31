@@ -20,9 +20,13 @@ let n = 0;
 const ok = (c, m) => { n += 1; assert.ok(c, m); };
 const contiene = (texto, trozo, m) => ok(texto.includes(trozo), m || `falta: ${trozo}`);
 
-const html = leer("index.html");
+// 0.40.0: Diseño y listas blancas viven en menu.js/ajustes.js;
+// el CSS de zonas sustituye a layout.css.
+const html =
+  leer("index.html") + leer("src/js/ajustes.js") +
+  leer("src/js/menu.js") + leer("src/js/partida.js") + leer("src/js/app.js");
 const temas = leer("src/css/themes.css");
-const layout = leer("src/css/layout.css");
+const layout = leer("src/css/partida.css") + leer("src/css/menu.css") + leer("src/css/ajustes.css");
 const zoo = leer("src/js/zoo-tema.js");
 const dado = leer("src/js/dado-tema.js");
 const audio = leer("src/js/audio.js");
@@ -97,7 +101,7 @@ for (const idioma of ["es", "en", "fr", "ro", "pt", "it"]) {
 
 // Versión visible e historial coherentes.
 const versionVisible = version.match(/var VERSION = '([0-9.]+)'/)[1];
-ok(versionVisible === "0.39.1", `versión visible 0.39.1 (es ${versionVisible})`);
+ok(versionVisible === "0.40.0", `versión visible 0.40.0 (es ${versionVisible})`);
 contiene(historial, "### 0.32.0", "historial con la 0.32.0");
 
 console.log(`pruebas-zoo: ${n} comprobaciones en verde`);

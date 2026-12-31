@@ -21,7 +21,7 @@
      los botones solo se tuercen un poco.
    - Lector de pantalla: cada paso se anuncia con las claves
      dado.elefantes / dado.mantenimiento / dado.zooArreglado.
-   - Sonido: se pide a index.html con el evento «zoo-sonido»
+   - Sonido: se pide a partida.js con el evento «zoo-sonido»
      (elefantes / mantenimiento), que respeta sonido sí/no.
 
    Los elefantes y el personal están dibujados por código

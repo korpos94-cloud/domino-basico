@@ -19,6 +19,24 @@ en cada subida.
 
 ## Versiones
 
+### 0.40.0 — 31 de diciembre de 2026 (local, sin subir)
+
+Orden por dentro, sin cambios para el jugador (tanda A del plan
+de optimización): el código que vivía dentro de `index.html`
+ahora está en archivos con nombre claro —`ajustes.js` (ajustes
+guardados), `menu.js` (Diseño, Inicio, Próximamente y el panel
+de Ajustes), `partida.js` (turnos, máquina, robo, barajado,
+arrastre y fin de mano) y `app.js` (arranque)—, y la hoja de
+estilos grande se parte por zonas en `partida.css`, `menu.css`
+y `ajustes.css`. El sonido deja de guardarse en dos sitios: la
+única fuente es el guardado de ajustes, leyendo el antiguo una
+sola vez para que cada teléfono conserve sus interruptores y
+volúmenes. Todas las pruebas se ejecutan con un solo comando
+(`node pruebas/todas.mjs`, rápido o `--completo`). Verificado
+con las baterías completas y capturas antes/después en vertical
+y horizontal: ni un píxel cambiado. Copia de retorno:
+`copia-trabajo-0.39.1-buena`.
+
 ### 0.39.1 — 31 de diciembre de 2026 (local, sin subir)
 
 Toque o arrastre en el menú, petición de Petru tras probarlo en

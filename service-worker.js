@@ -27,7 +27,9 @@ const ASSETS_TO_CACHE = [
   './icons/icon-512.svg',
   './icons/maskable-512.svg',
   './src/css/themes.css',
-  './src/css/layout.css',
+  './src/css/partida.css',
+  './src/css/menu.css',
+  './src/css/ajustes.css',
   './src/css/tiles.css',
   './src/css/tiles-states.css',
   './src/css/estadisticas.css',
@@ -67,7 +69,11 @@ const ASSETS_TO_CACHE = [
   './src/js/zoo-audio.js',
   './src/js/navidad-audio.js',
   './src/js/confetti.js',
-  './src/js/guiada.js'
+  './src/js/guiada.js',
+  './src/js/ajustes.js',
+  './src/js/menu.js',
+  './src/js/partida.js',
+  './src/js/app.js'
 ];
 
 // Instalación del Service Worker

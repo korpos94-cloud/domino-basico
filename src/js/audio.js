@@ -39,7 +39,11 @@ export class AudioManager {
         this.musicNextTime = 0;
 
         this.initAudioContext();
-        this.loadSettings();
+        // Sin guardado propio (0.40.0): los ajustes de sonido
+        // viven solo en domino_settings_v1 (ajustes.js) y llegan
+        // aquí ya aplicados desde menu.js (applySound/applyMusic).
+        // La clave vieja domino_audio_settings se migra allí una
+        // sola vez y ya no se lee ni se escribe en audio.js.
     }
 
     /**
@@ -51,49 +55,6 @@ export class AudioManager {
             console.log('🎵 Audio Context inicializado');
         } catch (e) {
             console.warn('⚠️ Web Audio API no soportada:', e);
-        }
-    }
-
-    /**
-     * Carga la configuración desde localStorage
-     */
-    loadSettings() {
-        try {
-            const settings = localStorage.getItem('domino_audio_settings');
-            if (settings) {
-                const parsed = JSON.parse(settings);
-                this.musicEnabled = parsed.musicEnabled ?? false;
-                this.sfxEnabled = parsed.sfxEnabled ?? true;
-                this.musicVolume = parsed.musicVolume ?? 0.5;
-                this.sfxVolume = parsed.sfxVolume ?? 0.7;
-                if (['auto','navidad','clasico','madera','oscuro','zoo', 'rock90'].includes(parsed.musicAmbience)) this.musicAmbience = parsed.musicAmbience;
-                if (['auto','clasico','petru','sintetizados','madera', 'rock'].includes(parsed.tileTone)) this.tileTone = parsed.tileTone;
-                if (['auto','deslizar','madera','cascabel','noche', 'pua'].includes(parsed.drawTone)) this.drawTone = parsed.drawTone;
-                console.log('🎵 Configuración de audio cargada');
-            }
-        } catch (e) {
-            console.warn('⚠️ Error cargando configuración de audio:', e);
-        }
-    }
-
-    /**
-     * Guarda la configuración en localStorage
-     */
-    saveSettings() {
-        try {
-            const settings = {
-                musicEnabled: this.musicEnabled,
-                sfxEnabled: this.sfxEnabled,
-                musicVolume: this.musicVolume,
-                sfxVolume: this.sfxVolume,
-                musicAmbience: this.musicAmbience,
-                tileTone: this.tileTone,
-                drawTone: this.drawTone
-            };
-            localStorage.setItem('domino_audio_settings', JSON.stringify(settings));
-            console.log('💾 Configuración de audio guardada');
-        } catch (e) {
-            console.warn('⚠️ Error guardando configuración de audio:', e);
         }
     }
 
@@ -579,11 +540,10 @@ export class AudioManager {
         this.playDrawSound();
     }
 
-    /** Fija el sonido de robo elegido y lo guarda. */
+    /** Fija el sonido de robo elegido (lo guarda ajustes.js). */
     setDrawTone(tone) {
         if (['auto','deslizar','madera','cascabel','noche', 'pua'].includes(tone)) {
             this.drawTone = tone;
-            this.saveSettings();
         }
     }
 
@@ -666,11 +626,10 @@ export class AudioManager {
         } catch (e) { /* silencio */ }
     }
 
-    /** Fija el tono de ficha elegido y lo guarda. */
+    /** Fija el tono de ficha elegido (lo guarda ajustes.js). */
     setTileTone(tone) {
         if (['auto','clasico','petru','sintetizados','madera', 'rock'].includes(tone)) {
             this.tileTone = tone;
-            this.saveSettings();
         }
     }
 
@@ -686,7 +645,6 @@ export class AudioManager {
         if (!['auto','navidad','clasico','madera','oscuro','zoo', 'rock90'].includes(ambience)) return;
         if (ambience === this.musicAmbience) return;
         this.musicAmbience = ambience;
-        this.saveSettings();
         if (this.isPlaying) {
             this.stopMusic();
             this.startMusic(this.musicTheme);
@@ -1130,7 +1088,7 @@ export class AudioManager {
     /**
      * Inicia la música de fondo del tema indicado. Solo suena
      * si está activada en Ajustes y la pestaña se ve; al
-     * ocultarse se pausa sola (ver applyMusic en index.html y
+     * ocultarse se pausa sola (ver applyMusic en menu.js y
      * el aviso de visibilidad de initAudio).
      */
     startMusic(theme) {
@@ -1308,7 +1266,6 @@ export class AudioManager {
         this.musicEnabled = !this.musicEnabled;
         if (this.musicEnabled) this.startMusic(theme);
         else this.stopMusic();
-        this.saveSettings();
         return this.musicEnabled;
     }
 
@@ -1318,7 +1275,6 @@ export class AudioManager {
      */
     toggleSFX() {
         this.sfxEnabled = !this.sfxEnabled;
-        this.saveSettings();
         console.log('🔊 Efectos:', this.sfxEnabled ? 'activados' : 'desactivados');
         return this.sfxEnabled;
     }
@@ -1344,7 +1300,6 @@ export class AudioManager {
                 Math.max(this._fileMusicFactor * this.musicVolume, 0.0002),
                 this.context.currentTime, 0.08);
         }
-        this.saveSettings();
     }
 
     /**
@@ -1355,7 +1310,6 @@ export class AudioManager {
         // Como en la música: mínimo 0,001, silencio práctico
         // sin rampas exponenciales a cero.
         this.sfxVolume = Math.max(0.001, Math.min(1, volume));
-        this.saveSettings();
     }
 
     /**
