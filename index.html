@@ -546,10 +546,9 @@
 
     <script src="src/js/version.js"></script>
     <script src="src/js/dado-tema.js" defer></script>
-    <script src="src/js/navidad-fondo.js" defer></script>
-    <script src="src/js/rock-arte.js" defer></script>
-    <script src="src/js/rock90-tema.js" defer></script>
-    <script src="src/js/zoo-tema.js" defer></script>
+    <!-- 0.41.0: la decoración de Navidad, Zoo y Rock ya no se
+         carga siempre; la trae src/js/temas-carga.js solo al
+         elegir ese tema (o al arrancar si era el guardado). -->
     <!-- Arranque (0.40.0): el código que antes vivía aquí dentro
          ahora está en src/js/ajustes.js, menu.js, partida.js y
          app.js, que es el que se carga, el último. -->

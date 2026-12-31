@@ -20,8 +20,9 @@ import {
   htmlEstadisticas
 } from './estadisticas.js'
 import {
-  t, setIdioma, aplicarTextos, rellenarSelectorIdioma
+  t, setIdioma, cargarIdioma, aplicarTextos, rellenarSelectorIdioma
 } from './i18n.js'
+import { cargarTema } from './temas-carga.js'
 import { settings, saveSettings, safeStorage } from './ajustes.js'
 import {
   rulesLocked, names, announceTurnMessage, registrarAbandonoActual,
@@ -236,7 +237,18 @@ export function bindControlesBloqueados() {
 // como estaba; los mensajes nuevos ya salen en el idioma
 // elegido. También guarda la elección (así la detección de
 // la primera vez queda guardada y no se repite).
-export function applyLanguage(language) {
+let idiomaPedido = 0
+export async function applyLanguage(language) {
+  // 0.41.0: el diccionario se trae solo la primera vez que
+  // se elige ese idioma. Se espera a que llegue antes de
+  // repintar, para no enseñar un instante en español; si se
+  // cambia otra vez mientras tanto, manda la última elección
+  // y esta llamada ya no pinta nada. Si no se pudo traer
+  // (sin conexión y nunca abierto), se pinta en español de
+  // reserva sin perder la elección guardada.
+  const pedido = ++idiomaPedido
+  await cargarIdioma(language)
+  if (pedido !== idiomaPedido) return
   settings.language = setIdioma(language)
   saveSettings()
   document.title = t('app.titulo')
@@ -589,6 +601,12 @@ export function applyTheme(theme) {
   document.documentElement.dataset.theme = settings.theme
   applyThemeColor()
   saveSettings()
+  // 0.41.0: arte y decoración de Navidad/Zoo/Rock se traen
+  // solo al elegir el tema (y quedan en su caché para sin
+  // conexión). El tema visual CSS ya está puesto; la
+  // decoración aparece cuando llega. Si falla, el juego
+  // sigue entero y se reintenta al volver a elegirlo.
+  cargarTema(settings.theme).catch(() => {})
   // El ambiente musical sigue al tema visual.
   audioManager?.setMusicTheme(settings.theme)
   renderDiseno()

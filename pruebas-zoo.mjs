@@ -24,7 +24,8 @@ const contiene = (texto, trozo, m) => ok(texto.includes(trozo), m || `falta: ${t
 // el CSS de zonas sustituye a layout.css.
 const html =
   leer("index.html") + leer("src/js/ajustes.js") +
-  leer("src/js/menu.js") + leer("src/js/partida.js") + leer("src/js/app.js");
+  leer("src/js/menu.js") + leer("src/js/partida.js") + leer("src/js/app.js") +
+  leer("src/js/temas-carga.js");
 const temas = leer("src/css/themes.css");
 const layout = leer("src/css/partida.css") + leer("src/css/menu.css") + leer("src/css/ajustes.css");
 const zoo = leer("src/js/zoo-tema.js");
@@ -35,7 +36,10 @@ const version = leer("src/js/version.js");
 const historial = leer("CHANGELOG.md");
 
 // Integración en la página y en Diseño.
-contiene(html, 'src="src/js/zoo-tema.js"', "index carga zoo-tema.js");
+// 0.41.0: zoo-tema.js ya no se carga siempre; lo trae el
+// cargador de temas solo al elegir Zoo.
+contiene(html, "'src/js/zoo-tema.js'", "el cargador de temas trae zoo-tema.js");
+ok(!leer("index.html").includes('src="src/js/zoo-tema.js"'), "index ya no carga zoo-tema.js siempre");
 contiene(html, "['zoo', 'ajustes.temaZoo']", "Zoo aparece en Diseño");
 contiene(html, "theme: ['clasico', 'madera', 'oscuro', 'navidad', 'zoo', 'rock90']",
   "la lista blanca de temas admite zoo");
@@ -47,7 +51,12 @@ contiene(html, "musicAmbience: ['auto', 'navidad', 'clasico', 'madera', 'oscuro'
   "la lista blanca de ambientes admite zoo");
 contiene(html, "addEventListener('zoo-sonido'", "index toca los sonidos del Zoo");
 contiene(layout, ".fondo-zoo", "muestra del fondo Zoo en Diseño");
-contiene(sw, "'./src/js/zoo-tema.js'", "zoo-tema.js en la precarga sin conexión");
+contiene(sw, "'./src/js/zoo-tema.js'", "zoo-tema.js en la caché diferida del tema Zoo");
+contiene(sw, "'./src/js/zoo-arte.js'", "zoo-arte.js en la caché diferida del tema Zoo");
+contiene(temas, "var(--zoo-tapete", "hábitats sobrios bajo la mesa");
+contiene(temas, "var(--zoo-menu", "hábitats coloridos tras el menú");
+contiene(temas, "var(--zoo-reversoElefante", "reverso elefante adulto");
+contiene(zoo, "ZOO_ARTE", "elefantes del dado desde la biblioteca");
 
 // Tema visual por capas, sin encoger mesa ni menú.
 contiene(temas, ":root[data-theme='zoo']", "variables del tema Zoo");
@@ -101,7 +110,7 @@ for (const idioma of ["es", "en", "fr", "ro", "pt", "it"]) {
 
 // Versión visible e historial coherentes.
 const versionVisible = version.match(/var VERSION = '([0-9.]+)'/)[1];
-ok(versionVisible === "0.40.0", `versión visible 0.40.0 (es ${versionVisible})`);
+ok(versionVisible === "0.42.0", `versión visible 0.42.0 (es ${versionVisible})`);
 contiene(historial, "### 0.32.0", "historial con la 0.32.0");
 
 console.log(`pruebas-zoo: ${n} comprobaciones en verde`);

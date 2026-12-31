@@ -13,7 +13,8 @@ import { initUI } from './ui.js'
 import { initAudio } from './audio.js'
 import { initConfetti } from './confetti.js'
 import { loadSavedGame, clearSavedGame } from './save.js'
-import { t } from './i18n.js'
+import { t, cargarIdioma } from './i18n.js'
+import { cargarTema } from './temas-carga.js'
 import { iniciarGuiada } from './guiada.js'
 import { settings, saveSettings, safeStorage } from './ajustes.js'
 import {
@@ -29,7 +30,7 @@ import {
 const $ = (id) => document.getElementById(id)
 
 // ---------- Arranque ----------
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   setAudioManager(initAudio())
   applySound()
   initConfetti()
@@ -87,7 +88,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   // Idioma: textos del HTML, título y descripción, selector
   // de Ajustes y repintado de menú y partida si la hay.
-  applyLanguage(settings.language)
+  // 0.41.0: si el idioma guardado no es el español, su
+  // diccionario se trae ahora (de su caché sin conexión o de
+  // la red) y se espera antes de enseñar el menú, para que
+  // la primera pantalla ya salga en ese idioma. La partida
+  // guardada ya está restaurada arriba: esperar aquí no la
+  // toca. Si no se pudo traer, applyLanguage pinta en
+  // español de reserva y la elección se conserva.
+  await cargarIdioma(settings.language)
+  await applyLanguage(settings.language)
+  // Tema guardado con arte propio (Navidad/Zoo/Rock): se
+  // trae su decoración sin bloquear el menú; el tema visual
+  // CSS ya lo puso applySettingsToUI al aplicar el idioma.
+  cargarTema(settings.theme).catch(() => {})
   showMenu()
   applyShortcutParams()
   // Primera vez que se abre el juego: guía breve sobre el

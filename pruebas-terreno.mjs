@@ -49,6 +49,9 @@ import {
   detectarIdioma,
   getIdioma,
   setIdioma,
+  setIdiomaAsync,
+  cargarIdioma,
+  nombreIdioma,
   idiomaEfectivo,
   t,
   aplicarTextos,
@@ -525,6 +528,13 @@ igual(fr.nombre, "Français", "nombre nativo fr");
 igual(ro.nombre, "Română", "nombre nativo ro");
 igual(pt.nombre, "Português", "nombre nativo pt");
 igual(it.nombre, "Italiano", "nombre nativo it");
+// 0.42.0: el selector conoce los nombres sin traer los
+// diccionarios (nombreIdioma no necesita cargar el idioma).
+for (const idioma of [es, en, fr, ro, pt, it]) {
+  igual(nombreIdioma(idioma.codigo), idioma.nombre, `nombreIdioma sin cargar: ${idioma.codigo}`);
+}
+ok(await cargarIdioma("pt"), "cargarIdioma trae el portugués bajo demanda");
+ok(await cargarIdioma("ro"), "cargarIdioma trae el rumano bajo demanda");
 ok(Object.keys(es.textos).length > 100, "español completo");
 // Los seis idiomas completos (inglés desde la 0.27.0; francés,
 // rumano, portugués e italiano desde la candidata 0.28.0):
@@ -564,7 +574,7 @@ igual(detectarIdioma("pt-BR"), "pt", "detectar: texto suelto");
 igual(detectarIdioma(["ro_RO"]), "ro", "detectar: guion bajo");
 igual(detectarIdioma([null, 42, "it-IT"]), "it", "detectar: entradas raras");
 
-igual(setIdioma("en"), "en", "elegir inglés");
+igual(await setIdiomaAsync("en"), "en", "elegir inglés (diccionario bajo demanda)");
 igual(getIdioma(), "en", "idioma elegido guardado en el motor");
 igual(t("menu.ajustes"), "Settings", "inglés: texto traducido");
 igual(t("mensaje.tuTurno"), "Your turn.", "inglés: tu turno");
@@ -583,7 +593,7 @@ igual(
   "parámetros {nombre} se rellenan"
 );
 // Francés ya traducido: se ve en francés, no cae al español.
-igual(setIdioma("fr"), "fr", "elegir francés");
+igual(await setIdiomaAsync("fr"), "fr", "elegir francés (diccionario bajo demanda)");
 igual(t("menu.ajustes"), "Réglages", "francés: texto traducido");
 igual(idiomaEfectivo(), "fr", "con textos, el idioma efectivo es francés");
 igual(setIdioma("xx"), "es", "idioma no válido: español");
@@ -687,7 +697,7 @@ sembrar(777);
 initGame({ mode: "ai", rules: { targetScore: 100 } });
 for (let i = 0; i < 4 && getGameState().phase === "playing"; i++) unaAccion("ai");
 const estadoAntes = JSON.stringify(getGameState());
-setIdioma("it");
+await setIdiomaAsync("it");
 aplicarTextos(pantalla);
 igual(JSON.stringify(getGameState()), estadoAntes, "cambiar idioma no toca la partida");
 igual(t("mensaje.pistaNingunaRoba"), "Nessuna tessera va bene: pesca dal monte.", "mensaje en italiano tras cambiar");
@@ -923,10 +933,13 @@ for (const modo of ["ai", "local", "pairs", "block", "block-local"]) {
 // --- Service worker: precache nueva y versión subida ---
 const sw = leer("service-worker.js");
 ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
-ok(sw.includes("'domino-cache-b' + globalThis.CACHE_BUILD_JUEGO"), "caché formada con el contador interno");
+ok(sw.includes("const BUILD = globalThis.CACHE_BUILD_JUEGO;"), "contador interno leído de version.js");
+ok(sw.includes("'domino-cache-b' + BUILD"), "caché del núcleo formada con el contador interno");
+ok(sw.includes("`domino-tema-${tema}-b${BUILD}`"), "caché por tema renovada con la versión");
+ok(sw.includes("`domino-idioma-${idioma}-b${BUILD}`"), "caché por idioma renovada con la versión");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = '0\.40\.0';/.test(versionJS), "versión visible 0.40.0");
-ok(/var CACHE_BUILD = 70;/.test(versionJS), "contador de caché subido");
+ok(/var VERSION = '0\.42\.0';/.test(versionJS), "versión visible 0.42.0");
+ok(/var CACHE_BUILD = 75;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 // 0.30.13: pantalla completa opcional, esquinas y desplegable.
 ok(html.includes("fullscreen: false"), "pantalla completa apagada por defecto");
@@ -970,18 +983,32 @@ ok(html.includes("function marcarBloqueo(") && html.includes("function mostrarAv
 ok(html.includes('aria-disabled="true" data-bloqueo="menu.onlineBloqueado"'), "online bloqueado tocable con motivo");
 ok(!html.includes("s.disabled = locked") && !leer("src/js/ui.js").includes(".disabled ="), "sin disabled que no responde");
 ok(leer("src/css/themes.css").includes("overflow-y: auto;") && layoutCSS.includes(":root[data-theme] .menu-card"), "desplazamiento de la tarjeta en todos los temas");
+// 0.42.0: la precarga atómica es solo el núcleo (español de
+// reserva incluido); los demás idiomas viven en su caché
+// diferida. El reparto completo núcleo/temas/idiomas lo
+// comprueba pruebas/todas.mjs contra los archivos reales.
+const bloqueNucleo = sw.match(/ASSETS_TO_CACHE = \[([\s\S]*?)\];/)[1];
 for (const ruta of [
   "./src/idiomas/es.js",
+  "./src/js/version.js",
+  "./src/js/i18n.js",
+  "./src/js/temas-carga.js",
+  "./src/js/reglas.js",
+]) {
+  ok(bloqueNucleo.includes(`'${ruta}'`), `precarga del núcleo incluye ${ruta}`);
+}
+for (const ruta of [
   "./src/idiomas/en.js",
   "./src/idiomas/fr.js",
   "./src/idiomas/ro.js",
   "./src/idiomas/pt.js",
   "./src/idiomas/it.js",
-  "./src/js/version.js",
-  "./src/js/i18n.js",
-  "./src/js/reglas.js",
+  "./src/js/navidad-fondo.js",
+  "./src/js/rock-arte.js",
+  "./src/js/zoo-tema.js",
 ]) {
-  ok(sw.includes(`'${ruta}'`), `precache incluye ${ruta}`);
+  ok(!bloqueNucleo.includes(`'${ruta}'`), `fuera del núcleo: ${ruta}`);
+  ok(sw.includes(`'${ruta}'`), `caché diferida incluye ${ruta}`);
 }
 ok(!sw.includes("pruebas-terreno"), "las pruebas no entran en la precache");
 
@@ -1002,7 +1029,7 @@ ok(!sw.includes("pruebas-terreno"), "las pruebas no entran en la precache");
   const audio = leer("src/js/audio.js");
   ok(audio.includes("playRockRiff()"), "riff sintetizado en audio.js");
   ok(audio.includes("rock90: 'pua'"), "roce de púa al robar en rock");
-  ok(sw.includes("'./src/js/rock90-tema.js'"), "precache incluye rock90-tema.js");
+  ok(sw.includes("'./src/js/rock90-tema.js'"), "caché diferida de tema incluye rock90-tema.js");
   ok(leer("src/js/rock90-tema.js").includes("registrar('rock90'"), "dado rock registrado");
   for (const idioma of ["es", "en", "fr", "ro", "pt", "it"]) {
     const textos = leer(`src/idiomas/${idioma}.js`);
@@ -1022,7 +1049,7 @@ ok(!sw.includes("pruebas-terreno"), "las pruebas no entran en la precache");
   const rockAudio = leer("src/js/rock-audio.js");
   ok(rockAudio.includes("export const ROCK_PETRU_MP3"), "audio rock incrustado como texto");
   ok(rockAudio.includes("data:audio/mpeg;base64,"), "audio rock en base64");
-  ok(sw.includes("'./src/js/rock-audio.js'"), "precache incluye rock-audio.js");
+  ok(sw.includes("'./src/js/rock-audio.js'"), "caché diferida de tema incluye rock-audio.js");
   ok(leer("src/idiomas/es.js").includes('"ajustes.ambienteRock": "Rock de Petru"'), "etiqueta Rock de Petru en español");
 }
 
@@ -1038,7 +1065,7 @@ ok(!sw.includes("pruebas-terreno"), "las pruebas no entran en la precache");
   ok(riffs.includes("export const RIFFS_DADO"), "solos del dado incrustados");
   ok(riffs.includes("export const RIFFS_BARAJADO"), "riffs de barajado incrustados");
   ok((riffs.match(/data:audio\/mpeg;base64,/g) || []).length === 6, "seis cortes de riff");
-  ok(sw.includes("'./src/js/riffs-audio.js'"), "precache incluye riffs-audio.js");
+  ok(sw.includes("'./src/js/riffs-audio.js'"), "caché diferida de tema incluye riffs-audio.js");
 }
 
 // 0.36.0: «Savanna Morning» de Petru como música zoo.
@@ -1050,7 +1077,7 @@ ok(!sw.includes("pruebas-terreno"), "las pruebas no entran en la precache");
   const zooAudio = leer("src/js/zoo-audio.js");
   ok(zooAudio.includes("export const ZOO_PETRU_MP3"), "audio zoo incrustado como texto");
   ok(zooAudio.includes("data:audio/mpeg;base64,"), "audio zoo en base64");
-  ok(sw.includes("'./src/js/zoo-audio.js'"), "precache incluye zoo-audio.js");
+  ok(sw.includes("'./src/js/zoo-audio.js'"), "caché diferida de tema incluye zoo-audio.js");
   ok(leer("src/idiomas/es.js").includes('"ajustes.ambienteZoo": "Sabana de Petru"'), "etiqueta Sabana de Petru en español");
 }
 
@@ -1062,7 +1089,7 @@ ok(!sw.includes("pruebas-terreno"), "las pruebas no entran en la precache");
   const navidadAudio = leer("src/js/navidad-audio.js");
   ok(navidadAudio.includes("export const NAVIDAD_PETRU_MP3"), "audio Navidad incrustado como texto");
   ok(navidadAudio.includes("data:audio/mpeg;base64,"), "audio Navidad en base64");
-  ok(sw.includes("'./src/js/navidad-audio.js'"), "precache incluye navidad-audio.js");
+  ok(sw.includes("'./src/js/navidad-audio.js'"), "caché diferida de tema incluye navidad-audio.js");
   ok(leer("src/idiomas/es.js").includes('"ajustes.ambienteVillancico": "Navidad de Petru"'), "etiqueta Navidad de Petru en español");
 }
 

@@ -19,6 +19,61 @@ en cada subida.
 
 ## Versiones
 
+### 0.42.0 — 31 de diciembre de 2026 (local, sin subir)
+
+El tema Zoo estrena las ilustraciones de Gemini de Petru,
+archivadas en la biblioteca común de recursos: los seis
+hábitats sobrios como marca de agua bajo la mesa —sabana en
+el centro y selva, polar, acuario, bambú y desierto en los
+bordes—, los hábitats coloridos suaves tras el menú, mono y
+panda jóvenes junto al título, reversos de ficha con
+elefante, jirafa, cebra y león adultos alternados, y la
+manada del dado con elefantes de verdad cruzando como
+piezas enteras y, al pulsar otra vez, el personal de
+mantenimiento de Gemini (caja de herramientas y llave
+inglesa, variante sobria) entrando a enderezar los
+botones. Sin arte cargado, quedan los dibujos por código. El
+arte se carga solo al abrir el tema Zoo, como el de Rock;
+sin conexión y sin haber abierto el tema en esta versión,
+el Zoo se ve con su decoración por código de siempre.
+En Navidad, al pulsar el dado y cruzar Papá Noel suena
+su «ho ho ho» clásico con cascabeles de trineo (CC0 de
+Freesound, elegido por Petru entre tres candidatos), una
+vez por vuelo sobre la música de fondo y también con
+«menos movimiento»; respeta sonido sí/no y el volumen de
+efectos, y se carga solo con el tema Navidad.
+Navidad estrena también las ilustraciones de Gemini de
+Petru (hojas sobria y colorida archivadas en la biblioteca):
+piezas sobrias en marca de agua en los bordes de la mesa,
+coloridas suaves tras el menú, Papá Noel y muñeco de nieve
+coloridos junto al título y reversos alternando Papá Noel,
+reno, árbol y regalos sobrios. Todo por capas, sin encoger
+la mesa; el arte se carga solo al abrir Navidad y sin él
+queda la decoración por código de siempre.
+
+### 0.41.0 — 31 de diciembre de 2026 (local, sin subir)
+
+Descarga más ligera, sin cambios de reglas ni de textos
+(tanda B del plan de optimización): al abrir el juego por
+primera vez —y en cada actualización— ya no se descarga
+todo. La memoria sin conexión precarga solo el núcleo
+(reglas, mesa, español de reserva y temas sin arte propio):
+772.747 bytes frente a los 2.979.904 de la 0.40.0. El arte,
+la decoración y la música de Navidad, Zoo y Rock de los 90
+se traen la primera vez que se elige ese tema (o al arrancar
+si era el guardado) y quedan guardados en la caché de ese
+tema; cada idioma se trae la primera vez que se elige y
+queda en su caché. Todas las cachés llevan el contador de
+la versión y las de versiones anteriores se borran al
+actualizar, para no mezclar nunca archivos de dos versiones:
+tras actualizar, un tema o idioma se vuelve a traer la
+primera vez que se abre. Si un tema o idioma aún no se ha
+abierto en esta versión y no hay conexión, el juego sigue
+entero: el tema se ve sin su decoración y los textos caen
+al español hasta que vuelva la red, sin perder lo elegido.
+También queda escrita la lista de comprobación de subida
+(`SUBIR.md`). Copia de retorno: `copia-trabajo-0.40.0-buena`.
+
 ### 0.40.0 — 31 de diciembre de 2026 (local, sin subir)
 
 Orden por dentro, sin cambios para el jugador (tanda A del plan

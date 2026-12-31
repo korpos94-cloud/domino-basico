@@ -14,8 +14,8 @@
      funcionando, para no atrapar a nadie. A los pocos
      segundos todo vuelve a su sitio solo.
    - Si se pulsa el dado otra vez durante el caos, viene el
-     personal de mantenimiento del zoo (escoba y llave
-     inglesa), barre el polvo y endereza los botones antes.
+     personal de mantenimiento (caja de herramientas y
+     llave inglesa), barre el polvo y endereza los botones.
    - Con «menos movimiento» no hay cruce ni temblor: los
      elefantes aparecen quietos abajo, el polvo es mínimo y
      los botones solo se tuercen un poco.
@@ -24,11 +24,13 @@
    - Sonido: se pide a partida.js con el evento «zoo-sonido»
      (elefantes / mantenimiento), que respeta sonido sí/no.
 
-   Los elefantes y el personal están dibujados por código
-   (SVG), como la decoración de Navidad: sin imágenes que
-   cargar y sin encoger la mesa ni el menú, todo es capa
-   por encima que no captura toques (pointer-events: none),
-   salvo el propio dado, que sigue siendo el botón.
+   Los elefantes y el personal de mantenimiento son las
+   ilustraciones de Gemini de Petru (biblioteca común),
+   como piezas enteras que se mueven; si el arte no llegó
+   (sin conexión y tema nunca abierto), quedan los dibujos
+   por código (SVG) de la 0.32.0. Sin encoger la mesa ni
+   el menú, todo es capa por encima que no captura toques
+   (pointer-events: none), salvo el propio dado.
    ============================================================ */
 (function () {
   'use strict';
@@ -231,10 +233,15 @@
     ponerPolvo(destino, menosMovimiento.matches ? 5 : 16);
     var haciaDerecha = cruces % 2 === 0;
     cruces++;
+    /* Elefantes de la biblioteca (Gemini) como piezas enteras
+       que cruzan balanceándose; si el arte no llegó (sin
+       conexión y tema nunca abierto), quedan los dibujados
+       por código de la 0.32.0. */
+    var arte = globalThis.ZOO_ARTE || {};
     var manada = [
-      { manta: '#c94f4f', lunares: '#ffe9a8', ancho: 46, alto: 34, dur: 5.4, espera: 0 },
-      { manta: '#2e7d6b', lunares: '#ffffff', ancho: 34, alto: 58, dur: 4.7, espera: 0.55 },
-      { manta: '#7a5ba6', lunares: '#ffe9a8', ancho: 26, alto: 76, dur: 4.1, espera: 1.05 }
+      { img: arte.elefanteGrande, manta: '#c94f4f', lunares: '#ffe9a8', ancho: 46, alto: 34, dur: 5.4, espera: 0 },
+      { img: arte.elefanteMediano, manta: '#2e7d6b', lunares: '#ffffff', ancho: 34, alto: 58, dur: 4.7, espera: 0.55 },
+      { img: arte.elefantePequeno, manta: '#7a5ba6', lunares: '#ffe9a8', ancho: 26, alto: 76, dur: 4.1, espera: 1.05 }
     ];
     manada.forEach(function (elefante) {
       var pieza = document.createElement('div');
@@ -244,7 +251,9 @@
       pieza.style.animationDuration = elefante.dur + 's';
       pieza.style.animationDelay = elefante.espera + 's';
       pieza.innerHTML = '<div class="zoo-elefante-interior">' +
-        svgElefante(elefante.manta, elefante.lunares) + '</div>';
+        (elefante.img
+          ? '<img class="zoo-elefante-img" alt="" draggable="false" src="' + elefante.img + '">'
+          : svgElefante(elefante.manta, elefante.lunares)) + '</div>';
       destino.appendChild(pieza);
     });
     /* Los botones se descolocan cuando la manada ya entró. */
@@ -264,15 +273,18 @@
     if (temporizadorAuto) clearTimeout(temporizadorAuto);
     temporizadorAuto = 0;
     var destino = capa || crearCapa();
+    var arte = globalThis.ZOO_ARTE || {};
     var equipo = [
-      { util: 'escoba', piel: '#c98a5a', gorra: '#2e7d6b', lado: 'izquierda', espera: 0 },
-      { util: 'llave', piel: '#8a5a3b', gorra: '#c94f4f', lado: 'derecha', espera: 0.35 }
+      { util: 'escoba', img: arte.mantenimientoCaja, piel: '#c98a5a', gorra: '#2e7d6b', lado: 'izquierda', espera: 0 },
+      { util: 'llave', img: arte.mantenimientoLlave, piel: '#8a5a3b', gorra: '#c94f4f', lado: 'derecha', espera: 0.35 }
     ];
     equipo.forEach(function (persona) {
       var pieza = document.createElement('div');
       pieza.className = 'zoo-personal zoo-personal-' + persona.lado;
       pieza.style.animationDelay = persona.espera + 's';
-      pieza.innerHTML = svgPersonal(persona.util, persona.piel, persona.gorra);
+      pieza.innerHTML = persona.img
+        ? '<div class="zoo-personal-interior"><img class="zoo-personal-img" alt="" draggable="false" src="' + persona.img + '"></div>'
+        : svgPersonal(persona.util, persona.piel, persona.gorra);
       destino.appendChild(pieza);
     });
     /* Barren y enderezan: el caos se retira con ellos dentro. */

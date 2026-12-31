@@ -312,6 +312,11 @@
   function cruzar() {
     if (document.documentElement.dataset.theme !== 'navidad' || cruzando) return;
     cruzando = true;
+    /* «Ho ho ho» una vez por vuelo: repulsar el dado
+       durante el cruce no lo repite (cruzando lo impide).
+       Con «menos movimiento» el trineo aparece quieto y
+       el saludo suena igual si el sonido está activado. */
+    document.dispatchEvent(new CustomEvent('navidad-sonido'));
     cargarIlustracion(function () {
       var capa = document.createElement('div');
       var recorridos = ['navidad-trineo--diagonal-a',

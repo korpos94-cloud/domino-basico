@@ -10,17 +10,36 @@
  * español se devuelve la clave (así un olvido se ve en las
  * pruebas y no queda un hueco en blanco en la pantalla).
  *
+ * Desde la 0.41.0 solo el español (el de reserva) viene con
+ * el núcleo del juego. Cada otro idioma se trae la primera
+ * vez que se elige (cargarIdioma) y el service worker lo
+ * guarda en su caché de idioma, renovada con la versión,
+ * para que siga ahí sin conexión. Mientras un idioma aún
+ * no ha llegado —o si no se pudo traer—, los textos caen
+ * al español y el idioma efectivo es el español, sin perder
+ * la elección guardada.
+ *
  * @module I18n
  */
 
 import es from "../idiomas/es.js";
-import en from "../idiomas/en.js";
-import fr from "../idiomas/fr.js";
-import ro from "../idiomas/ro.js";
-import pt from "../idiomas/pt.js";
-import it from "../idiomas/it.js";
 
-const IDIOMAS = { es, en, fr, ro, pt, it };
+// Diccionarios ya traídos; al arrancar, solo el de reserva.
+const IDIOMAS = { es };
+const cargando = new Map();
+
+// Nombres nativos escritos aquí para que el selector de
+// Ajustes se rellene sin traer los seis diccionarios. Son
+// los mismos que declara cada archivo de idioma (las
+// pruebas comprueban que coinciden).
+const NOMBRES_IDIOMA = {
+  es: "Español",
+  en: "English",
+  fr: "Français",
+  ro: "Română",
+  pt: "Português",
+  it: "Italiano",
+};
 
 export const CODIGOS_IDIOMA = ["es", "en", "fr", "ro", "pt", "it"];
 export const IDIOMA_RESERVA = "es";
@@ -32,7 +51,30 @@ export function esIdiomaValido(codigo) {
 }
 
 export function nombreIdioma(codigo) {
-  return IDIOMAS[codigo]?.nombre || codigo;
+  return IDIOMAS[codigo]?.nombre || NOMBRES_IDIOMA[codigo] || codigo;
+}
+
+/**
+ * Trae el diccionario de un idioma si aún no está. Devuelve
+ * una promesa con true si el idioma quedó listo (o ya lo
+ * estaba) y false si no se pudo traer (sin conexión y nunca
+ * abierto en esta versión): en ese caso los textos siguen
+ * cayendo al español y se puede reintentar más tarde.
+ */
+export function cargarIdioma(codigo) {
+  if (!esIdiomaValido(codigo)) return Promise.resolve(false);
+  if (IDIOMAS[codigo]) return Promise.resolve(true);
+  if (cargando.has(codigo)) return cargando.get(codigo);
+  const promesa = import(`../idiomas/${codigo}.js`)
+    .then((modulo) => {
+      IDIOMAS[codigo] = modulo.default;
+      aplicarLangDocumento();
+      return true;
+    })
+    .catch(() => false)
+    .finally(() => cargando.delete(codigo));
+  cargando.set(codigo, promesa);
+  return promesa;
 }
 
 /**
@@ -87,12 +129,29 @@ export function getIdioma() {
 
 /**
  * Cambia el idioma elegido. Un código no válido cae al
- * español. Devuelve el idioma que ha quedado puesto.
+ * español. Devuelve el idioma que ha quedado puesto. Si su
+ * diccionario aún no está, se pide en segundo plano y
+ * mientras tanto los textos caen al español; quien necesite
+ * pintar ya en el idioma nuevo debe esperar a cargarIdioma
+ * (o usar setIdiomaAsync).
  */
 export function setIdioma(codigo) {
   idiomaActual = esIdiomaValido(codigo) ? codigo : IDIOMA_RESERVA;
   aplicarLangDocumento();
+  if (!IDIOMAS[idiomaActual]) cargarIdioma(idiomaActual);
   return idiomaActual;
+}
+
+/**
+ * Como setIdioma, pero espera a que el diccionario esté
+ * traído antes de dar el idioma por puesto. Devuelve el
+ * idioma elegido (aunque no se haya podido traer y los
+ * textos caigan de momento al español).
+ */
+export async function setIdiomaAsync(codigo) {
+  const elegido = esIdiomaValido(codigo) ? codigo : IDIOMA_RESERVA;
+  await cargarIdioma(elegido);
+  return setIdioma(elegido);
 }
 
 /**

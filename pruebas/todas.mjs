@@ -1,5 +1,5 @@
 /**
- * Todas las pruebas del dominó con un solo comando (0.40.0).
+ * Todas las pruebas del dominó con un solo comando (0.41.0).
  *
  *   node pruebas/todas.mjs            modo rápido (por defecto):
  *                                     todo menos la simulación
@@ -10,7 +10,8 @@
  *                                     antes de subir una versión.
  *
  * Ejecuta las baterías en orden, añade las comprobaciones que
- * antes se hacían a ojo (precache contra archivos reales,
+ * antes se hacían a ojo (núcleo precargado y listas diferidas
+ * de temas e idiomas contra archivos reales,
  * paridad de los seis idiomas, versión + caché + historial
  * juntos y presupuesto de tamaño) y termina con un resumen
  * único. Sale con código distinto de cero si algo falla.
@@ -80,41 +81,93 @@ for (const bateria of BATERIAS) {
 
 // --- Comprobaciones que antes se hacían a ojo ---
 
-// a) La precache del service worker coincide con los archivos
-//    reales que se sirven: ni falta ni sobra ninguno.
+// a) Reparto de la memoria sin conexión (0.41.0): la
+//    precarga atómica es solo el núcleo; cada tema pesado y
+//    cada idioma (menos el español de reserva) vive en su
+//    lista diferida. Entre núcleo y diferidas tienen que
+//    estar todos los archivos servidos, sin que falte ni
+//    sobre ninguno y sin que un archivo esté en dos sitios.
+//    La lista de temas del service worker y la del cargador
+//    (temas-carga.js) deben decir lo mismo.
 {
   const sw = leer("service-worker.js");
-  const bloque = sw.match(/ASSETS_TO_CACHE = \[([\s\S]*?)\];/)[1];
-  const precache = new Set(
+  const rutasDe = (bloque) =>
     [...bloque.matchAll(/'(\.\/[^']*)'/g)].map((m) =>
       m[1] === "./" ? "index.html" : m[1].slice(2)
-    )
+    );
+  const nucleo = new Set(
+    rutasDe(sw.match(/ASSETS_TO_CACHE = \[([\s\S]*?)\];/)[1])
   );
+  const bloqueTemasSW = sw.match(/ARCHIVOS_TEMA = \{([\s\S]*?)\n\};/)[1];
+  const temasSW = new Set(rutasDe(bloqueTemasSW));
+  const bloqueIdiomasSW = sw.match(/ARCHIVOS_IDIOMA = \{([\s\S]*?)\n\};/)[1];
+  const idiomasSW = new Set(rutasDe(bloqueIdiomasSW));
+  const cargador = leer("src/js/temas-carga.js");
+  const bloqueTemasCargador = cargador.match(
+    /ARCHIVOS_TEMA = \{([\s\S]*?)\n\}/
+  )[1];
+  const temasCargador = new Set(
+    [...bloqueTemasCargador.matchAll(/'(src\/js\/[^']*)'/g)].map((m) => m[1])
+  );
+
   const servidos = new Set(["index.html", "manifest.json"]);
   for (const carpeta of ["icons", "src/css", "src/idiomas", "src/js"]) {
     for (const nombre of readdirSync(join(raiz, carpeta))) {
       if (/\.(svg|css|js)$/.test(nombre)) servidos.add(`${carpeta}/${nombre}`);
     }
   }
-  const faltan = [...servidos].filter((f) => !precache.has(f));
-  const sobran = [...precache].filter((f) => !servidos.has(f) || !existsSync(join(raiz, f)));
+  const diferidos = new Set([...temasSW, ...idiomasSW]);
+  const contados = new Set([...nucleo, ...diferidos]);
+  const faltan = [...servidos].filter((f) => !contados.has(f));
+  const sobran = [...contados].filter(
+    (f) => !servidos.has(f) || !existsSync(join(raiz, f))
+  );
+  const enDosSitios = [...nucleo].filter((f) => diferidos.has(f));
+  const temasDifieren = [
+    ...[...temasSW].filter((f) => !temasCargador.has(f)),
+    ...[...temasCargador].filter((f) => !temasSW.has(f)),
+  ];
   anotar(
-    "precache = archivos servidos",
-    faltan.length === 0 && sobran.length === 0,
-    `${precache.size} archivos` +
-      (faltan.length ? ` · faltan en precache: ${faltan.join(", ")}` : "") +
-      (sobran.length ? ` · sobran en precache: ${sobran.join(", ")}` : "")
+    "núcleo + temas/idiomas diferidos = archivos servidos",
+    faltan.length === 0 && sobran.length === 0 &&
+      enDosSitios.length === 0 && temasDifieren.length === 0,
+    `núcleo ${nucleo.size}, temas ${temasSW.size}, idiomas ${idiomasSW.size}` +
+      (faltan.length ? ` · sin sitio: ${faltan.join(", ")}` : "") +
+      (sobran.length ? ` · sobran: ${sobran.join(", ")}` : "") +
+      (enDosSitios.length ? ` · en núcleo y diferida: ${enDosSitios.join(", ")}` : "") +
+      (temasDifieren.length
+        ? ` · temas SW ≠ cargador: ${temasDifieren.join(", ")}`
+        : "")
   );
 
-  // d) Presupuesto de tamaño del núcleo precargado: avisa (sin
-  //    fallar) si pasa de 3,2 MB, para que el peso no crezca
-  //    sin darnos cuenta.
+  // El español de reserva va en el núcleo y ningún tema
+  // pesado ni otro idioma se cuela en la precarga; index.html
+  // ya no carga la decoración de temas siempre, y i18n.js
+  // solo importa el español de forma fija.
+  const index = leer("index.html");
+  const i18n = leer("src/js/i18n.js");
+  anotar(
+    "carga diferida de temas e idiomas",
+    nucleo.has("src/idiomas/es.js") &&
+      [...diferidos].every((f) => !nucleo.has(f)) &&
+      !/src="src\/js\/(navidad-fondo|rock-arte|rock90-tema|zoo-tema)\.js"/.test(index) &&
+      i18n.includes('import es from "../idiomas/es.js"') &&
+      !/import (en|fr|ro|pt|it) from/.test(i18n) &&
+      sw.includes("domino-tema-") &&
+      sw.includes("domino-idioma-"),
+    "español en el núcleo; Navidad/Zoo/Rock y demás idiomas, bajo demanda"
+  );
+
+  // d) Presupuesto de tamaño de la primera descarga (el
+  //    núcleo precargado): si pasa de 900.000 bytes, falla,
+  //    para que el peso no crezca sin darnos cuenta. En la
+  //    0.40.0 la precarga entera era de 2.979.904 bytes.
   let bytes = 0;
-  for (const f of precache) bytes += statSync(join(raiz, f)).size;
-  const mb = bytes / (1024 * 1024);
-  console.log(
-    `${mb > 3.2 ? "⚠" : "·"} tamaño precargado: ${mb.toFixed(2)} MB ` +
-      `(presupuesto de aviso: 3,20 MB)`
+  for (const f of nucleo) bytes += statSync(join(raiz, f)).size;
+  anotar(
+    "presupuesto de la primera descarga",
+    bytes <= 900_000,
+    `núcleo ${bytes.toLocaleString("es-ES")} bytes (límite 900.000)`
   );
 }
 

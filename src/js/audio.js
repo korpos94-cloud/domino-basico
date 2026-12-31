@@ -32,6 +32,8 @@ export class AudioManager {
         this._riffBuffers = null; // solos y riffs de Petru (0.35.0)
         this._riffLoading = null;
         this._riffDadoTurno = 0;
+        this._hohohoBuffer = null; // «ho ho ho» de Navidad (0.42.0)
+        this._hohohoLoading = null;
         this._riffBarajadoTurno = 0;
         this._musicToken = 0;
         this.musicTimer = null;
@@ -264,6 +266,10 @@ export class AudioManager {
             }
             if (name === 'riff') {
                 this.playRockRiff();
+                return;
+            }
+            if (name === 'hohoho') {
+                this.playHoHoHo();
                 return;
             }
             if (name === 'sleigh') {
@@ -759,6 +765,51 @@ export class AudioManager {
                 this.playRiffBuffer(
                     dado[turno % dado.length], 0.5 * this.sfxVolume);
             }).catch(() => this.playRockRiffSintetizado());
+        } catch (e) { /* silencio */ }
+    }
+
+    /**
+     * «Ho ho ho» clásico con cascabeles al cruzar Papá Noel
+     * en el tema Navidad (0.42.0, elegido por Petru entre
+     * tres candidatos CC0 de Freesound; Cloud-10, id 536245,
+     * 4,32 s, en navidad-hohoho-audio.js). Suena sobre la
+     * música de fondo, una vez por vuelo —lo pide
+     * navidad-fondo.js solo al empezar el cruce, también con
+     * «menos movimiento»— y respeta sonido sí/no y el
+     * volumen de efectos. Si no pudiera cargarse, cae a los
+     * cascabeles sintetizados de siempre.
+     */
+    playHoHoHo() {
+        if (!this.sfxEnabled || !this.context) return;
+        try {
+            if (this.context.state === 'suspended') {
+                this.context.resume()?.catch?.(() => {});
+            }
+            if (!this._hohohoLoading) {
+                this._hohohoLoading = (async () => {
+                    const { HOHOHO_NAVIDAD_MP3 } =
+                        await import('./navidad-hohoho-audio.js');
+                    const bin = atob(HOHOHO_NAVIDAD_MP3.split(',')[1]);
+                    const bytes = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) {
+                        bytes[i] = bin.charCodeAt(i);
+                    }
+                    this._hohohoBuffer =
+                        await this.context.decodeAudioData(bytes.buffer);
+                    return this._hohohoBuffer;
+                })().catch((e) => {
+                    this._hohohoLoading = null;
+                    throw e;
+                });
+            }
+            this._hohohoLoading.then((buffer) => {
+                if (!this.sfxEnabled) return;
+                this.playRiffBuffer(buffer, 0.55 * this.sfxVolume);
+            }).catch(() => {
+                this.playSleighBells();
+                this.softNote(12, 0.05, 0.16, 0.45);
+                this.softNote(19, 0.16, 0.22, 0.45);
+            });
         } catch (e) { /* silencio */ }
     }
 

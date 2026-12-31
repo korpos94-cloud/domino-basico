@@ -844,13 +844,19 @@ export function bindGameButtons() {
   // Tema Rock: rock90-tema.js pide el riff solo al
   // empezar el concierto, no en cada pulsación.
   document.addEventListener('rock90-sonido', () => sfx('riff'))
+  // Tema Navidad: navidad-fondo.js pide el «ho ho ho»
+  // solo al empezar cada vuelo del trineo.
+  document.addEventListener('navidad-sonido', () => sfx('hohoho'))
   // Dado del tema y guía: suenan según el tema (0.30.11).
   document.addEventListener('click', (e) => {
     if (e.target.closest('#menuDice')) {
       // En Zoo el sonido lo pide zoo-tema.js según el
-      // paso (elefantes o mantenimiento), no este clic.
-      if (settings.theme !== 'zoo' && settings.theme !== 'rock90') {
-        sfx(settings.theme === 'navidad' ? 'sleigh' : 'dice')
+      // paso (elefantes o mantenimiento) y en Navidad el
+      // «ho ho ho» lo pide navidad-fondo.js al despegar
+      // el trineo, no este clic: así repulsar no repite.
+      if (settings.theme !== 'zoo' && settings.theme !== 'rock90' &&
+          settings.theme !== 'navidad') {
+        sfx('dice')
       }
     } else if (e.target.closest('.guiada-saltar')) {
       sfx('panelClose')
