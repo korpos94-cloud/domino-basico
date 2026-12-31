@@ -19,6 +19,19 @@ en cada subida.
 
 ## Versiones
 
+### 0.39.1 — 31 de diciembre de 2026 (local, sin subir)
+
+Toque o arrastre en el menú, petición de Petru tras probarlo en
+su teléfono: empezar a desplazar el menú con el dedo sobre un
+botón o selector bloqueado disparaba la explicación y no dejaba
+desplazar. Ahora al apoyar el dedo no se decide nada: si se mueve
+más de 10 px (o el navegador cancela el puntero al empezar el
+desplazamiento), el menú se desplaza sobre cualquier control de
+la tarjeta, bloqueado o normal (`touch-action: pan-y`), y el clic
+posterior se suprime; si se levanta casi en el mismo sitio, era un
+toque y la explicación sale al levantar. Arrastrar fichas en
+partida no cambia. Copia de retorno: `copia-trabajo-0.39.0-buena`.
+
 ### 0.39.0 — 30 de diciembre de 2026
 
 Volumen a mano en Ajustes, petición de Petru tras probar la

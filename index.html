@@ -834,6 +834,113 @@
         return null
       }
       function bindControlesBloqueados() {
+        // Toque o arrastre para desplazar el menú (0.39.1,
+        // petición de Petru): al apoyar el dedo no se decide
+        // nada. Si el dedo se mueve más de 10 px, o el
+        // navegador cancela el puntero porque empieza el
+        // desplazamiento, era un arrastre: el menú se mueve
+        // (touch-action: pan-y en la tarjeta) y el clic que
+        // pudiera llegar después se suprime, sin explicación
+        // ni acción. Si se levanta casi en el mismo sitio,
+        // era un toque y actúa como siempre. Solo en la
+        // tarjeta del menú: arrastrar fichas en partida no
+        // pasa por aquí.
+        const UMBRAL_ARRASTRE_PX = 10
+        let gestoMenu = null
+        let suprimirClicHasta = 0
+        let suprimirClicEn = null
+        const controlMenuDe = (e) =>
+          e.target.closest?.(
+            '.menu-card button, .menu-card select, ' +
+              '.menu-card label, .menu-card input[type="checkbox"]'
+          )
+        document.addEventListener(
+          'pointerdown',
+          (e) => {
+            if (e.pointerType === 'mouse') {
+              // Con ratón no hay desplazamiento que distinguir:
+              // el selector bloqueado explica sin abrirse.
+              const bloqueado = controlBloqueadoDe(e)
+              if (bloqueado && bloqueado.tagName === 'SELECT') {
+                e.preventDefault()
+                bloqueado.focus({ preventScroll: true })
+                mostrarAvisoBloqueo(bloqueado.dataset.bloqueo)
+                suprimirClicHasta = Date.now() + 800
+                suprimirClicEn = bloqueado
+              }
+              return
+            }
+            const el = controlMenuDe(e)
+            gestoMenu = el
+              ? { id: e.pointerId, x: e.clientX, y: e.clientY, el, arrastrando: false }
+              : null
+          },
+          true
+        )
+        document.addEventListener(
+          'pointermove',
+          (e) => {
+            if (!gestoMenu || e.pointerId !== gestoMenu.id) return
+            if (
+              Math.hypot(e.clientX - gestoMenu.x, e.clientY - gestoMenu.y) >
+              UMBRAL_ARRASTRE_PX
+            ) {
+              gestoMenu.arrastrando = true
+            }
+          },
+          true
+        )
+        const cerrarGestoMenu = (e, cancelado) => {
+          if (!gestoMenu || e.pointerId !== gestoMenu.id) return
+          const gesto = gestoMenu
+          gestoMenu = null
+          const lejos =
+            Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y) >
+            UMBRAL_ARRASTRE_PX
+          if (cancelado || gesto.arrastrando || lejos) {
+            // Era desplazamiento: que ningún clic posterior
+            // dispare el control donde empezó el dedo.
+            suprimirClicHasta = Date.now() + 800
+            suprimirClicEn = gesto.el
+            return
+          }
+          // Toque de verdad sobre un selector bloqueado: la
+          // explicación sale al levantar el dedo, no al
+          // apoyarlo, y sin abrir su lista.
+          const bloqueado = controlBloqueadoDe(e)
+          if (bloqueado && bloqueado.tagName === 'SELECT') {
+            e.preventDefault()
+            bloqueado.focus({ preventScroll: true })
+            mostrarAvisoBloqueo(bloqueado.dataset.bloqueo)
+            suprimirClicHasta = Date.now() + 800
+            suprimirClicEn = gesto.el
+          }
+        }
+        document.addEventListener(
+          'pointerup',
+          (e) => cerrarGestoMenu(e, false),
+          true
+        )
+        document.addEventListener(
+          'pointercancel',
+          (e) => cerrarGestoMenu(e, true),
+          true
+        )
+        // En captura y antes que el resto: si el gesto era
+        // arrastre, su clic no llega a ningún botón del menú,
+        // bloqueado o normal.
+        document.addEventListener(
+          'click',
+          (e) => {
+            if (!suprimirClicEn || Date.now() > suprimirClicHasta) return
+            const el = controlMenuDe(e)
+            if (el !== suprimirClicEn && !suprimirClicEn.contains?.(e.target)) return
+            suprimirClicEn = null
+            e.preventDefault()
+            e.stopPropagation()
+          },
+          true
+        )
         // En captura: el aviso manda y el control no hace su
         // acción (ni abre su lista, si es un selector).
         document.addEventListener(
@@ -843,17 +950,6 @@
             if (!el) return
             e.preventDefault()
             e.stopPropagation()
-            mostrarAvisoBloqueo(el.dataset.bloqueo)
-          },
-          true
-        )
-        document.addEventListener(
-          'pointerdown',
-          (e) => {
-            const el = controlBloqueadoDe(e)
-            if (!el || el.tagName !== 'SELECT') return
-            e.preventDefault()
-            el.focus({ preventScroll: true })
             mostrarAvisoBloqueo(el.dataset.bloqueo)
           },
           true

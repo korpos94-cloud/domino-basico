@@ -97,7 +97,7 @@ for (const idioma of ["es", "en", "fr", "ro", "pt", "it"]) {
 
 // Versión visible e historial coherentes.
 const versionVisible = version.match(/var VERSION = '([0-9.]+)'/)[1];
-ok(versionVisible === "0.39.0", `versión visible 0.39.0 (es ${versionVisible})`);
+ok(versionVisible === "0.39.1", `versión visible 0.39.1 (es ${versionVisible})`);
 contiene(historial, "### 0.32.0", "historial con la 0.32.0");
 
 console.log(`pruebas-zoo: ${n} comprobaciones en verde`);

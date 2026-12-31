@@ -915,8 +915,8 @@ const sw = leer("service-worker.js");
 ok(sw.includes("importScripts('./src/js/version.js')"), "la caché importa la versión");
 ok(sw.includes("'domino-cache-b' + globalThis.CACHE_BUILD_JUEGO"), "caché formada con el contador interno");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = '0\.39\.0';/.test(versionJS), "versión visible 0.39.0");
-ok(/var CACHE_BUILD = 68;/.test(versionJS), "contador de caché subido");
+ok(/var VERSION = '0\.39\.1';/.test(versionJS), "versión visible 0.39.1");
+ok(/var CACHE_BUILD = 69;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 // 0.30.13: pantalla completa opcional, esquinas y desplegable.
 ok(html.includes("fullscreen: false"), "pantalla completa apagada por defecto");

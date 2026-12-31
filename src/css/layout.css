@@ -5070,6 +5070,15 @@ body:has(.menu-screen:not(.hidden)) .version-juego {
 
 /* Control bloqueado tocable (aria-disabled): se ve apagado,
    pero recibe el toque para explicar por qué. */
+/* 0.39.1: empezar el arrastre vertical sobre cualquier
+   control de la tarjeta del menú (bloqueado o normal)
+   desplaza el menú; el toque se distingue del arrastre en
+   bindControlesBloqueados (index.html). */
+.menu-card button,
+.menu-card select,
+.menu-card label,
+.menu-card input[type="checkbox"],
+.menu-card input[type="range"] { touch-action: pan-y; }
 .is-bloqueado { cursor: not-allowed; }
 select.is-bloqueado,
 .control-btn.is-bloqueado {
