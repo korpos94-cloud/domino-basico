@@ -50,6 +50,7 @@ export default {
     "ajustes.avatarRombo": "Losango",
     "ajustes.avatarCorona": "Coroa",
     "ajustes.avatarFicha": "Peça",
+    "ajustes.avatarVolante": "Volante do dois cavalos",
 
     "dificultad.facil": "Fácil",
     "dificultad.medio": "Médio",
@@ -108,6 +109,7 @@ export default {
     "ajustes.ambienteNoche": "Noite tranquila",
     "ajustes.ambienteRock": "Rock do Petru",
     "ajustes.ambienteZoo": "Savana do Petru",
+    "ajustes.ambienteCoches": "Estrada clássica",
     "ajustes.tonoFicha": "Som ao colocar a peça",
     "ajustes.tonoAutomatico": "Automático conforme o tema",
     "ajustes.tonoClasico": "Clássico",
@@ -168,10 +170,15 @@ export default {
     "dado.rockLuces": "Acendem-se as luzes do palco e aparecem palhetas.",
     "ajustes.temaNavidad": "Natal",
     "ajustes.temaZoo": "Zoo",
+    "ajustes.temaCoches": "Carros clássicos",
     "dado.zoo": "Tocar no dado do zoo",
     "dado.elefantes": "Elefantes! Atravessam a levantar pó e desarrumam os botões. Toca no dado outra vez para chamar a manutenção.",
     "dado.mantenimiento": "A equipa de manutenção do zoo vem varrer e arranjar os botões.",
     "dado.zooArreglado": "Tudo arranjado: os botões estão no seu lugar.",
+    "dado.coches": "Tocar no dado dos carros clássicos",
+    "dado.cocheCruza": "O dois cavalos atravessa a buzinar e desarruma os botões! Toca no dado outra vez para chamar a manutenção.",
+    "dado.cochesMantenimiento": "O pessoal da manutenção vem endireitar os botões.",
+    "dado.cochesArreglado": "Tudo arranjado: os botões estão no seu lugar.",
     "zoo.tocaDado": "Toca no dado!",
     "ajustes.funcionesEspeciales": "Funções especiais",
     "ajustes.codigoEspecial": "Código",
@@ -221,7 +228,7 @@ export default {
     "como.vistaMesa":
       "Nas Definições podes escolher a vista da mesa: «Mesa completa» encolhe as pedras para veres toda a cadeia e «Pedras grandes» mantém-nas legíveis e desloca a vista. Pode mudar-se a meio do jogo, também com o botão da mesa.",
     "como.tema":
-      "Em Design podes escolher o fundo (o tema): «Clássico», «Madeira e marfim», «Escuro moderno», «Zoo» ou «Rock dos anos 90». Só muda as cores, pode mudar-se a meio do jogo e fica guardado. Nos temas Zoo e Rock dos anos 90, experimenta tocar no dado do título.",
+      "Em Design podes escolher o fundo (o tema): «Clássico», «Madeira e marfim», «Escuro moderno», «Zoo», «Rock dos anos 90» ou «Carros clássicos». Só muda as cores, pode mudar-se a meio do jogo e fica guardado. Nos temas Zoo, Rock dos anos 90 e Carros clássicos, experimenta tocar no dado do título.",
     "como.daltonismo":
       "Nas Definições, a «Ajuda para daltonismo» assinala as pontas com símbolos (● e ▲) em etiquetas fora das pedras e as pedras jogáveis com um ✓ num distintivo fora do canto, para não dependeres só da cor nem tapares os pontos. Pode mudar-se a meio do jogo.",
     "como.aspectoFichas":

@@ -98,14 +98,14 @@ export function loadSettings() {
       blockedScoring: ['opponentPoints', 'difference'],
       difficulty: ['easy', 'medium', 'hard'],
       aiSpeed: ['normal', 'fast'],
-      musicAmbience: ['auto', 'navidad', 'clasico', 'madera', 'oscuro', 'zoo', 'rock90'],
+      musicAmbience: ['auto', 'navidad', 'clasico', 'madera', 'oscuro', 'zoo', 'rock90', 'coches'],
       tileTone: ['auto', 'clasico', 'petru', 'sintetizados', 'madera', 'rock'],
       drawTone: ['auto', 'deslizar', 'madera', 'cascabel', 'noche', 'pua'],
       boardView: ['full', 'large'],
-      theme: ['clasico', 'madera', 'oscuro', 'navidad', 'zoo', 'rock90'],
+      theme: ['clasico', 'madera', 'oscuro', 'navidad', 'zoo', 'rock90', 'coches'],
       tileStyle: ['clasicas', 'puntos-numero', 'solo-numeros'],
       tileNumberSize: [0.85, 1, 1.25],
-      avatar: ['estrella', 'luna', 'sol', 'hoja', 'ola', 'rombo', 'corona', 'ficha']
+      avatar: ['estrella', 'luna', 'sol', 'hoja', 'ola', 'rombo', 'corona', 'ficha', 'volante']
     }
     const clean = { ...DEFAULT_SETTINGS }
     for (const [key, allowed] of Object.entries(valid)) {

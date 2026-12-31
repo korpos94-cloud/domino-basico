@@ -528,7 +528,7 @@ igual(fr.nombre, "Français", "nombre nativo fr");
 igual(ro.nombre, "Română", "nombre nativo ro");
 igual(pt.nombre, "Português", "nombre nativo pt");
 igual(it.nombre, "Italiano", "nombre nativo it");
-// 0.42.0: el selector conoce los nombres sin traer los
+// 0.43.0: el selector conoce los nombres sin traer los
 // diccionarios (nombreIdioma no necesita cargar el idioma).
 for (const idioma of [es, en, fr, ro, pt, it]) {
   igual(nombreIdioma(idioma.codigo), idioma.nombre, `nombreIdioma sin cargar: ${idioma.codigo}`);
@@ -711,7 +711,7 @@ setIdioma("es");
 const clavesUsadas = new Set();
 const patronClave =
   /['"]((?:app|menu|dificultad|ajustes|como|juego|pasar|modal|nombres|confirmar|salida|mensaje|maquina|ui|reglas|robo|version|estadisticas|pista|deshacer|guiada|dado|bloqueo|aviso|zoo)\.[a-zA-Z0-9]+(?:\.[a-zA-Z0-9]+)?)['"]/g;
-for (const ruta of ["index.html", "src/js/ajustes.js", "src/js/menu.js", "src/js/partida.js", "src/js/app.js", "src/js/ui.js", "src/js/ai.js", "src/js/reglas.js", "src/js/version.js", "src/js/estadisticas.js", "src/js/pista.js", "src/js/deshacer.js", "src/js/guiada.js", "src/js/dado-tema.js", "src/js/navidad-fondo.js", "src/js/zoo-tema.js", "src/js/rock90-tema.js"]) {
+for (const ruta of ["index.html", "src/js/ajustes.js", "src/js/menu.js", "src/js/partida.js", "src/js/app.js", "src/js/ui.js", "src/js/ai.js", "src/js/reglas.js", "src/js/version.js", "src/js/estadisticas.js", "src/js/pista.js", "src/js/deshacer.js", "src/js/guiada.js", "src/js/dado-tema.js", "src/js/navidad-fondo.js", "src/js/zoo-tema.js", "src/js/rock90-tema.js", "src/js/coches-tema.js"]) {
   for (const coincidencia of leer(ruta).matchAll(patronClave)) {
     clavesUsadas.add(coincidencia[1]);
   }
@@ -938,8 +938,8 @@ ok(sw.includes("'domino-cache-b' + BUILD"), "caché del núcleo formada con el c
 ok(sw.includes("`domino-tema-${tema}-b${BUILD}`"), "caché por tema renovada con la versión");
 ok(sw.includes("`domino-idioma-${idioma}-b${BUILD}`"), "caché por idioma renovada con la versión");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = '0\.42\.0';/.test(versionJS), "versión visible 0.42.0");
-ok(/var CACHE_BUILD = 75;/.test(versionJS), "contador de caché subido");
+ok(/var VERSION = '0\.43\.0';/.test(versionJS), "versión visible 0.43.0");
+ok(/var CACHE_BUILD = 77;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 // 0.30.13: pantalla completa opcional, esquinas y desplegable.
 ok(html.includes("fullscreen: false"), "pantalla completa apagada por defecto");
@@ -983,7 +983,7 @@ ok(html.includes("function marcarBloqueo(") && html.includes("function mostrarAv
 ok(html.includes('aria-disabled="true" data-bloqueo="menu.onlineBloqueado"'), "online bloqueado tocable con motivo");
 ok(!html.includes("s.disabled = locked") && !leer("src/js/ui.js").includes(".disabled ="), "sin disabled que no responde");
 ok(leer("src/css/themes.css").includes("overflow-y: auto;") && layoutCSS.includes(":root[data-theme] .menu-card"), "desplazamiento de la tarjeta en todos los temas");
-// 0.42.0: la precarga atómica es solo el núcleo (español de
+// 0.43.0: la precarga atómica es solo el núcleo (español de
 // reserva incluido); los demás idiomas viven en su caché
 // diferida. El reparto completo núcleo/temas/idiomas lo
 // comprueba pruebas/todas.mjs contra los archivos reales.

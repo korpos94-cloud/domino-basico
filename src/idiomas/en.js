@@ -51,6 +51,7 @@ export default {
     "ajustes.avatarRombo": "Diamond",
     "ajustes.avatarCorona": "Crown",
     "ajustes.avatarFicha": "Tile",
+    "ajustes.avatarVolante": "2CV steering wheel",
 
     "dificultad.facil": "Easy",
     "dificultad.medio": "Medium",
@@ -106,6 +107,7 @@ export default {
     "ajustes.ambienteNoche": "Quiet night",
     "ajustes.ambienteRock": "Petru's rock",
     "ajustes.ambienteZoo": "Petru's savanna",
+    "ajustes.ambienteCoches": "Classic road",
     "ajustes.tonoFicha": "Tile placement tone",
     "ajustes.tonoAutomatico": "Automatic by theme",
     "ajustes.tonoClasico": "Classic",
@@ -165,10 +167,15 @@ export default {
     "dado.rockLuces": "The stage lights come on and guitar picks appear.",
     "ajustes.temaNavidad": "Christmas",
     "ajustes.temaZoo": "Zoo",
+    "ajustes.temaCoches": "Classic cars",
     "dado.zoo": "Tap the zoo die",
     "dado.elefantes": "Elephants! They cross raising dust and knock the buttons out of place. Tap the die again to call maintenance.",
     "dado.mantenimiento": "The zoo maintenance staff are coming to sweep up and fix the buttons.",
     "dado.zooArreglado": "All fixed: the buttons are back in place.",
+    "dado.coches": "Tap the classic cars die",
+    "dado.cocheCruza": "The 2CV crosses honking its horn and knocks the buttons out of place! Tap the die again to call maintenance.",
+    "dado.cochesMantenimiento": "The maintenance crew comes to straighten the buttons.",
+    "dado.cochesArreglado": "All fixed: the buttons are back in place.",
     "zoo.tocaDado": "Tap the die!",
     "ajustes.funcionesEspeciales": "Special features",
     "ajustes.codigoEspecial": "Code",
@@ -218,7 +225,7 @@ export default {
     "como.vistaMesa":
       "In Settings you can choose the table view: “Whole table” shrinks the tiles to show the full chain and “Large tiles” keeps them readable and shifts the view. It can be changed mid-game, also with the table button.",
     "como.tema":
-      "In Design you can choose the background (the theme): “Classic”, “Wood and ivory”, “Modern dark”, “Zoo” or “90s rock”. It only changes the colours, can be changed mid-game and is saved. In the Zoo and 90s rock themes, try tapping the title die.",
+      "In Design you can choose the background (the theme): “Classic”, “Wood and ivory”, “Modern dark”, “Zoo”, “90s rock” or “Classic cars”. It only changes the colours, can be changed mid-game and is saved. In the Zoo, 90s rock and Classic cars themes, try tapping the title die.",
     "como.daltonismo":
       "In Settings, “Colour-blind help” marks the ends with symbols (● and ▲) on labels outside the tiles and playable tiles with a ✓ badge outside the corner, so nothing depends on colour alone and the pips stay clear. It can be changed mid-game.",
     "como.aspectoFichas":

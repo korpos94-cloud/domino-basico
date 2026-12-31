@@ -51,6 +51,7 @@ export default {
     "ajustes.avatarRombo": "Romb",
     "ajustes.avatarCorona": "Coroană",
     "ajustes.avatarFicha": "Piesă",
+    "ajustes.avatarVolante": "Volanul lui 2CV",
 
     "dificultad.facil": "Ușor",
     "dificultad.medio": "Mediu",
@@ -109,6 +110,7 @@ export default {
     "ajustes.ambienteNoche": "Noapte liniștită",
     "ajustes.ambienteRock": "Rock-ul lui Petru",
     "ajustes.ambienteZoo": "Savana lui Petru",
+    "ajustes.ambienteCoches": "Drum clasic",
     "ajustes.tonoFicha": "Sunet la punerea piesei",
     "ajustes.tonoAutomatico": "Automat după temă",
     "ajustes.tonoClasico": "Clasic",
@@ -169,10 +171,15 @@ export default {
     "dado.rockLuces": "Se aprind luminile scenei și apar pene de chitară.",
     "ajustes.temaNavidad": "Crăciun",
     "ajustes.temaZoo": "Zoo",
+    "ajustes.temaCoches": "Mașini clasice",
     "dado.zoo": "Apasă zarul grădinii zoologice",
     "dado.elefantes": "Elefanți! Trec ridicând praf și mută butoanele din loc. Apasă zarul din nou ca să chemi întreținerea.",
     "dado.mantenimiento": "Personalul de întreținere al grădinii zoologice vine să măture și să repare butoanele.",
     "dado.zooArreglado": "Totul este reparat: butoanele sunt la locul lor.",
+    "dado.coches": "Apasă zarul mașinilor clasice",
+    "dado.cocheCruza": "2CV-ul traversează claxonând și mută butoanele din loc! Apasă zarul din nou ca să chemi întreținerea.",
+    "dado.cochesMantenimiento": "Personalul de întreținere vine să îndrepte butoanele.",
+    "dado.cochesArreglado": "Totul este reparat: butoanele sunt la locul lor.",
     "zoo.tocaDado": "Apasă zarul!",
     "ajustes.funcionesEspeciales": "Funcții speciale",
     "ajustes.codigoEspecial": "Cod",
@@ -222,7 +229,7 @@ export default {
     "como.vistaMesa":
       "În Setări poți alege vederea mesei: „Masa întreagă” micșorează piesele ca să vezi tot șirul, iar „Piese mari” le păstrează lizibile și deplasează vederea. Se poate schimba în mijlocul partidei, și cu butonul de pe masă.",
     "como.tema":
-      "În Design poți alege fundalul (tema): „Clasică”, „Lemn și fildeș”, „Întunecată modernă”, „Zoo” sau „Rock din anii '90”. Schimbă doar culorile, se poate schimba în mijlocul partidei și rămâne salvată. Cu temele Zoo și Rock din anii '90, încearcă să apeși zarul din titlu.",
+      "În Design poți alege fundalul (tema): „Clasică”, „Lemn și fildeș”, „Întunecată modernă”, „Zoo”, „Rock din anii '90” sau „Mașini clasice”. Schimbă doar culorile, se poate schimba în mijlocul partidei și rămâne salvată. Cu temele Zoo, Rock din anii '90 și Mașini clasice, încearcă să apeși zarul din titlu.",
     "como.daltonismo":
       "În Setări, „Ajutorul pentru daltonism” marchează capetele cu simboluri (● și ▲) pe etichete în afara pieselor și piesele care pot fi jucate cu un ✓ pe o insignă în afara colțului, ca să nu depinzi doar de culoare și să nu fie acoperite punctele. Se poate schimba în mijlocul partidei.",
     "como.aspectoFichas":

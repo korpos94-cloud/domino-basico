@@ -847,6 +847,11 @@ export function bindGameButtons() {
   // Tema Navidad: navidad-fondo.js pide el «ho ho ho»
   // solo al empezar cada vuelo del trineo.
   document.addEventListener('navidad-sonido', () => sfx('hohoho'))
+  // Tema Coches clásicos: coches-tema.js pide la bocina al
+  // cruzar el dos caballos y el mantenimiento al segundo toque.
+  document.addEventListener('coches-sonido', (e) => {
+    if (e.detail === 'bocina' || e.detail === 'mantenimiento') sfx(e.detail)
+  })
   // Dado del tema y guía: suenan según el tema (0.30.11).
   document.addEventListener('click', (e) => {
     if (e.target.closest('#menuDice')) {
@@ -855,7 +860,7 @@ export function bindGameButtons() {
       // «ho ho ho» lo pide navidad-fondo.js al despegar
       // el trineo, no este clic: así repulsar no repite.
       if (settings.theme !== 'zoo' && settings.theme !== 'rock90' &&
-          settings.theme !== 'navidad') {
+          settings.theme !== 'navidad' && settings.theme !== 'coches') {
         sfx('dice')
       }
     } else if (e.target.closest('.guiada-saltar')) {

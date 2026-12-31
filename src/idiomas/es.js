@@ -50,6 +50,7 @@ export default {
     "ajustes.avatarRombo": "Rombo",
     "ajustes.avatarCorona": "Corona",
     "ajustes.avatarFicha": "Ficha",
+    "ajustes.avatarVolante": "Volante del dos caballos",
 
     "dificultad.facil": "Fácil",
     "dificultad.medio": "Medio",
@@ -105,6 +106,7 @@ export default {
     "ajustes.ambienteNoche": "Noche tranquila",
     "ajustes.ambienteRock": "Rock de Petru",
     "ajustes.ambienteZoo": "Sabana de Petru",
+    "ajustes.ambienteCoches": "Carretera clásica",
     "ajustes.tonoFicha": "Tono al colocar ficha",
     "ajustes.tonoAutomatico": "Automático según el tema",
     "ajustes.tonoClasico": "Clásico",
@@ -165,10 +167,15 @@ export default {
     "dado.rockLuces": "Se encienden los focos del escenario y aparecen púas de guitarra.",
     "ajustes.temaNavidad": "Navidad",
     "ajustes.temaZoo": "Zoo",
+    "ajustes.temaCoches": "Coches clásicos",
     "dado.zoo": "Pulsar el dado del zoo",
     "dado.elefantes": "¡Elefantes! Cruzan levantando polvo y descolocan los botones. Pulsa el dado otra vez para llamar a mantenimiento.",
     "dado.mantenimiento": "El personal de mantenimiento del zoo viene a barrer y arreglar los botones.",
     "dado.zooArreglado": "Todo arreglado: los botones están en su sitio.",
+    "dado.coches": "Pulsar el dado de coches clásicos",
+    "dado.cocheCruza": "¡El dos caballos cruza tocando la bocina y descoloca los botones! Pulsa el dado otra vez para llamar a mantenimiento.",
+    "dado.cochesMantenimiento": "El personal de mantenimiento viene a enderezar los botones.",
+    "dado.cochesArreglado": "Todo arreglado: los botones están en su sitio.",
     "zoo.tocaDado": "¡Toca el dado!",
     "ajustes.funcionesEspeciales": "Funciones especiales",
     "ajustes.codigoEspecial": "Código",
@@ -218,7 +225,7 @@ export default {
     "como.vistaMesa":
       "En Ajustes puedes elegir la vista de la mesa: «Mesa completa» encoge las fichas para ver toda la cadena y «Fichas grandes» las mantiene legibles y desplaza la vista. Se puede cambiar en mitad de la partida, también con el botón de la mesa.",
     "como.tema":
-      "En Diseño puedes elegir el fondo (el tema): «Clásico», «Madera y marfil», «Oscuro moderno», «Zoo» o «Rock de los 90». Solo cambia los colores, se puede cambiar en mitad de la partida y queda guardado. En los temas Zoo y Rock de los 90, prueba a pulsar el dado del título.",
+      "En Diseño puedes elegir el fondo (el tema): «Clásico», «Madera y marfil», «Oscuro moderno», «Zoo», «Rock de los 90» o «Coches clásicos». Solo cambia los colores, se puede cambiar en mitad de la partida y queda guardado. En los temas Zoo, Rock de los 90 y Coches clásicos, prueba a pulsar el dado del título.",
     "como.daltonismo":
       "En Ajustes, la «Ayuda para daltonismo» marca los extremos con símbolos (● y ▲) en etiquetas fuera de las fichas y las fichas jugables con un ✓ en una insignia fuera de la esquina, para no depender solo del color ni tapar los puntos. Se puede cambiar en mitad de la partida.",
     "como.aspectoFichas":

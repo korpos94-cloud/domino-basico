@@ -228,7 +228,11 @@ for (const bateria of BATERIAS) {
     "sonido en una sola fuente",
     ajustes.includes("getItem('domino_audio_settings')") &&
       !audio.includes("domino_audio_settings')") &&
-      !audio.includes('setItem') &&
+      // Único guardado propio permitido: qué pista de
+      // Coches sonó, para alternar por sesión (no es un
+      // ajuste de sonido).
+      (audio.match(/setItem/g) || []).length === 1 &&
+      audio.includes("setItem('domino_coches_musica_ultima'") &&
       ajustes.includes("domino_settings_v1"),
     "migración en ajustes.js, audio.js sin guardado propio"
   );

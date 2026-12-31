@@ -98,6 +98,11 @@ const ARCHIVOS_TEMA = {
     './src/js/rock90-tema.js',
     './src/js/rock-audio.js',
     './src/js/riffs-audio.js'
+  ],
+  coches: [
+    './src/js/coches-arte.js',
+    './src/js/coches-tema.js',
+    './src/js/coches-audio.js'
   ]
 };
 

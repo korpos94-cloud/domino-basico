@@ -50,6 +50,7 @@ export default {
     "ajustes.avatarRombo": "Rombo",
     "ajustes.avatarCorona": "Corona",
     "ajustes.avatarFicha": "Tessera",
+    "ajustes.avatarVolante": "Volante della Due Cavalli",
 
     "dificultad.facil": "Facile",
     "dificultad.medio": "Medio",
@@ -108,6 +109,7 @@ export default {
     "ajustes.ambienteNoche": "Notte tranquilla",
     "ajustes.ambienteRock": "Rock di Petru",
     "ajustes.ambienteZoo": "Savana di Petru",
+    "ajustes.ambienteCoches": "Strada classica",
     "ajustes.tonoFicha": "Suono di posa tessera",
     "ajustes.tonoAutomatico": "Automatico in base al tema",
     "ajustes.tonoClasico": "Classico",
@@ -168,10 +170,15 @@ export default {
     "dado.rockLuces": "Si accendono le luci del palco e compaiono plettri.",
     "ajustes.temaNavidad": "Natale",
     "ajustes.temaZoo": "Zoo",
+    "ajustes.temaCoches": "Auto classiche",
     "dado.zoo": "Tocca il dado dello zoo",
     "dado.elefantes": "Elefanti! Attraversano sollevando polvere e spostano i pulsanti. Tocca di nuovo il dado per chiamare la manutenzione.",
     "dado.mantenimiento": "Il personale di manutenzione dello zoo viene a spazzare e a sistemare i pulsanti.",
     "dado.zooArreglado": "Tutto sistemato: i pulsanti sono al loro posto.",
+    "dado.coches": "Tocca il dado delle auto classiche",
+    "dado.cocheCruza": "La Due Cavalli attraversa suonando il clacson e sposta i pulsanti! Tocca di nuovo il dado per chiamare la manutenzione.",
+    "dado.cochesMantenimiento": "Il personale di manutenzione viene a raddrizzare i pulsanti.",
+    "dado.cochesArreglado": "Tutto sistemato: i pulsanti sono al loro posto.",
     "zoo.tocaDado": "Tocca il dado!",
     "ajustes.funcionesEspeciales": "Funzioni speciali",
     "ajustes.codigoEspecial": "Codice",
@@ -221,7 +228,7 @@ export default {
     "como.vistaMesa":
       "Nelle Impostazioni puoi scegliere la vista del tavolo: «Tavolo intero» rimpicciolisce le tessere per vedere tutta la catena e «Tessere grandi» le mantiene leggibili e sposta la vista. Si può cambiare a metà partita, anche con il pulsante del tavolo.",
     "como.tema":
-      "In Design puoi scegliere lo sfondo (il tema): «Classico», «Legno e avorio», «Scuro moderno», «Zoo» o «Rock anni '90». Cambia solo i colori, si può cambiare a metà partita e resta salvato. Con i temi Zoo e Rock anni '90, prova a toccare il dado del titolo.",
+      "In Design puoi scegliere lo sfondo (il tema): «Classico», «Legno e avorio», «Scuro moderno», «Zoo», «Rock anni '90» o «Auto classiche». Cambia solo i colori, si può cambiare a metà partita e resta salvato. Con i temi Zoo, Rock anni '90 e Auto classiche, prova a toccare il dado del titolo.",
     "como.daltonismo":
       "Nelle Impostazioni, l'«Aiuto per il daltonismo» segna le estremità con simboli (● e ▲) su etichette fuori dalle tessere e le tessere giocabili con un ✓ su un distintivo fuori dall'angolo, per non dipendere solo dal colore né coprire i punti. Si può cambiare a metà partita.",
     "como.aspectoFichas":

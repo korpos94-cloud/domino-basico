@@ -45,6 +45,11 @@ export const ARCHIVOS_TEMA = {
     'src/js/rock90-tema.js',
     'src/js/rock-audio.js',
     'src/js/riffs-audio.js'
+  ],
+  coches: [
+    'src/js/coches-arte.js',
+    'src/js/coches-tema.js',
+    'src/js/coches-audio.js'
   ]
 }
 
@@ -54,7 +59,8 @@ export const ARCHIVOS_TEMA = {
 const GUIONES_TEMA = {
   navidad: ['src/js/navidad-arte.js', 'src/js/navidad-fondo.js'],
   zoo: ['src/js/zoo-arte.js', 'src/js/zoo-tema.js'],
-  rock90: ['src/js/rock-arte.js', 'src/js/rock90-tema.js']
+  rock90: ['src/js/rock-arte.js', 'src/js/rock90-tema.js'],
+  coches: ['src/js/coches-arte.js', 'src/js/coches-tema.js']
 }
 
 const cargados = new Set()

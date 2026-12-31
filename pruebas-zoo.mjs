@@ -41,13 +41,13 @@ const historial = leer("CHANGELOG.md");
 contiene(html, "'src/js/zoo-tema.js'", "el cargador de temas trae zoo-tema.js");
 ok(!leer("index.html").includes('src="src/js/zoo-tema.js"'), "index ya no carga zoo-tema.js siempre");
 contiene(html, "['zoo', 'ajustes.temaZoo']", "Zoo aparece en Diseño");
-contiene(html, "theme: ['clasico', 'madera', 'oscuro', 'navidad', 'zoo', 'rock90']",
+contiene(html, "theme: ['clasico', 'madera', 'oscuro', 'navidad', 'zoo', 'rock90', 'coches']",
   "la lista blanca de temas admite zoo");
-contiene(html, "'clasico', 'madera', 'oscuro', 'zoo', 'rock90'", "applyTheme admite zoo sin código");
+contiene(html, "'clasico', 'madera', 'oscuro', 'zoo', 'rock90', 'coches'", "applyTheme admite zoo sin código");
 contiene(html, "zoo: '#14301f'", "color de barra del navegador en Zoo");
 contiene(html, 'value="zoo" data-i18n="ajustes.ambienteZoo"',
   "ambiente musical Zoo elegible en Ajustes");
-contiene(html, "musicAmbience: ['auto', 'navidad', 'clasico', 'madera', 'oscuro', 'zoo', 'rock90']",
+contiene(html, "musicAmbience: ['auto', 'navidad', 'clasico', 'madera', 'oscuro', 'zoo', 'rock90', 'coches']",
   "la lista blanca de ambientes admite zoo");
 contiene(html, "addEventListener('zoo-sonido'", "index toca los sonidos del Zoo");
 contiene(layout, ".fondo-zoo", "muestra del fondo Zoo en Diseño");
@@ -110,7 +110,7 @@ for (const idioma of ["es", "en", "fr", "ro", "pt", "it"]) {
 
 // Versión visible e historial coherentes.
 const versionVisible = version.match(/var VERSION = '([0-9.]+)'/)[1];
-ok(versionVisible === "0.42.0", `versión visible 0.42.0 (es ${versionVisible})`);
+ok(versionVisible === "0.43.0", `versión visible 0.43.0 (es ${versionVisible})`);
 contiene(historial, "### 0.32.0", "historial con la 0.32.0");
 
 console.log(`pruebas-zoo: ${n} comprobaciones en verde`);

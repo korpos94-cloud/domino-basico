@@ -51,6 +51,7 @@ export default {
     "ajustes.avatarRombo": "Losange",
     "ajustes.avatarCorona": "Couronne",
     "ajustes.avatarFicha": "Domino",
+    "ajustes.avatarVolante": "Volant de la deux-chevaux",
 
     "dificultad.facil": "Facile",
     "dificultad.medio": "Moyen",
@@ -110,6 +111,7 @@ export default {
     "ajustes.ambienteNoche": "Nuit tranquille",
     "ajustes.ambienteRock": "Rock de Petru",
     "ajustes.ambienteZoo": "Savane de Petru",
+    "ajustes.ambienteCoches": "Route classique",
     "ajustes.tonoFicha": "Son de pose de tuile",
     "ajustes.tonoAutomatico": "Automatique selon le thème",
     "ajustes.tonoClasico": "Classique",
@@ -172,10 +174,15 @@ export default {
     "dado.rockLuces": "Les projecteurs de la scène s'allument et des médiators apparaissent.",
     "ajustes.temaNavidad": "Noël",
     "ajustes.temaZoo": "Zoo",
+    "ajustes.temaCoches": "Voitures classiques",
     "dado.zoo": "Toucher le dé du zoo",
     "dado.elefantes": "Des éléphants ! Ils traversent en soulevant de la poussière et déplacent les boutons. Touche encore le dé pour appeler l’entretien.",
     "dado.mantenimiento": "Le personnel d’entretien du zoo vient balayer et réparer les boutons.",
     "dado.zooArreglado": "Tout est réparé : les boutons sont à leur place.",
+    "dado.coches": "Toucher le dé des voitures classiques",
+    "dado.cocheCruza": "La deux-chevaux traverse en klaxonnant et déplace les boutons ! Touche encore le dé pour appeler l’entretien.",
+    "dado.cochesMantenimiento": "Le personnel d’entretien vient redresser les boutons.",
+    "dado.cochesArreglado": "Tout est réparé : les boutons sont à leur place.",
     "zoo.tocaDado": "Touche le dé !",
     "ajustes.funcionesEspeciales": "Fonctions spéciales",
     "ajustes.codigoEspecial": "Code",
@@ -227,7 +234,7 @@ export default {
     "como.vistaMesa":
       "Dans les Réglages, tu peux choisir la vue de la table : « Table entière » rétrécit les dominos pour voir toute la chaîne et « Gros dominos » les garde lisibles et déplace la vue. On peut la changer en pleine partie, aussi avec le bouton de la table.",
     "como.tema":
-      "Dans Design, tu peux choisir le fond (le thème) : « Classique », « Bois et ivoire », « Sombre moderne », « Zoo » ou « Rock des années 90 ». Il ne change que les couleurs, on peut le changer en pleine partie et il reste enregistré. Avec les thèmes Zoo et Rock des années 90, essaie de toucher le dé du titre.",
+      "Dans Design, tu peux choisir le fond (le thème) : « Classique », « Bois et ivoire », « Sombre moderne », « Zoo », « Rock des années 90 » ou « Voitures classiques ». Il ne change que les couleurs, on peut le changer en pleine partie et il reste enregistré. Avec les thèmes Zoo, Rock des années 90 et Voitures classiques, essaie de toucher le dé du titre.",
     "como.daltonismo":
       "Dans les Réglages, l'« Aide pour les daltoniens » marque les extrémités avec des symboles (● et ▲) sur des étiquettes en dehors des dominos et les dominos jouables avec un ✓ dans un badge en dehors du coin, pour ne pas dépendre seulement de la couleur ni cacher les points. On peut la changer en pleine partie.",
     "como.aspectoFichas":

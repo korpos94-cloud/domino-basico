@@ -19,7 +19,38 @@ en cada subida.
 
 ## Versiones
 
-### 0.42.0 — 31 de diciembre de 2026 (local, sin subir)
+### 0.43.0 — 31 de diciembre de 2026
+
+Tema nuevo «Coches clásicos», gratis en Diseño, con las
+ilustraciones de Gemini de Petru archivadas en la biblioteca
+común: tapete de carretera de pueblo como marca de agua bajo
+la mesa (vertical; en horizontal se recorta por los lados sin
+encoger la mesa, a la espera del tapete horizontal) y más
+presente tras el menú, dos caballos y volante coloridos junto
+al título, reversos alternando dos caballos, escarabajo, faro
+y rueda sobrios, y el volante del dos caballos como avatar
+elegible en Diseño. Al pulsar el dado, el dos caballos cruza
+como pieza entera levantando polvo y tocando la bocina
+«ahooga» clásica (CC0 de Freesound, recortada y subida de
+nivel); al pulsar otra vez viene el mecánico de Gemini con
+el personal de mantenimiento a enderezar los botones.
+Seleccionar ficha suena a tic-tac de intermitente (CC0),
+colocar a carraca breve de freno de mano y el barajado suena
+a llaves tintineando con golpes de palanca de cambios
+(CC0 de Freesound, mezcla propia). Ambiente musical
+«Carretera clásica» en Ajustes, apagado por defecto como los
+demás, con el volumen de música de siempre: bucle
+instrumental años 50-60 CC0 de Freesound recortado con
+fundido cruzado, con la música sintetizada de respaldo si
+el archivo no carga. A Petru le gustaron las dos opciones
+de música, así que el ambiente alterna por sesión entre
+ese bucle y un rock años 50 CC0 de Freesound, también en
+bucle de 30 s con fundido cruzado. Todo el arte y
+el audio del tema se cargan solo al abrirlo; sin conexión y
+sin haberlo abierto en esta versión quedan los dibujos y
+sonidos por código de respaldo.
+
+### 0.42.0 — 31 de diciembre de 2026
 
 El tema Zoo estrena las ilustraciones de Gemini de Petru,
 archivadas en la biblioteca común de recursos: los seis

@@ -799,11 +799,13 @@ body:has(.menu-screen:not(.hidden)) .version-juego {
 
 .fondo-navidad { background: radial-gradient(circle at 22% 28%, #ff6b6b 0 3px, transparent 4px), radial-gradient(circle at 78% 68%, #ffe08a 0 3px, transparent 4px), linear-gradient(160deg, #0d4726, #3d0d12); }
 
+.fondo-coches { background: radial-gradient(circle at 24% 30%, #fff6e3 0 4px, transparent 5px), radial-gradient(ellipse 15px 7px at 68% 66%, #a52a32 96%, transparent), linear-gradient(160deg, #5d6b57, #33291f); }
+
 .fondo-zoo { background: radial-gradient(circle at 80% 20%, #f2c94c 0 5px, transparent 6px), radial-gradient(ellipse 16px 8px at 26% 30%, #2e9e5b 96%, transparent), radial-gradient(circle at 68% 72%, #f3ead8 0 3px, transparent 4px), linear-gradient(160deg, #2e6b3e, #5c4322); }
 
 .avatar-muestra { display: block; width: 46px; height: 46px; }
 
-.avatar-muestra svg { width: 100%; height: 100%; display: block; }
+.avatar-muestra svg, .avatar-muestra .avatar-img { width: 100%; height: 100%; display: block; border-radius: 50%; object-fit: cover; }
 
 .player-avatar {
   display: inline-flex;
@@ -812,7 +814,7 @@ body:has(.menu-screen:not(.hidden)) .version-juego {
   height: 24px;
 }
 
-.player-avatar svg { width: 100%; height: 100%; display: block; }
+.player-avatar svg, .player-avatar .avatar-img { width: 100%; height: 100%; display: block; border-radius: 50%; object-fit: cover; }
 
 .player-avatar:empty { display: none; }
 

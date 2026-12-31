@@ -35,6 +35,8 @@ export class AudioManager {
         this._hohohoBuffer = null; // «ho ho ho» de Navidad (0.42.0)
         this._hohohoLoading = null;
         this._riffBarajadoTurno = 0;
+        this._cochesBuffers = null; // bocina/barajado coches (0.43.0)
+        this._cochesLoading = null;
         this._musicToken = 0;
         this.musicTimer = null;
         this.musicStep = 0;
@@ -109,7 +111,7 @@ export class AudioManager {
     currentTheme() {
         const tema = typeof document !== 'undefined'
             ? document.documentElement.dataset.theme : 'clasico';
-        return ['clasico','madera','oscuro','navidad','zoo', 'rock90'].includes(tema)
+        return ['clasico','madera','oscuro','navidad','zoo', 'rock90', 'coches'].includes(tema)
             ? tema : 'clasico';
     }
 
@@ -127,7 +129,8 @@ export class AudioManager {
             oscuro:  { base: 440, type: 'sine',     level: 0.08, decay: 1.7, knock: 0,   bell: 0 },
             navidad: { base: 659, type: 'sine',     level: 0.09, decay: 1.15, knock: 0,  bell: 1 },
             zoo:     { base: 440, type: 'triangle', level: 0.10, decay: 1.05, knock: 520, bell: 0 },
-            rock90:  { base: 329.63, type: 'triangle', level: 0.10, decay: 0.9, knock: 1400, bell: 0 }
+            rock90:  { base: 329.63, type: 'triangle', level: 0.10, decay: 0.9, knock: 1400, bell: 0 },
+            coches:  { base: 392, type: 'triangle', level: 0.10, decay: 1.0, knock: 760, bell: 0 }
         }[this.currentTheme()];
     }
 
@@ -270,6 +273,18 @@ export class AudioManager {
             }
             if (name === 'hohoho') {
                 this.playHoHoHo();
+                return;
+            }
+            if (name === 'bocina') {
+                this.playCochesBocina();
+                return;
+            }
+            // Coches clásicos: seleccionar suena a intermitente
+            // (tic-tac del archivo CC0) en vez de las notas.
+            if ((name === 'select' || name === 'selectBoth') &&
+                this.currentTheme() === 'coches') {
+                this.playCochesIntermitente();
+                this.softKnock(0, 0.7);
                 return;
             }
             if (name === 'sleigh') {
@@ -423,9 +438,11 @@ export class AudioManager {
             ? document.documentElement.dataset.theme : 'clasico';
         const tono = this.tileTone === 'auto'
             ? (temaFicha === 'navidad' ? 'petru'
-                : temaFicha === 'zoo' ? 'madera' : temaFicha === 'rock90' ? 'rock' : 'clasico')
+                : temaFicha === 'zoo' ? 'madera' : temaFicha === 'rock90' ? 'rock'
+                : temaFicha === 'coches' ? 'freno' : 'clasico')
             : this.tileTone;
-        if (tono === 'rock') this.playRockChug();
+        if (tono === 'freno') this.playCochesFreno();
+        else if (tono === 'rock') this.playRockChug();
         else if (tono === 'petru') this.playPetruBells();
         else if (tono === 'sintetizados') this.playSleighBells();
         else if (tono === 'madera') this.playWoodenClack();
@@ -462,7 +479,7 @@ export class AudioManager {
             const tema = typeof document !== 'undefined'
                 ? document.documentElement.dataset.theme : 'clasico';
             const porTema = { navidad: 'cascabel', clasico: 'deslizar',
-                              madera: 'madera', oscuro: 'noche', zoo: 'madera', rock90: 'pua' };
+                              madera: 'madera', oscuro: 'noche', zoo: 'madera', rock90: 'pua', coches: 'deslizar' };
             const tipo = this.drawTone === 'auto'
                 ? (porTema[tema] || 'deslizar') : this.drawTone;
             const t0 = ctx.currentTime + 0.01;
@@ -648,7 +665,7 @@ export class AudioManager {
 
     /** Fija el ambiente musical; si suena, cambia al momento. */
     setMusicAmbience(ambience) {
-        if (!['auto','navidad','clasico','madera','oscuro','zoo', 'rock90'].includes(ambience)) return;
+        if (!['auto','navidad','clasico','madera','oscuro','zoo', 'rock90', 'coches'].includes(ambience)) return;
         if (ambience === this.musicAmbience) return;
         this.musicAmbience = ambience;
         if (this.isPlaying) {
@@ -814,6 +831,88 @@ export class AudioManager {
     }
 
     /**
+     * Carga bocina, barajado e intermitente de Coches
+     * clásicos (0.43.0, archivos CC0 de Freesound recortados
+     * en coches-audio.js) solo la primera vez que suenan.
+     */
+    loadCoches() {
+        if (!this._cochesLoading) {
+            this._cochesLoading = (async () => {
+                const mod = await import('./coches-audio.js');
+                const decodificar = async (dataUri) => {
+                    if (!dataUri) return null;
+                    const bin = atob(dataUri.split(',')[1]);
+                    const bytes = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) {
+                        bytes[i] = bin.charCodeAt(i);
+                    }
+                    return this.context.decodeAudioData(bytes.buffer);
+                };
+                const [bocina, barajado, intermitente] = await Promise.all([
+                    decodificar(mod.COCHES_BOCINA_MP3),
+                    decodificar(mod.COCHES_BARAJADO_MP3),
+                    decodificar(mod.COCHES_INTERMITENTE_MP3)
+                ]);
+                this._cochesBuffers = { bocina, barajado, intermitente };
+                return this._cochesBuffers;
+            })().catch((e) => {
+                this._cochesLoading = null;
+                throw e;
+            });
+        }
+        return this._cochesLoading;
+    }
+
+    /** Bocina «ahooga» al cruzar el dos caballos (dado). */
+    playCochesBocina() {
+        if (!this.sfxEnabled || !this.context) return;
+        try {
+            if (this.context.state === 'suspended') {
+                this.context.resume()?.catch?.(() => {});
+            }
+            this.loadCoches().then(({ bocina }) => {
+                if (!this.sfxEnabled || !bocina) return;
+                // El archivo ya va normalizado (subido de nivel
+                // en la biblioteca); ganancia alta pero sin tapar.
+                this.playRiffBuffer(bocina, 0.85 * this.sfxVolume);
+            }).catch(() => {
+                this.softNote(0, 0, 0.22, 0.8);
+                this.softNote(-4, 0.24, 0.3, 0.8);
+            });
+        } catch (e) { /* silencio */ }
+    }
+
+    /** Tic-tac de intermitente al seleccionar ficha. */
+    playCochesIntermitente() {
+        if (!this.sfxEnabled || !this.context) return;
+        try {
+            if (this.context.state === 'suspended') {
+                this.context.resume()?.catch?.(() => {});
+            }
+            this.loadCoches().then(({ intermitente }) => {
+                if (!this.sfxEnabled || !intermitente) return;
+                this.playRiffBuffer(intermitente, 0.7 * this.sfxVolume);
+            }).catch(() => {
+                this.softKnock(0, 0.9);
+                this.softKnock(0.18, 0.9);
+            });
+        } catch (e) { /* silencio */ }
+    }
+
+    /**
+     * Colocar ficha en Coches clásicos: carraca breve de
+     * freno de mano sintetizada (tres clics) con golpecito,
+     * corta para no cambiar el ritmo de la partida.
+     */
+    playCochesFreno() {
+        if (!this.sfxEnabled || !this.context) return;
+        this.softKnock(0, 1.1);
+        this.softKnock(0.055, 0.9);
+        this.softKnock(0.11, 0.75);
+        this.softNote(-5, 0.02, 0.09, 0.5);
+    }
+
+    /**
      * Riff corto sintetizado de respaldo: tres golpes en Mi,
      * uno en Sol y uno en La. Solo suena si los riffs de
      * Petru no pudieran cargarse.
@@ -913,6 +1012,26 @@ export class AudioManager {
         // suena a riff de guitarra de sus pistas, uno de tres
         // rotando, en vez de choques de fichas. Dura lo que la
         // animación (1,65 s) y se puede parar igual al saltarla.
+        // Tema Coches clásicos (0.43.0): el barajado suena
+        // a palanca de cambios/llaves (archivo CC0 o síntesis
+        // de la biblioteca) en vez de choques de fichas.
+        if (this.currentTheme() === 'coches') {
+            let parar = null;
+            let cancelado = false;
+            try {
+                if (this.context.state === 'suspended') {
+                    this.context.resume()?.catch?.(() => {});
+                }
+                this.loadCoches().then(({ barajado }) => {
+                    if (cancelado || !this.sfxEnabled || !barajado) return;
+                    parar = this.playRiffBuffer(barajado, 0.55 * this.sfxVolume);
+                }).catch(() => {});
+            } catch (e) { /* silencio */ }
+            return () => {
+                cancelado = true;
+                if (parar) parar();
+            };
+        }
         if (this.currentTheme() === 'rock90') {
             let parar = null;
             let cancelado = false;
@@ -1071,6 +1190,16 @@ export class AudioManager {
                         392, 0, 494, 0, 587, 0, 494, 0],
                 bass: [110, 87, 98, 110]
             },
+            // Coches clásicos: carretera tranquila años 50,
+            // acordes I–vi–IV–V en Do, sin prisa.
+            coches: {
+                step: 0.46, type: 'triangle', level: 0.042,
+                notes: [523, 659, 784, 659, 440, 523, 659, 523,
+                        349, 440, 523, 440, 392, 494, 587, 494,
+                        523, 659, 784, 880, 784, 659, 587, 523,
+                        440, 392, 349, 392, 523, 0, 0, 0],
+                bass: [131, 110, 87, 98]
+            },
             // Rock de los 90: riff en Mi menor, tranquilo y
             // redondo, sin saturar: acompaña, no tapa.
             rock90: {
@@ -1190,6 +1319,26 @@ export class AudioManager {
      * decodificación fallan, cae a la melodía sintetizada
      * para que el ambiente nunca se quede mudo.
      */
+    /**
+     * Pista de Coches clásicos de esta sesión: alterna entre
+     * el bucle años 50-60 y el rock años 50, ambos CC0,
+     * porque a Petru le gustaron las dos opciones.
+     */
+    cochesMusicTrack() {
+        if (this._cochesMusicTrack) return this._cochesMusicTrack;
+        let ultima = null;
+        try {
+            ultima = localStorage.getItem('domino_coches_musica_ultima');
+        } catch (e) { /* sin memoria, empieza por el bucle */ }
+        this._cochesMusicTrack =
+            ultima === 'bucle' ? 'rock50' : 'bucle';
+        try {
+            localStorage.setItem('domino_coches_musica_ultima',
+                this._cochesMusicTrack);
+        } catch (e) { /* silencio */ }
+        return this._cochesMusicTrack;
+    }
+
     fileMusicThemes() {
         return {
             rock90: {
@@ -1213,6 +1362,22 @@ export class AudioManager {
                     return ZOO_PETRU_MP3;
                 }
             },
+            coches: {
+                factor: 0.42,
+                // Petru aprobó las dos pistas CC0: alternan
+                // por sesión. La elección se hace una vez por
+                // carga de página y se guarda cuál sonó para
+                // que la próxima sesión suene la otra.
+                clave: () => 'coches:' + this.cochesMusicTrack(),
+                cargar: async () => {
+                    const mod = await import('./coches-audio.js');
+                    const pista = this.cochesMusicTrack() === 'rock50'
+                        ? mod.COCHES_MUSICA_ROCK50_MP3
+                        : mod.COCHES_MUSICA_MP3;
+                    if (!pista) throw new Error('sin pista');
+                    return pista;
+                }
+            },
             navidad: {
                 factor: 0.45,
                 cargar: async () => {
@@ -1228,10 +1393,13 @@ export class AudioManager {
         const config = this.fileMusicThemes()[theme];
         if (!config) { this.startSynthMusic(); return; }
         const token = ++this._musicToken;
+        // Coches tiene dos pistas que alternan: cada una con
+        // su propio búfer; los demás ambientes, uno por tema.
+        const clave = config.clave ? config.clave() : theme;
         try {
-            if (!this._fileMusicBuffers[theme]) {
-                if (!this._fileMusicLoading[theme]) {
-                    this._fileMusicLoading[theme] = (async () => {
+            if (!this._fileMusicBuffers[clave]) {
+                if (!this._fileMusicLoading[clave]) {
+                    this._fileMusicLoading[clave] = (async () => {
                         const dataUrl = await config.cargar();
                         const bin = atob(dataUrl.split(',')[1]);
                         const bytes = new Uint8Array(bin.length);
@@ -1241,15 +1409,15 @@ export class AudioManager {
                         return this.context.decodeAudioData(bytes.buffer);
                     })();
                 }
-                this._fileMusicBuffers[theme] =
-                    await this._fileMusicLoading[theme];
+                this._fileMusicBuffers[clave] =
+                    await this._fileMusicLoading[clave];
             }
             // Si mientras cargaba se paró la música o se cambió
             // de ambiente, este arranque ya no vale.
             if (token !== this._musicToken || !this.isPlaying ||
                 this.effectiveMusicTheme() !== theme) return;
             const src = this.context.createBufferSource();
-            src.buffer = this._fileMusicBuffers[theme];
+            src.buffer = this._fileMusicBuffers[clave];
             src.loop = true;
             const gain = this.context.createGain();
             const destino = config.factor * this.musicVolume;
@@ -1263,7 +1431,7 @@ export class AudioManager {
             this._fileMusicGain = gain;
             this._fileMusicFactor = config.factor;
         } catch (e) {
-            this._fileMusicLoading[theme] = null;
+            this._fileMusicLoading[clave] = null;
             if (token === this._musicToken && this.isPlaying &&
                 this.effectiveMusicTheme() === theme) {
                 this.startSynthMusic();
