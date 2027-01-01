@@ -150,7 +150,7 @@ export function getMarkLastTile() {
  * rehacerla. Solo cambia cómo se ve; lo guarda index.html y
  * nos lo pasa con setTileStyle(). Nunca se aplica boca abajo.
  */
-const TILE_STYLES = ["clasicas", "puntos-numero", "solo-numeros"];
+const TILE_STYLES = ["clasicas", "puntos-numero", "solo-numeros", "realistas"];
 let tileStyle = "clasicas";
 let tileNumberScale = 1;
 

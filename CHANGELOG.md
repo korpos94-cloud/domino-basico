@@ -19,6 +19,23 @@ en cada subida.
 
 ## Versiones
 
+### 0.44.0 — 1 de enero de 2027
+
+Aspecto de fichas nuevo «Realistas» en Diseño, gratis y sin
+ser el de fábrica (sigue «Clásicas»): fichas cenitales de
+marfil del pack CC0 «2D Dominoes» de Screaming Brain
+Studios que Petru subió a Drive, archivado en la biblioteca
+común (`comun/domino-realista`, 28 caras recortadas, el 0-0
+desde la ficha en blanco). Las caras viajan diferidas
+(`src/js/fichas-realistas.js`, unos 89 KB) y solo se
+descargan al elegir el aspecto, con su propia caché para
+sin conexión; mientras llegan se ven los puntos clásicos.
+Cada cara se gira para que cada mitad caiga en su sitio en
+vertical y en horizontal, los temas siguen por capas sin
+encoger la mesa y la ayuda para daltonismo sigue fuera de
+la ficha. Los números conservan sus aspectos propios
+(«Puntos y número» y «Solo números»).
+
 ### 0.43.1 — 1 de enero de 2027
 
 Botón de desarrollador temporal: botón circular discreto

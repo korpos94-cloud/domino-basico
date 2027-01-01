@@ -103,7 +103,7 @@ export function loadSettings() {
       drawTone: ['auto', 'deslizar', 'madera', 'cascabel', 'noche', 'pua'],
       boardView: ['full', 'large'],
       theme: ['clasico', 'madera', 'oscuro', 'navidad', 'zoo', 'rock90', 'coches'],
-      tileStyle: ['clasicas', 'puntos-numero', 'solo-numeros'],
+      tileStyle: ['clasicas', 'puntos-numero', 'solo-numeros', 'realistas'],
       tileNumberSize: [0.85, 1, 1.25],
       avatar: ['estrella', 'luna', 'sol', 'hoja', 'ola', 'rombo', 'corona', 'ficha', 'volante']
     }

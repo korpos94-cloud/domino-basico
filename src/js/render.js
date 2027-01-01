@@ -19,8 +19,9 @@ const defaultOptions = {
     highlight: false,
     highlightColor: 'var(--playable)',
     // Aspecto de la ficha: 'clasicas' (solo puntos),
-    // 'puntos-numero' (puntos + número en la esquina) o
-    // 'solo-numeros' (número grande en cada mitad, sin puntos).
+    // 'puntos-numero' (puntos + número en la esquina),
+    // 'solo-numeros' (número grande en cada mitad, sin puntos)
+    // o 'realistas' (marfil cenital del pack CC0, diferido).
     // La lista admite aspectos futuros sin tocar a quien dibuja.
     tileStyle: 'clasicas',
     // Escala del número grande de 'solo-numeros' (1 = normal).
@@ -143,7 +144,7 @@ export function renderTile(tile, userOptions = {}) {
     //   rota el dibujo), así nunca queda del revés. Su tamaño va
     //   con la escala elegida y con tope para no salirse de la
     //   mitad ni tapar el borde de la ficha.
-    const tileStyle = ['clasicas', 'puntos-numero', 'solo-numeros'].includes(options.tileStyle)
+    const tileStyle = ['clasicas', 'puntos-numero', 'solo-numeros', 'realistas'].includes(options.tileStyle)
         ? options.tileStyle
         : 'clasicas';
     const numberBadge = (value, cx, cy) => {
@@ -167,7 +168,30 @@ export function renderTile(tile, userOptions = {}) {
         numberBadge(secondValue, width - badgeR - 1, height - badgeR - 1) +
         bigNumber(firstValue, firstHalf) +
         bigNumber(secondValue, secondHalf);
-    const dots = tileStyle === 'solo-numeros'
+    // «Realistas»: imagen cenital de marfil (pack CC0 de
+    // Screaming Brain Studios, fichas-realistas.js diferido).
+    // La clave guardada es «menor-mayor» con el menor arriba;
+    // se gira la imagen para que cada mitad caiga en su sitio
+    // en vertical y en horizontal. Si el módulo aún no ha
+    // llegado (sin conexión y aspecto nunca abierto), se
+    // dibujan los puntos clásicos y al llegar se repinta.
+    // Los números quedan en sus aspectos propios
+    // ('puntos-numero' y 'solo-numeros'); la ayuda para
+    // daltonismo sigue fuera de la ficha, como siempre.
+    const carasRealistas = globalThis.FICHAS_REALISTAS;
+    const claveRealista = `${Math.min(firstValue, secondValue)}-${Math.max(firstValue, secondValue)}`;
+    const imagenRealista = tileStyle === 'realistas' && carasRealistas?.[claveRealista]
+        ? (() => {
+            const pw = Math.min(width, height);
+            const ph = Math.max(width, height);
+            const menorPrimero = firstValue <= secondValue;
+            const giro = isVertical
+                ? (menorPrimero ? 0 : 180)
+                : (menorPrimero ? -90 : 90);
+            return `<g transform="translate(${width / 2} ${height / 2}) rotate(${giro})"><image class="tile-realista" href="${carasRealistas[claveRealista]}" x="${-pw / 2}" y="${-ph / 2}" width="${pw}" height="${ph}" preserveAspectRatio="none" /></g>`;
+          })()
+        : '';
+    const dots = tileStyle === 'solo-numeros' || imagenRealista
         ? ''
         : generateDots(firstValue, firstHalf, options) +
           generateDots(secondValue, secondHalf, options);
@@ -189,12 +213,13 @@ export function renderTile(tile, userOptions = {}) {
     const svg = `
 <svg class="domino-tile" data-id="${tile.id}" data-value="${firstValue}-${secondValue}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"${styleAttr} xmlns="http://www.w3.org/2000/svg">
     ${highlightEffect}
+    ${imagenRealista}
     <!-- Fondo de la ficha -->
     <rect x="0" y="0" width="${width}" height="${height}" rx="${options.borderRadius}" ry="${options.borderRadius}" 
-          fill="${options.color}" stroke="${options.borderColor}" stroke-width="${options.borderWidth}" />
+          fill="${imagenRealista ? 'none' : options.color}" stroke="${options.borderColor}" stroke-width="${options.borderWidth}" />
     
     <!-- Línea divisoria -->
-    ${dividerLine}
+    ${imagenRealista ? '' : dividerLine}
     
     <!-- Puntos (salvo en «Solo números») y números según el aspecto -->
     ${dots}

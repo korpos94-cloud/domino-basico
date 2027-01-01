@@ -152,6 +152,8 @@ export default {
     "ajustes.aspectoClasicas": "Clasice (doar puncte)",
     "ajustes.aspectoPuntosNumero": "Puncte și număr",
     "ajustes.aspectoSoloNumeros": "Doar numere",
+
+    "ajustes.aspectoRealistas": "Realiste (fildeș)",
     "ajustes.tamanoNumero": "Mărimea numărului",
     "ajustes.tamanoNormal": "Normală",
     "ajustes.tamanoGrande": "Mare",

@@ -104,6 +104,9 @@ const ARCHIVOS_TEMA = {
     './src/js/coches-arte.js',
     './src/js/coches-tema.js',
     './src/js/coches-audio.js'
+  ],
+  realistas: [
+    './src/js/fichas-realistas.js'
   ]
 };
 

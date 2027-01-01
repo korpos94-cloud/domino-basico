@@ -938,8 +938,8 @@ ok(sw.includes("'domino-cache-b' + BUILD"), "caché del núcleo formada con el c
 ok(sw.includes("`domino-tema-${tema}-b${BUILD}`"), "caché por tema renovada con la versión");
 ok(sw.includes("`domino-idioma-${idioma}-b${BUILD}`"), "caché por idioma renovada con la versión");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = '0\.43\.1';/.test(versionJS), "versión visible 0.43.1");
-ok(/var CACHE_BUILD = 78;/.test(versionJS), "contador de caché subido");
+ok(/var VERSION = '0\.44\.0';/.test(versionJS), "versión visible 0.44.0");
+ok(/var CACHE_BUILD = 79;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
 // 0.30.13: pantalla completa opcional, esquinas y desplegable.
 ok(html.includes("fullscreen: false"), "pantalla completa apagada por defecto");

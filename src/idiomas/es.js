@@ -148,6 +148,8 @@ export default {
     "ajustes.aspectoClasicas": "Clásicas (solo puntos)",
     "ajustes.aspectoPuntosNumero": "Puntos y número",
     "ajustes.aspectoSoloNumeros": "Solo números",
+
+    "ajustes.aspectoRealistas": "Realistas (marfil)",
     "ajustes.tamanoNumero": "Tamaño del número",
     "ajustes.tamanoNormal": "Normal",
     "ajustes.tamanoGrande": "Grande",

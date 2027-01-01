@@ -148,6 +148,8 @@ export default {
     "ajustes.aspectoClasicas": "Classic (pips only)",
     "ajustes.aspectoPuntosNumero": "Pips and number",
     "ajustes.aspectoSoloNumeros": "Numbers only",
+
+    "ajustes.aspectoRealistas": "Realistic (ivory)",
     "ajustes.tamanoNumero": "Number size",
     "ajustes.tamanoNormal": "Normal",
     "ajustes.tamanoGrande": "Large",

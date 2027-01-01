@@ -155,6 +155,8 @@ export default {
     "ajustes.aspectoClasicas": "Classique (points seulement)",
     "ajustes.aspectoPuntosNumero": "Points et chiffre",
     "ajustes.aspectoSoloNumeros": "Chiffres seulement",
+
+    "ajustes.aspectoRealistas": "Réaliste (ivoire)",
     "ajustes.tamanoNumero": "Taille du chiffre",
     "ajustes.tamanoNormal": "Normale",
     "ajustes.tamanoGrande": "Grande",

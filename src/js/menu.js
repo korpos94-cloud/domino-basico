@@ -641,13 +641,19 @@ export function applyColorblind(on) {
 // se redibujen con el aspecto elegido; la lista admite
 // aspectos futuros sin rehacer el ajuste.
 export function applyTileStyle(style, numberSize) {
-  settings.tileStyle = ['clasicas', 'puntos-numero', 'solo-numeros'].includes(style)
+  settings.tileStyle = ['clasicas', 'puntos-numero', 'solo-numeros', 'realistas'].includes(style)
     ? style
     : 'clasicas'
   settings.tileNumberSize = [0.85, 1, 1.25].includes(Number(numberSize))
     ? Number(numberSize)
     : 1
   setTileStyle(settings.tileStyle, settings.tileNumberSize)
+  // «Realistas» trae sus caras solo al elegirlo (0.44.0);
+  // mientras llegan se ven los puntos clásicos y al llegar
+  // se repinta mesa y mano.
+  if (settings.tileStyle === 'realistas' && !globalThis.FICHAS_REALISTAS) {
+    cargarTema('realistas').then(() => { updateUI(); renderDiseno() }).catch(() => {})
+  }
   saveSettings()
   const sizeSelect = $('setTileNumberSize')
   if (sizeSelect) sizeSelect.value = String(settings.tileNumberSize)
@@ -770,7 +776,8 @@ export function renderDiseno() {
   const aspectos = [
     ['clasicas', 'ajustes.aspectoClasicas', '● ●'],
     ['puntos-numero', 'ajustes.aspectoPuntosNumero', '● 6'],
-    ['solo-numeros', 'ajustes.aspectoSoloNumeros', '6 · 3']
+    ['solo-numeros', 'ajustes.aspectoSoloNumeros', '6 · 3'],
+    ['realistas', 'ajustes.aspectoRealistas', '▭']
   ]
   fichas.innerHTML = aspectos
     .map(([valor, clave, muestra]) =>

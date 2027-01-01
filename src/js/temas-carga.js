@@ -50,6 +50,11 @@ export const ARCHIVOS_TEMA = {
     'src/js/coches-arte.js',
     'src/js/coches-tema.js',
     'src/js/coches-audio.js'
+  ],
+  // Aspecto «Realistas» (0.44.0): no es un tema, pero viaja
+  // igual de diferido y con su propia caché.
+  realistas: [
+    'src/js/fichas-realistas.js'
   ]
 }
 
@@ -60,7 +65,8 @@ const GUIONES_TEMA = {
   navidad: ['src/js/navidad-arte.js', 'src/js/navidad-fondo.js'],
   zoo: ['src/js/zoo-arte.js', 'src/js/zoo-tema.js'],
   rock90: ['src/js/rock-arte.js', 'src/js/rock90-tema.js'],
-  coches: ['src/js/coches-arte.js', 'src/js/coches-tema.js']
+  coches: ['src/js/coches-arte.js', 'src/js/coches-tema.js'],
+  realistas: ['src/js/fichas-realistas.js']
 }
 
 const cargados = new Set()
