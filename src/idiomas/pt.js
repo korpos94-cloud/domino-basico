@@ -186,6 +186,14 @@ export default {
     "ajustes.codigoCorrecto": "Código correto! Tema Natal desbloqueado.",
     "ajustes.codigoIncorrecto": "Código incorreto.",
     "ajustes.abandonar": "Abandonar o jogo em curso",
+    "desarrollador.titulo": "Programador",
+    "desarrollador.versionActual": "Versão atual: {numero}",
+    "desarrollador.boton": "Procurar uma versão nova",
+    "desarrollador.nota": "Apaga a cópia guardada do jogo e volta a descarregá-lo, caso haja uma versão mais recente. O teu jogo, as tuas definições e as tuas estatísticas são mantidos.",
+    "desarrollador.confirmarTitulo": "Procurar uma versão nova?",
+    "desarrollador.confirmarTexto": "A cópia guardada do jogo neste telemóvel será apagada e descarregada de novo, caso haja uma versão mais recente. O teu jogo guardado, as tuas definições e as tuas estatísticas não são apagados: são mantidos. É necessária ligação à internet.",
+    "desarrollador.confirmarBoton": "Sim, procurar uma versão nova",
+    "desarrollador.buscando": "A procurar…",
     "ajustes.notaBloqueadas":
       "Há um jogo em curso: a dificuldade e as restantes regras estão bloqueadas. Para as mudares, abandona o jogo e começa outro. O som, o idioma, a ajuda para daltonismo, a vista da mesa, a velocidade do computador, o tema e o aspeto das pedras, o embaralhamento e a marca da última pedra podes mudar.",
     "ajustes.notaProximaPartida":

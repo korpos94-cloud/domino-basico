@@ -183,6 +183,14 @@ export default {
     "ajustes.codigoCorrecto": "¡Código correcto! Tema Navidad desbloqueado.",
     "ajustes.codigoIncorrecto": "Código incorrecto.",
     "ajustes.abandonar": "Abandonar la partida en curso",
+    "desarrollador.titulo": "Desarrollador",
+    "desarrollador.versionActual": "Versión actual: {numero}",
+    "desarrollador.boton": "Buscar versión nueva",
+    "desarrollador.nota": "Borra la copia guardada del juego y lo descarga de nuevo, por si hay una versión más nueva. Tu partida, tus ajustes y tus estadísticas se conservan.",
+    "desarrollador.confirmarTitulo": "¿Buscar versión nueva?",
+    "desarrollador.confirmarTexto": "Se borrará la copia guardada del juego en este teléfono y se descargará de nuevo, por si hay una versión más nueva. Tu partida guardada, tus ajustes y tus estadísticas no se borran: se conservan. Hace falta conexión a internet.",
+    "desarrollador.confirmarBoton": "Sí, buscar versión nueva",
+    "desarrollador.buscando": "Buscando…",
     "ajustes.notaBloqueadas":
       "Hay una partida en curso: la dificultad y las demás reglas están bloqueadas. Para cambiarlas, abandona la partida y empieza otra. Sí puedes cambiar el sonido, el idioma, la ayuda para daltonismo, la vista de la mesa, la velocidad de la máquina, el tema y el aspecto de las fichas, el barajado y la marca de la última ficha.",
     "ajustes.notaProximaPartida":

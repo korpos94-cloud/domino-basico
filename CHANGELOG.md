@@ -19,6 +19,26 @@ en cada subida.
 
 ## Versiones
 
+### 0.43.1 — 1 de enero de 2027
+
+Botón de desarrollador temporal: botón circular discreto
+junto al dado del título en la pantalla principal y sección
+«Desarrollador» al final de Ajustes con la versión actual y
+el botón «Buscar versión nueva», en los seis idiomas. Al pulsarlo pide
+confirmación explicando que la partida guardada, los ajustes
+y las estadísticas se conservan; si se acepta, pide al
+service worker que busque actualización, borra la Cache
+Storage de este origen, desregistra el service worker y
+recarga con marca de tiempo en la dirección, para descargar
+el juego entero de nuevo en la versión más nueva publicada.
+No toca `localStorage`. Vive en un módulo separable
+(`src/js/desarrollador.js`) más dos bloques marcados en
+`index.html`: para retirarlo basta borrar el módulo, esos
+bloques y su etiqueta `<script>`, su línea de
+`ASSETS_TO_CACHE` en `service-worker.js` y, si se quiere,
+las claves `desarrollador.*` de los idiomas (pasos en el
+README, «Botón de desarrollador»).
+
 ### 0.43.0 — 31 de diciembre de 2026
 
 Tema nuevo «Coches clásicos», gratis en Diseño, con las

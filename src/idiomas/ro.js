@@ -187,6 +187,14 @@ export default {
     "ajustes.codigoCorrecto": "Cod corect! Tema de Crăciun este deblocată.",
     "ajustes.codigoIncorrecto": "Cod incorect.",
     "ajustes.abandonar": "Abandonează partida în curs",
+    "desarrollador.titulo": "Dezvoltator",
+    "desarrollador.versionActual": "Versiunea actuală: {numero}",
+    "desarrollador.boton": "Caută o versiune nouă",
+    "desarrollador.nota": "Șterge copia salvată a jocului și îl descarcă din nou, în caz că există o versiune mai nouă. Partida, setările și statisticile tale se păstrează.",
+    "desarrollador.confirmarTitulo": "Cauți o versiune nouă?",
+    "desarrollador.confirmarTexto": "Copia salvată a jocului de pe acest telefon va fi ștearsă și descărcată din nou, în caz că există o versiune mai nouă. Partida salvată, setările și statisticile tale nu se șterg: se păstrează. Este nevoie de conexiune la internet.",
+    "desarrollador.confirmarBoton": "Da, caută o versiune nouă",
+    "desarrollador.buscando": "Se caută…",
     "ajustes.notaBloqueadas":
       "Există o partidă în curs: dificultatea și celelalte reguli sunt blocate. Ca să le schimbi, abandonează partida și începe alta. Sunetul, limba, ajutorul pentru daltonism, vederea mesei, viteza calculatorului, tema și aspectul pieselor, amestecarea și marcarea ultimei piese le poți schimba.",
     "ajustes.notaProximaPartida":

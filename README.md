@@ -38,13 +38,47 @@ Desde el menú, en **Ajustes**:
 - Tema visual: «Clásico» (tapete verde), «Madera y marfil», «Oscuro moderno», «Zoo» o «Rock de los 90» (escenario de club con franela, guitarra, casete y vinilo en la capa de fondo, sin encoger la mesa).
 - Animación de barajado y reparto al empezar cada mano, como en una mesa de verdad (fichas sólidas con el dorso del tema, removido en círculo y reparto a cada puesto; tocando la pantalla se salta): se puede desactivar, y se apaga sola si el teléfono pide menos movimiento.
 - Marcar la última ficha jugada: pulso suave al colocarse y marco fino con muesca hasta la siguiente jugada (en parejas, con el color del puesto). Activado por defecto y cambiable en mitad de partida.
-- Idioma: español, inglés, francés, rumano, portugués o italiano. Los seis idiomas tienen los textos completos (339 por idioma). La primera vez se detecta el idioma del teléfono.
+- Idioma: español, inglés, francés, rumano, portugués o italiano. Los seis idiomas tienen los textos completos (435 por idioma). La primera vez se detecta el idioma del teléfono.
+- Desarrollador (temporal, 0.43.1): botón circular discreto junto al dado del título en la pantalla principal y, al final de Ajustes, la versión actual y el botón «Buscar versión nueva»; borra la copia guardada del juego y lo descarga de nuevo sin tocar la partida, los ajustes ni las estadísticas. Ver «Botón de desarrollador» más abajo.
 
 La dificultad y las demás reglas se eligen antes de empezar y quedan bloqueadas durante la partida en curso: para cambiarlas hay que abandonar la partida y empezar otra. El sonido, el idioma, la ayuda para daltonismo, la vista de la mesa, la velocidad de la máquina, el tema y el aspecto de las fichas, el barajado y la marca de la última ficha se pueden cambiar en cualquier momento, también en mitad de la partida. Los ajustes se guardan en el navegador.
 
 En el menú también hay una pantalla de **Cómo se juega** que explica las reglas según los ajustes elegidos.
 
 La partida se guarda sola en el navegador después de cada jugada: si cierras el juego, al volver el menú ofrece «Continuar partida» y sigues donde estabas, con las reglas y la dificultad con las que empezó. En 1 contra 1 local, al continuar se pasa primero el teléfono a quien tiene el turno. Al llegar a la meta, el guardado se borra.
+
+## Botón de desarrollador (temporal, 0.43.1)
+
+En la pantalla principal, junto al dado del título, hay un botón
+circular discreto de refrescar, y al final de **Ajustes** una
+sección **Desarrollador** con la versión actual y el botón
+**«Buscar versión nueva»**. Los dos hacen lo mismo. Sirve para
+cuando el teléfono se queda con una copia vieja del juego: al
+pulsarlo pide confirmación (avisando de que la partida guardada,
+los ajustes y las estadísticas se conservan) y, si se acepta, pide
+al service worker que busque actualización, borra la Cache
+Storage de este origen, desregistra el service worker y recarga
+con una marca de tiempo en la dirección para saltarse también la
+caché HTTP. Al recargar, el juego se registra y se descarga
+entero de nuevo, ya en la versión más nueva publicada. No toca
+`localStorage`, que es donde viven la partida, los ajustes y las
+estadísticas. Hace falta conexión a internet.
+
+Es una pieza separable, pensada para retirarla cuando ya no haga
+falta. Para quitarla del todo:
+
+1. Borrar el archivo `src/js/desarrollador.js`.
+2. Borrar en `index.html` los dos bloques marcados
+   `DESARROLLADOR` (el botón circular junto al dado del título y
+   la sección de Ajustes) y su etiqueta
+   `<script src="src/js/desarrollador.js">` al final de la página.
+3. Borrar su línea (`'./src/js/desarrollador.js'`) de
+   `ASSETS_TO_CACHE` en `service-worker.js`.
+4. Opcional: borrar las claves `desarrollador.*` de los seis
+   archivos de `src/idiomas/` (y bajar el contador de textos de
+   este README).
+
+Nada más del juego depende de ese módulo.
 
 ## Idiomas y variantes (preparación)
 

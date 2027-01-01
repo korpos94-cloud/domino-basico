@@ -190,6 +190,14 @@ export default {
     "ajustes.codigoCorrecto": "Code correct ! Thème Noël débloqué.",
     "ajustes.codigoIncorrecto": "Code incorrect.",
     "ajustes.abandonar": "Abandonner la partie en cours",
+    "desarrollador.titulo": "Développeur",
+    "desarrollador.versionActual": "Version actuelle : {numero}",
+    "desarrollador.boton": "Chercher une nouvelle version",
+    "desarrollador.nota": "Efface la copie enregistrée du jeu et le télécharge à nouveau, au cas où il existerait une version plus récente. Ta partie, tes réglages et tes statistiques sont conservés.",
+    "desarrollador.confirmarTitulo": "Chercher une nouvelle version ?",
+    "desarrollador.confirmarTexto": "La copie enregistrée du jeu sur ce téléphone sera effacée et téléchargée à nouveau, au cas où il existerait une version plus récente. Ta partie enregistrée, tes réglages et tes statistiques ne sont pas effacés : ils sont conservés. Une connexion internet est nécessaire.",
+    "desarrollador.confirmarBoton": "Oui, chercher une nouvelle version",
+    "desarrollador.buscando": "Recherche…",
     "ajustes.notaBloqueadas":
       "Une partie est en cours : la difficulté et les autres règles sont verrouillées. Pour les changer, abandonne la partie et commence-en une autre. Le son, la langue, l'aide pour les daltoniens, la vue de la table, la vitesse de l'ordinateur, le thème et l'aspect des dominos, le mélange et le marquage du dernier domino, eux, peuvent encore être changés.",
     "ajustes.notaProximaPartida":

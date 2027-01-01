@@ -183,6 +183,14 @@ export default {
     "ajustes.codigoCorrecto": "Correct code! Christmas theme unlocked.",
     "ajustes.codigoIncorrecto": "Incorrect code.",
     "ajustes.abandonar": "Abandon the current game",
+    "desarrollador.titulo": "Developer",
+    "desarrollador.versionActual": "Current version: {numero}",
+    "desarrollador.boton": "Check for a new version",
+    "desarrollador.nota": "Deletes the saved copy of the game and downloads it again, in case there is a newer version. Your game, settings and statistics are kept.",
+    "desarrollador.confirmarTitulo": "Check for a new version?",
+    "desarrollador.confirmarTexto": "The saved copy of the game on this phone will be deleted and downloaded again, in case there is a newer version. Your saved game, settings and statistics are not deleted: they are kept. An internet connection is needed.",
+    "desarrollador.confirmarBoton": "Yes, check for a new version",
+    "desarrollador.buscando": "Checking…",
     "ajustes.notaBloqueadas":
       "A game is in progress: difficulty and the other rules are locked. To change them, abandon the game and start another. You can still change sound, language, colour-blind help, table view, computer speed, theme and tile look, shuffling and the last-tile mark.",
     "ajustes.notaProximaPartida":

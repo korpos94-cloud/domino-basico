@@ -186,6 +186,14 @@ export default {
     "ajustes.codigoCorrecto": "Codice corretto! Tema Natale sbloccato.",
     "ajustes.codigoIncorrecto": "Codice errato.",
     "ajustes.abandonar": "Abbandona la partita in corso",
+    "desarrollador.titulo": "Sviluppatore",
+    "desarrollador.versionActual": "Versione attuale: {numero}",
+    "desarrollador.boton": "Cerca una versione nuova",
+    "desarrollador.nota": "Cancella la copia salvata del gioco e lo scarica di nuovo, nel caso ci sia una versione più recente. La tua partita, le tue impostazioni e le tue statistiche vengono conservate.",
+    "desarrollador.confirmarTitulo": "Cercare una versione nuova?",
+    "desarrollador.confirmarTexto": "La copia salvata del gioco su questo telefono verrà cancellata e scaricata di nuovo, nel caso ci sia una versione più recente. La tua partita salvata, le tue impostazioni e le tue statistiche non vengono cancellate: vengono conservate. Serve una connessione a internet.",
+    "desarrollador.confirmarBoton": "Sì, cerca una versione nuova",
+    "desarrollador.buscando": "Ricerca in corso…",
     "ajustes.notaBloqueadas":
       "C'è una partita in corso: la difficoltà e le altre regole sono bloccate. Per cambiarle, abbandona la partita e iniziane un'altra. Audio, lingua, aiuto per il daltonismo, vista del tavolo, velocità del computer, tema e aspetto delle tessere, mescolamento e contrassegno dell'ultima tessera puoi invece cambiarli.",
     "ajustes.notaProximaPartida":
