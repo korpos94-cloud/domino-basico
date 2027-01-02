@@ -149,7 +149,6 @@ export default {
       "Se una tessera va bene a entrambe le estremità, tocca lo spazio illuminato dove vuoi posarla.",
     "ajustes.aspectoFichas": "Aspetto delle tessere",
     "ajustes.aspectoClasicas": "Classiche (solo punti)",
-    "ajustes.aspectoPuntosNumero": "Punti e numero",
     "ajustes.aspectoSoloNumeros": "Solo numeri",
 
     "ajustes.aspectoRealistas": "Realistiche (avorio)",
@@ -242,7 +241,7 @@ export default {
     "como.daltonismo":
       "Nelle Impostazioni, l'«Aiuto per il daltonismo» segna le estremità con simboli (● e ▲) su etichette fuori dalle tessere e le tessere giocabili con un ✓ su un distintivo fuori dall'angolo, per non dipendere solo dal colore né coprire i punti. Si può cambiare a metà partita.",
     "como.aspectoFichas":
-      "Nelle Impostazioni, l'«Aspetto delle tessere» permette di scegliere tra «Classiche» (solo punti), «Punti e numero» (il numero nell'angolo di ogni metà) e «Solo numeri» (numero grande in ogni metà, senza punti, con dimensione regolabile), per chi fatica a contare i punti. Si può cambiare anche a metà partita.",
+      "Nelle Impostazioni, l'«Aspetto delle tessere» permette di scegliere tra «Classiche» (solo punti), «Solo numeri» (numero grande in ogni metà, senza punti, con dimensione regolabile, per chi fatica a contare i punti) e «Realistiche» (avorio visto dall'alto). Si può cambiare anche a metà partita.",
     "como.ultimaFicha":
       "L'ultima tessera giocata viene segnata con un delicato impulso di luce quando viene posata e una cornice sottile con una tacca nell'angolo, che resta fino alla mossa successiva; nelle coppie la cornice porta il colore di chi l'ha posata. Nelle Impostazioni, «Evidenzia l'ultima tessera giocata» lo attiva o disattiva, anche a metà partita.",
     "como.barajado":

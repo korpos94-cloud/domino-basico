@@ -19,6 +19,34 @@ en cada subida.
 
 ## Versiones
 
+### 0.44.1 — 2 de enero de 2027 (local, sin subir)
+
+Correcciones de la auditoría de la 0.44.0. La mano con
+«Realistas» salía en blanco: la imagen iba antes del
+rectángulo de fondo y el CSS de la mano que tiñe los
+rectángulos de marfil ganaba al `fill="none"` y tapaba los
+puntos (al arrastrar o colocar se veían porque ahí esa
+regla no manda); ahora la imagen va sobre el fondo y el
+borde se repinta encima sin relleno. Las caras realistas se
+regeneran desde la hoja original de la biblioteca: la
+extracción anterior dejaba agujeros de transparencia en lo
+más oscuro de los puntos y el tapete se veía como franjas
+verdes, y el recorte incluía el grosor inferior y bandas
+laterales transparentes. Ahora la silueta es opaca entera,
+el recorte es la cara (56×118), con contraste y color
+realzados, suavizada y ampliada ×3 a 168×354 con enfoque
+suave: se ve mejor en mano, mesa y arrastre, también con
+zoom. El archivo diferido pasa de unos 89 KB a unos 149 KB
+y solo se descarga al elegir el aspecto; si era el aspecto
+guardado, ahora también se trae al arrancar. El rectángulo
+extraño sobre «Mesa vacía» era el glifo de dominó U+1F030 sin fuente que lo
+dibujara: se sustituye por una fichita dibujada por código.
+«Puntos y número» desaparece del todo (opción, dibujo,
+textos en los seis idiomas); quedan «Clásicas», «Solo
+números» y «Realistas», y quien tuviera «Puntos y número»
+guardado pasa a «Clásicas». Copia de retorno:
+`rollback-0.44.0`.
+
 ### 0.44.0 — 1 de enero de 2027
 
 Aspecto de fichas nuevo «Realistas» en Diseño, gratis y sin

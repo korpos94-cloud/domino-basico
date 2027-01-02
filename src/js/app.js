@@ -9,7 +9,7 @@
 import {
   getGameState, clearGame, restoreGame, changeAIDifficulty
 } from './game.js'
-import { initUI } from './ui.js'
+import { initUI, updateUI } from './ui.js'
 import { initAudio } from './audio.js'
 import { initConfetti } from './confetti.js'
 import { loadSavedGame, clearSavedGame } from './save.js'
@@ -101,6 +101,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   // trae su decoración sin bloquear el menú; el tema visual
   // CSS ya lo puso applySettingsToUI al aplicar el idioma.
   cargarTema(settings.theme).catch(() => {})
+  // Aspecto «Realistas» guardado: sus caras también se traen al
+  // arrancar (0.44.1; antes solo al elegirlo en Diseño, y al
+  // reabrir el juego la mano salía con puntos clásicos).
+  if (settings.tileStyle === 'realistas') {
+    cargarTema('realistas').then(() => updateUI()).catch(() => {})
+  }
   showMenu()
   applyShortcutParams()
   // Primera vez que se abre el juego: guía breve sobre el

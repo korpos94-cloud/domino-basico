@@ -153,7 +153,6 @@ export default {
       "Si un domino va aux deux extrémités, touche l'emplacement illuminé où tu veux le mettre.",
     "ajustes.aspectoFichas": "Aspect des dominos",
     "ajustes.aspectoClasicas": "Classique (points seulement)",
-    "ajustes.aspectoPuntosNumero": "Points et chiffre",
     "ajustes.aspectoSoloNumeros": "Chiffres seulement",
 
     "ajustes.aspectoRealistas": "Réaliste (ivoire)",
@@ -248,7 +247,7 @@ export default {
     "como.daltonismo":
       "Dans les Réglages, l'« Aide pour les daltoniens » marque les extrémités avec des symboles (● et ▲) sur des étiquettes en dehors des dominos et les dominos jouables avec un ✓ dans un badge en dehors du coin, pour ne pas dépendre seulement de la couleur ni cacher les points. On peut la changer en pleine partie.",
     "como.aspectoFichas":
-      "Dans les Réglages, l'« Aspect des dominos » permet de choisir entre « Classique » (points seulement), « Points et chiffre » (le chiffre dans le coin de chaque moitié) et « Chiffres seulement » (gros chiffre sur chaque moitié, sans points, avec une taille réglable), pour ceux qui ont du mal à compter les points. On peut aussi le changer en pleine partie.",
+      "Dans les Réglages, l'« Aspect des dominos » permet de choisir entre « Classique » (points seulement), « Chiffres seulement » (gros chiffre sur chaque moitié, sans points, avec une taille réglable, pour ceux qui ont du mal à compter les points) et « Réaliste » (ivoire vu de dessus). On peut aussi le changer en pleine partie.",
     "como.ultimaFicha":
       "Le dernier domino posé est marqué d'une douce pulsation de lumière quand on le pose et d'un cadre fin avec une encoche dans le coin, qui reste jusqu'au coup suivant ; en équipes, le cadre porte la couleur de celui qui l'a posé. Dans les Réglages, « Marquer le dernier domino posé » l'active ou le désactive, aussi en pleine partie.",
     "como.barajado":

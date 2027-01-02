@@ -37,6 +37,7 @@ import {
 } from "./src/js/game.js";
 import { serializeSave, parseSave } from "./src/js/save.js";
 import { generateTiles } from "./src/js/tiles.js";
+import { renderTile } from "./src/js/render.js";
 import {
   VARIANTE_ESPANOLA,
   normalizarReglas,
@@ -938,9 +939,44 @@ ok(sw.includes("'domino-cache-b' + BUILD"), "caché del núcleo formada con el c
 ok(sw.includes("`domino-tema-${tema}-b${BUILD}`"), "caché por tema renovada con la versión");
 ok(sw.includes("`domino-idioma-${idioma}-b${BUILD}`"), "caché por idioma renovada con la versión");
 const versionJS = leer("src/js/version.js");
-ok(/var VERSION = '0\.44\.0';/.test(versionJS), "versión visible 0.44.0");
-ok(/var CACHE_BUILD = 79;/.test(versionJS), "contador de caché subido");
+ok(/var VERSION = '0\.44\.1';/.test(versionJS), "versión visible 0.44.1");
+ok(/var CACHE_BUILD = 80;/.test(versionJS), "contador de caché subido");
 ok(html.includes('<script src="src/js/version.js"></script>'), "index carga el indicador de versión");
+// 0.44.1: auditoría de «Realistas» y mesa vacía. La imagen
+// realista va SOBRE el fondo (si va debajo, el CSS de la mano
+// que tiñe los rectángulos tapa los puntos y la mano sale en
+// blanco) y el borde se repinta encima sin relleno, en
+// vertical y en horizontal; «Puntos y número» ya no existe
+// (un guardado viejo cae a clásicas) y el icono de mesa
+// vacía se dibuja por código, sin glifos que puedan faltar.
+globalThis.FICHAS_REALISTAS = { "3-5": "data:image/webp;base64,AAAA" };
+for (const orientacion of ["vertical", "horizontal"]) {
+  const svgRealista = renderTile(
+    { a: 3, b: 5, id: "3-5", orientation: orientacion },
+    { tileStyle: "realistas", orientation: orientacion, width: 40, height: 80 }
+  );
+  ok(svgRealista.indexOf("tile-face-bg") < svgRealista.indexOf('class="tile-realista"'),
+     `realista ${orientacion}: imagen sobre el fondo`);
+  ok(svgRealista.indexOf('class="tile-realista"') < svgRealista.indexOf("tile-outline"),
+     `realista ${orientacion}: borde sobre la imagen`);
+  ok(svgRealista.includes('class="tile-outline"') && svgRealista.includes('style="fill:none"'),
+     `realista ${orientacion}: borde sin relleno en línea`);
+}
+delete globalThis.FICHAS_REALISTAS;
+const svgViejo = renderTile(
+  { a: 3, b: 5, id: "3-5", orientation: "vertical" },
+  { tileStyle: "puntos-numero", orientation: "vertical", width: 40, height: 80 }
+);
+ok(!svgViejo.includes("tile-number-badge") && svgViejo.includes("<circle"),
+   "puntos-numero retirado: cae a puntos clásicos sin distintivo");
+ok(leer("src/js/menu.js").includes("['solo-numeros', 'ajustes.aspectoSoloNumeros'") &&
+   !leer("src/js/menu.js").includes("aspectoPuntosNumero"),
+   "Diseño ofrece Solo números y ya no Puntos y número");
+ok(leer("src/js/ajustes.js").includes("saved.tileStyle === 'puntos-numero') clean.tileStyle = 'clasicas'"),
+   "guardado puntos-numero migra a clásicas");
+ok(!leer("src/js/ui.js").includes("\u{1F030}") && leer("src/js/ui.js").includes('class="empty-icon" aria-hidden="true"><svg'),
+   "mesa vacía: icono SVG por código, sin glifo U+1F030");
+
 // 0.30.13: pantalla completa opcional, esquinas y desplegable.
 ok(html.includes("fullscreen: false"), "pantalla completa apagada por defecto");
 ok(html.includes('id="setFullscreen"'), "interruptor de pantalla completa en Ajustes");

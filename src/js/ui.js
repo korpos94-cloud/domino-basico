@@ -142,15 +142,14 @@ export function getMarkLastTile() {
 
 /**
  * Aspecto de las fichas, ajuste aparte de la ayuda para
- * daltonismo: 'clasicas' (solo puntos), 'puntos-numero' (puntos
- * con el número en la esquina) o 'solo-numeros' (número grande
+ * daltonismo: 'clasicas' (solo puntos), 'solo-numeros' (número grande
  * en cada mitad, sin puntos, para quien le cuesta contarlos),
  * con la escala del número grande. La lista admite aspectos
  * futuros (estrellas, corazones, puntos más grandes) sin
  * rehacerla. Solo cambia cómo se ve; lo guarda index.html y
  * nos lo pasa con setTileStyle(). Nunca se aplica boca abajo.
  */
-const TILE_STYLES = ["clasicas", "puntos-numero", "solo-numeros", "realistas"];
+const TILE_STYLES = ["clasicas", "solo-numeros", "realistas"];
 let tileStyle = "clasicas";
 let tileNumberScale = 1;
 
@@ -778,7 +777,7 @@ function updateBoard() {
   if (!board || board.tiles.length === 0) {
     domRefs.board.innerHTML = `
             <div class="empty-board-message">
-                <div class="empty-icon">🀰</div>
+                <div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 34 58" focusable="false"><rect x="1.5" y="1.5" width="31" height="55" rx="6" fill="var(--tile-bg)" stroke="var(--tile-border)" stroke-width="2"/><line x1="5" y1="29" x2="29" y2="29" stroke="var(--tile-border)" stroke-width="2"/><circle cx="11" cy="15" r="3.4" fill="var(--tile-pip)"/><circle cx="23" cy="15" r="3.4" fill="var(--tile-pip)"/><circle cx="17" cy="43" r="3.4" fill="#c0272d"/></svg></div>
                 <p>${t("ui.mesaVacia")}</p>
                 <p class="hint">${t("ui.colocaPrimera")}</p>
             </div>

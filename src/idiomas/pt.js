@@ -149,7 +149,6 @@ export default {
       "Se uma pedra encaixa nas duas pontas, toca no espaço iluminado onde a queres pôr.",
     "ajustes.aspectoFichas": "Aspeto das pedras",
     "ajustes.aspectoClasicas": "Clássicas (só pontos)",
-    "ajustes.aspectoPuntosNumero": "Pontos e número",
     "ajustes.aspectoSoloNumeros": "Só números",
 
     "ajustes.aspectoRealistas": "Realistas (marfim)",
@@ -242,7 +241,7 @@ export default {
     "como.daltonismo":
       "Nas Definições, a «Ajuda para daltonismo» assinala as pontas com símbolos (● e ▲) em etiquetas fora das pedras e as pedras jogáveis com um ✓ num distintivo fora do canto, para não dependeres só da cor nem tapares os pontos. Pode mudar-se a meio do jogo.",
     "como.aspectoFichas":
-      "Nas Definições, o «Aspeto das pedras» permite escolher entre «Clássicas» (só pontos), «Pontos e número» (o número no canto de cada metade) e «Só números» (número grande em cada metade, sem pontos, com tamanho ajustável), para quem tem dificuldade em contar os pontos. Também pode mudar-se a meio do jogo.",
+      "Nas Definições, o «Aspeto das pedras» permite escolher entre «Clássicas» (só pontos), «Só números» (número grande em cada metade, sem pontos, com tamanho ajustável, para quem tem dificuldade em contar os pontos) e «Realistas» (marfim visto de cima). Também pode mudar-se a meio do jogo.",
     "como.ultimaFicha":
       "A última pedra jogada é assinalada com um pulso suave de luz ao ser colocada e uma moldura fina com um entalhe no canto, que fica até à jogada seguinte; em pares a moldura leva a cor de quem a pôs. Nas Definições, «Assinalar a última pedra jogada» ativa-o ou desativa-o, também a meio do jogo.",
     "como.barajado":

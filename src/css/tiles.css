@@ -678,15 +678,15 @@
   overflow-x: hidden !important;
 }
 
-/* «Puntos y número»: el fondo del distintivo no es un punto.
-   Sin esta excepción, la regla de la mano que tiñe todos los
-   círculos de la ficha lo volvía un círculo negro enorme que
-   tapaba los puntos y hacía ilegible el número (2026-12-29). */
-.domino-tile circle.tile-number-badge-bg {
-  fill: var(--tile-bg) !important;
-  stroke: var(--tile-pip);
+
+/* «Realistas» (0.44.1): la imagen de marfil se escala suave
+   (nunca pixelada a propósito) y el borde repintado sobre ella
+   no se rellena, aunque el CSS de la mano tiña los rectángulos
+   de la ficha: si se rellenara, taparía los puntos. */
+.domino-tile image.tile-realista {
+  image-rendering: auto;
 }
 
-.domino-tile text.tile-number-badge-text {
-  fill: var(--tile-pip) !important;
+.domino-tile rect.tile-outline {
+  fill: none !important;
 }

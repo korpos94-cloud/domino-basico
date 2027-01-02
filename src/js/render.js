@@ -19,7 +19,6 @@ const defaultOptions = {
     highlight: false,
     highlightColor: 'var(--playable)',
     // Aspecto de la ficha: 'clasicas' (solo puntos),
-    // 'puntos-numero' (puntos + número en la esquina),
     // 'solo-numeros' (número grande en cada mitad, sin puntos)
     // o 'realistas' (marfil cenital del pack CC0, diferido).
     // La lista admite aspectos futuros sin tocar a quien dibuja.
@@ -134,9 +133,6 @@ export function renderTile(tile, userOptions = {}) {
     
     // Aspecto de la ficha (ajuste «Aspecto de las fichas», aparte
     // de la ayuda para daltonismo):
-    // - 'puntos-numero': número de cada mitad en una esquina, en un
-    //   circulito con contraste propio (fondo de ficha y borde/letra
-    //   del color de los puntos), legible en los tres temas.
     // - 'solo-numeros': número grande centrado en cada mitad y sin
     //   puntos, para quien le cuesta contarlos. El número se dibuja
     //   siempre derecho en las coordenadas de la ficha (la ficha
@@ -144,16 +140,9 @@ export function renderTile(tile, userOptions = {}) {
     //   rota el dibujo), así nunca queda del revés. Su tamaño va
     //   con la escala elegida y con tope para no salirse de la
     //   mitad ni tapar el borde de la ficha.
-    const tileStyle = ['clasicas', 'puntos-numero', 'solo-numeros', 'realistas'].includes(options.tileStyle)
+    const tileStyle = ['clasicas', 'solo-numeros', 'realistas'].includes(options.tileStyle)
         ? options.tileStyle
         : 'clasicas';
-    const numberBadge = (value, cx, cy) => {
-        if (tileStyle !== 'puntos-numero') return '';
-        const r = Math.max(5, Math.min(width, height) * 0.17);
-        return `<circle class="tile-number-badge-bg" cx="${cx}" cy="${cy}" r="${r}" fill="${options.color}" stroke="${options.dotColor}" stroke-width="1.2" />` +
-            `<text class="tile-number-badge-text" x="${cx}" y="${cy}" fill="${options.dotColor}" font-size="${r * 1.3}" font-weight="700" font-family="system-ui, sans-serif" text-anchor="middle" dominant-baseline="central">${value}</text>`;
-    };
-    const badgeR = Math.max(5, Math.min(width, height) * 0.17);
     const bigNumber = (value, half) => {
         if (tileStyle !== 'solo-numeros') return '';
         const scale = Math.min(1.35, Math.max(0.7, Number(options.numberScale) || 1));
@@ -164,8 +153,6 @@ export function renderTile(tile, userOptions = {}) {
         return `<text class="tile-big-number" x="${cx}" y="${cy}" fill="${options.dotColor}" font-size="${fontSize.toFixed(1)}" font-weight="800" font-family="system-ui, sans-serif" text-anchor="middle" dominant-baseline="central">${value}</text>`;
     };
     const numbers =
-        numberBadge(firstValue, badgeR + 1, badgeR + 1) +
-        numberBadge(secondValue, width - badgeR - 1, height - badgeR - 1) +
         bigNumber(firstValue, firstHalf) +
         bigNumber(secondValue, secondHalf);
     // «Realistas»: imagen cenital de marfil (pack CC0 de
@@ -175,9 +162,9 @@ export function renderTile(tile, userOptions = {}) {
     // en vertical y en horizontal. Si el módulo aún no ha
     // llegado (sin conexión y aspecto nunca abierto), se
     // dibujan los puntos clásicos y al llegar se repinta.
-    // Los números quedan en sus aspectos propios
-    // ('puntos-numero' y 'solo-numeros'); la ayuda para
-    // daltonismo sigue fuera de la ficha, como siempre.
+    // El número grande queda en su aspecto propio
+    // ('solo-numeros'); la ayuda para daltonismo sigue
+    // fuera de la ficha, como siempre.
     const carasRealistas = globalThis.FICHAS_REALISTAS;
     const claveRealista = `${Math.min(firstValue, secondValue)}-${Math.max(firstValue, secondValue)}`;
     const imagenRealista = tileStyle === 'realistas' && carasRealistas?.[claveRealista]
@@ -210,20 +197,26 @@ export function renderTile(tile, userOptions = {}) {
     // (mesa en serpiente y manos): así la ficha ocupa exactamente
     // su hueco aunque un CSS viejo de la caché diga otra cosa.
     const styleAttr = options.style ? ` style="${options.style}"` : '';
+    const sinRelleno = imagenRealista ? ' style="fill:none"' : '';
     const svg = `
-<svg class="domino-tile" data-id="${tile.id}" data-value="${firstValue}-${secondValue}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"${styleAttr} xmlns="http://www.w3.org/2000/svg">
-    ${highlightEffect}
+<svg class="domino-tile${imagenRealista ? ' domino-tile-realista' : ''}" data-id="${tile.id}" data-value="${firstValue}-${secondValue}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"${styleAttr} xmlns="http://www.w3.org/2000/svg">
+    <!-- Fondo de la ficha (debajo de la imagen realista: si el
+         rectángulo fuera encima, el CSS de la mano que tiñe los
+         rectángulos de marfil taparía los puntos, 0.44.1) -->
+    <rect class="tile-face-bg" x="0" y="0" width="${width}" height="${height}" rx="${options.borderRadius}" ry="${options.borderRadius}"
+          fill="${imagenRealista ? 'none' : options.color}"${sinRelleno} stroke="${options.borderColor}" stroke-width="${options.borderWidth}" />
     ${imagenRealista}
-    <!-- Fondo de la ficha -->
-    <rect x="0" y="0" width="${width}" height="${height}" rx="${options.borderRadius}" ry="${options.borderRadius}" 
-          fill="${imagenRealista ? 'none' : options.color}" stroke="${options.borderColor}" stroke-width="${options.borderWidth}" />
-    
+    <!-- Borde repintado sobre la imagen, sin relleno en línea
+         para que ningún CSS de zona lo vuelva opaco -->
+    ${imagenRealista ? `<rect class="tile-outline" x="0" y="0" width="${width}" height="${height}" rx="${options.borderRadius}" ry="${options.borderRadius}" fill="none" style="fill:none" stroke="${options.borderColor}" stroke-width="${options.borderWidth}" />` : ''}
+
     <!-- Línea divisoria -->
     ${imagenRealista ? '' : dividerLine}
-    
+
     <!-- Puntos (salvo en «Solo números») y números según el aspecto -->
     ${dots}
     ${numbers}
+    ${highlightEffect}
 </svg>`;
     
     return svg;

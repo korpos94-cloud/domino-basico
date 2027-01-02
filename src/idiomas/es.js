@@ -146,7 +146,6 @@ export default {
       "Si una ficha encaja en los dos extremos, toca el hueco iluminado donde quieres ponerla.",
     "ajustes.aspectoFichas": "Aspecto de las fichas",
     "ajustes.aspectoClasicas": "Clásicas (solo puntos)",
-    "ajustes.aspectoPuntosNumero": "Puntos y número",
     "ajustes.aspectoSoloNumeros": "Solo números",
 
     "ajustes.aspectoRealistas": "Realistas (marfil)",
@@ -239,7 +238,7 @@ export default {
     "como.daltonismo":
       "En Ajustes, la «Ayuda para daltonismo» marca los extremos con símbolos (● y ▲) en etiquetas fuera de las fichas y las fichas jugables con un ✓ en una insignia fuera de la esquina, para no depender solo del color ni tapar los puntos. Se puede cambiar en mitad de la partida.",
     "como.aspectoFichas":
-      "En Ajustes, el «Aspecto de las fichas» deja elegir entre «Clásicas» (solo puntos), «Puntos y número» (el número en la esquina de cada mitad) y «Solo números» (número grande en cada mitad, sin puntos, con tamaño ajustable), para quien le cuesta contar los puntos. También se puede cambiar en mitad de la partida.",
+      "En Ajustes, el «Aspecto de las fichas» deja elegir entre «Clásicas» (solo puntos), «Solo números» (número grande en cada mitad, sin puntos, con tamaño ajustable, para quien le cuesta contarlos) y «Realistas» (marfil cenital). También se puede cambiar en mitad de la partida.",
     "como.ultimaFicha":
       "La última ficha jugada se marca con un pulso suave de luz al colocarse y un marco fino con una muesca en la esquina, que se queda hasta la siguiente jugada; en parejas el marco lleva el color de quien la puso. En Ajustes, «Marcar la última ficha jugada» lo activa o desactiva, también en mitad de partida.",
     "como.barajado":

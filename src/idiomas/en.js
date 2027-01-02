@@ -146,7 +146,6 @@ export default {
       "If a tile fits both ends, tap the glowing slot where you want to put it.",
     "ajustes.aspectoFichas": "Tile look",
     "ajustes.aspectoClasicas": "Classic (pips only)",
-    "ajustes.aspectoPuntosNumero": "Pips and number",
     "ajustes.aspectoSoloNumeros": "Numbers only",
 
     "ajustes.aspectoRealistas": "Realistic (ivory)",
@@ -239,7 +238,7 @@ export default {
     "como.daltonismo":
       "In Settings, “Colour-blind help” marks the ends with symbols (● and ▲) on labels outside the tiles and playable tiles with a ✓ badge outside the corner, so nothing depends on colour alone and the pips stay clear. It can be changed mid-game.",
     "como.aspectoFichas":
-      "In Settings, “Tile look” lets you choose “Classic” (pips only), “Pips and number” (the number in the corner of each half) and “Numbers only” (a big number on each half, no pips, with adjustable size), for anyone who finds counting pips hard. It can also be changed mid-game.",
+      "In Settings, “Tile look” lets you choose “Classic” (pips only), “Numbers only” (a big number on each half, no pips, with adjustable size, for anyone who finds counting pips hard) and “Realistic” (top-down ivory). It can also be changed mid-game.",
     "como.ultimaFicha":
       "The last tile played is marked with a soft pulse of light as it lands and a fine frame with a notch in the corner, which stays until the next move; in partners the frame carries the colour of whoever placed it. In Settings, “Mark the last tile played” turns it on or off, even mid-game.",
     "como.barajado":

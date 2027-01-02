@@ -103,7 +103,7 @@ export function loadSettings() {
       drawTone: ['auto', 'deslizar', 'madera', 'cascabel', 'noche', 'pua'],
       boardView: ['full', 'large'],
       theme: ['clasico', 'madera', 'oscuro', 'navidad', 'zoo', 'rock90', 'coches'],
-      tileStyle: ['clasicas', 'puntos-numero', 'solo-numeros', 'realistas'],
+      tileStyle: ['clasicas', 'solo-numeros', 'realistas'],
       tileNumberSize: [0.85, 1, 1.25],
       avatar: ['estrella', 'luna', 'sol', 'hoja', 'ola', 'rombo', 'corona', 'ficha', 'volante']
     }
@@ -123,6 +123,10 @@ export function loadSettings() {
     if (typeof saved.colorblind === 'boolean') clean.colorblind = saved.colorblind
     if (typeof saved.fullscreen === 'boolean') clean.fullscreen = saved.fullscreen
     if (typeof saved.navidadDesbloqueado === 'boolean') clean.navidadDesbloqueado = saved.navidadDesbloqueado
+    // Migración (0.44.1): «Puntos y número» ya no existe; quien
+    // lo tuviera guardado pasa a «Clásicas» (la lista blanca ya
+    // lo deja en el valor de fábrica, esto lo dice en claro).
+    if (saved.tileStyle === 'puntos-numero') clean.tileStyle = 'clasicas'
     // Sin desbloquear, el tema oculto no existe para el jugador.
     if (clean.theme === 'navidad' && !clean.navidadDesbloqueado) clean.theme = 'clasico'
     if (esIdiomaValido(saved.language)) clean.language = saved.language

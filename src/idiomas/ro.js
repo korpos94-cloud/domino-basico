@@ -150,7 +150,6 @@ export default {
       "Dacă o piesă se potrivește la ambele capete, atinge spațiul luminat unde vrei s-o pui.",
     "ajustes.aspectoFichas": "Aspectul pieselor",
     "ajustes.aspectoClasicas": "Clasice (doar puncte)",
-    "ajustes.aspectoPuntosNumero": "Puncte și număr",
     "ajustes.aspectoSoloNumeros": "Doar numere",
 
     "ajustes.aspectoRealistas": "Realiste (fildeș)",
@@ -243,7 +242,7 @@ export default {
     "como.daltonismo":
       "În Setări, „Ajutorul pentru daltonism” marchează capetele cu simboluri (● și ▲) pe etichete în afara pieselor și piesele care pot fi jucate cu un ✓ pe o insignă în afara colțului, ca să nu depinzi doar de culoare și să nu fie acoperite punctele. Se poate schimba în mijlocul partidei.",
     "como.aspectoFichas":
-      "În Setări, „Aspectul pieselor” te lasă să alegi între „Clasice” (doar puncte), „Puncte și număr” (numărul în colțul fiecărei jumătăți) și „Doar numere” (număr mare pe fiecare jumătate, fără puncte, cu mărime reglabilă), pentru cine are greutăți la număratul punctelor. Se poate schimba și în mijlocul partidei.",
+      "În Setări, „Aspectul pieselor” te lasă să alegi între „Clasice” (doar puncte), „Doar numere” (număr mare pe fiecare jumătate, fără puncte, cu mărime reglabilă, pentru cine are greutăți la număratul punctelor) și „Realiste” (fildeș văzut de sus). Se poate schimba și în mijlocul partidei.",
     "como.ultimaFicha":
       "Ultima piesă jucată se marchează cu un puls ușor de lumină când este pusă și cu un chenar fin cu o crestătură în colț, care rămâne până la mutarea următoare; la perechi, chenarul are culoarea celui care a pus-o. În Setări, „Marchează ultima piesă jucată” îl pornește sau îl oprește, și în mijlocul partidei.",
     "como.barajado":

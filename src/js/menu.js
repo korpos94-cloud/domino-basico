@@ -641,7 +641,7 @@ export function applyColorblind(on) {
 // se redibujen con el aspecto elegido; la lista admite
 // aspectos futuros sin rehacer el ajuste.
 export function applyTileStyle(style, numberSize) {
-  settings.tileStyle = ['clasicas', 'puntos-numero', 'solo-numeros', 'realistas'].includes(style)
+  settings.tileStyle = ['clasicas', 'solo-numeros', 'realistas'].includes(style)
     ? style
     : 'clasicas'
   settings.tileNumberSize = [0.85, 1, 1.25].includes(Number(numberSize))
@@ -775,7 +775,6 @@ export function renderDiseno() {
   )
   const aspectos = [
     ['clasicas', 'ajustes.aspectoClasicas', '● ●'],
-    ['puntos-numero', 'ajustes.aspectoPuntosNumero', '● 6'],
     ['solo-numeros', 'ajustes.aspectoSoloNumeros', '6 · 3'],
     ['realistas', 'ajustes.aspectoRealistas', '▭']
   ]
